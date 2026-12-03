@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { uid } from "@/lib/utils";
+import { employmentLabel } from "@/lib/i18n/labels";
 import {
   EMPLOYMENT_TYPES,
   educationSchema,
@@ -72,7 +73,7 @@ function ExperienceFormView({ initial, pending, onSubmit, onCancel }: EntryFormP
           <Select id="etype" {...register("employmentType")}>
             {EMPLOYMENT_TYPES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {employmentLabel(t, "en")}
               </option>
             ))}
           </Select>

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { uid } from "@/lib/utils";
+import { socialName } from "@/lib/i18n/labels";
 import { BADGE_COLORS, profileSchema, SOCIAL_KINDS, type BadgeColor, type Profile } from "@/lib/validation/content";
 
 const BADGE_COLOR_LABELS: Record<BadgeColor, string> = { accent: "Accent", cool: "Secondary highlight", muted: "Neutral" };
@@ -120,12 +121,12 @@ export function ProfileForm({ initial, media }: { initial: Profile; media: Media
                 <Select aria-label="Network" {...register(`social.${i}.kind`)}>
                   {SOCIAL_KINDS.map((k) => (
                     <option key={k} value={k}>
-                      {k}
+                      {socialName({ kind: k, label: "Other" })}
                     </option>
                   ))}
                 </Select>
                 <div>
-                  <Input aria-label="Label" placeholder="Label" aria-invalid={!!formState.errors.social?.[i]?.label} {...register(`social.${i}.label`)} />
+                  <Input aria-label="Account name" placeholder="Account name or handle" aria-invalid={!!formState.errors.social?.[i]?.label} {...register(`social.${i}.label`)} />
                 </div>
                 <div>
                   <Input aria-label="URL" placeholder="https://" aria-invalid={!!formState.errors.social?.[i]?.url} {...register(`social.${i}.url`)} />

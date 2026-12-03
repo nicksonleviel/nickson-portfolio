@@ -1,5 +1,6 @@
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
+import { socialName } from "@/lib/i18n/labels";
 import type { RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { PrivacyDialog } from "./privacy-dialog";
@@ -21,7 +22,7 @@ export function Footer({ content, locale, year }: { content: ContentSnapshot; lo
             {profile.social.map((s) => (
               <li key={s.id}>
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 transition-colors hover:text-foreground">
-                  {s.label}
+                  {socialName(s)}
                 </a>
               </li>
             ))}

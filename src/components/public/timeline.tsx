@@ -1,6 +1,7 @@
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, lines, loc } from "@/lib/i18n/localize";
 import { getT } from "@/i18n/messages";
+import { employmentLabel } from "@/lib/i18n/labels";
 import { Reveal } from "@/components/shared/reveal";
 import { Badge } from "@/components/ui/badge";
 
@@ -34,7 +35,7 @@ export function experienceItems(content: ContentSnapshot, locale: Locale, homeOn
       range: range(e.startDate, e.endDate, e.current, locale, present),
       title: loc(e.role, locale),
       org: e.organization,
-      meta: [e.employmentType.replace("-", " "), loc(e.location, locale)].filter(Boolean),
+      meta: [employmentLabel(e.employmentType, locale), loc(e.location, locale)].filter(Boolean),
       description: "",
       bullets: lines(loc(e.description, locale)),
       tags: e.technologies,

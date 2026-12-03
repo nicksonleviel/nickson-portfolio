@@ -1,6 +1,7 @@
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import type { Locale, Profile } from "@/lib/validation/content";
+import { ArrowUpRight, AtSign, Briefcase, Camera, GitBranch, Globe, Link2, Mail, MapPin, Phone, Play, type LucideIcon } from "lucide-react";
+import type { Locale, Profile, SocialLink } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
+import { socialName } from "@/lib/i18n/labels";
 import { getT } from "@/i18n/messages";
 
 /** Optional availability line. Shown only when the administrator enabled it and wrote text. */
@@ -16,6 +17,20 @@ export function AvailabilityNote({ profile, locale }: { profile: Profile; locale
     </p>
   );
 }
+
+/**
+ * Every contact card shows an icon, so the grid never mixes cards with and without one.
+ * The icon set has no brand logos, so each network gets a neutral symbol.
+ */
+const SOCIAL_ICONS: Record<SocialLink["kind"], LucideIcon> = {
+  github: GitBranch,
+  linkedin: Briefcase,
+  x: AtSign,
+  instagram: Camera,
+  youtube: Play,
+  website: Globe,
+  other: Link2,
+};
 
 export function hasContactMethods(profile: Profile): boolean {
   return !!(profile.contact.email || profile.contact.phone || hasText(profile.contact.location) || profile.social.length);
@@ -52,21 +67,25 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
           </div>
         );
       })}
-      {social.map((s) => (
-        <a
-          key={s.id}
-          href={s.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-start justify-between bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated"
-        >
-          <span>
-            <span className="block font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{s.kind}</span>
-            <span className="mt-1 block text-base text-foreground">{s.label}</span>
-          </span>
-          <ArrowUpRight className="size-4 text-muted transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
-        </a>
-      ))}
+      {social.map((s) => {
+        const Icon = SOCIAL_ICONS[s.kind] ?? Link2;
+        return (
+          <a
+            key={s.id}
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group block bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated"
+          >
+            <span className="flex items-start justify-between">
+              <Icon className="size-4 text-muted" aria-hidden />
+              <ArrowUpRight className="size-4 text-muted transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
+            </span>
+            <span className="mt-4 block font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{socialName(s)}</span>
+            <span className="mt-1 block break-words text-base text-foreground">{s.label}</span>
+          </a>
+        );
+      })}
     </div>
   );
 }

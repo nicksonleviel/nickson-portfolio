@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Download, Smartphone } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
+import { socialName } from "@/lib/i18n/labels";
 import { resumeFor } from "@/lib/content/resume";
 import { downloadUrl } from "@/lib/cloudinary/urls";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
@@ -78,12 +79,13 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
   const showVisual = appearance.heroVisual !== "none";
   const badge = profile.statusBadge.enabled ? loc(profile.statusBadge.text, locale).trim() : "";
   const name = profile.fullName.trim();
+  const title = loc(profile.title, locale).trim();
 
   return (
     <section className="relative">
       <div className="container-page grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-8 lg:pb-16 lg:pt-16">
         <div className="flex flex-col justify-center">
-          {(badge || name) && (
+          {(badge || (name && title)) && (
             <Reveal>
               <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {badge && (
@@ -95,13 +97,13 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                     {badge}
                   </p>
                 )}
-                {name && <p className="font-mono text-[0.6875rem] text-muted">{name}</p>}
+                {name && title && <p className="font-mono text-[0.75rem] text-muted">{title}</p>}
               </div>
             </Reveal>
           )}
           <Reveal delay={0.05}>
-            <h1 className="font-display text-[clamp(2.5rem,4.2vw+1rem,4rem)] font-medium leading-[1.04] tracking-[-0.035em] text-balance">
-              {loc(profile.title, locale)}
+            <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
+              {name || title}
             </h1>
           </Reveal>
           {(hasText(profile.subtitle) || hasText(profile.intro)) && (
@@ -139,7 +141,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                       rel="noopener noreferrer"
                       className="link-underline inline-flex items-center gap-1 py-1 text-muted transition-colors hover:text-foreground"
                     >
-                      {s.label}
+                      {socialName(s)}
                       <ArrowUpRight className="size-3.5" aria-hidden />
                     </a>
                   </li>
