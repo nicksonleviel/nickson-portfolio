@@ -1,0 +1,116 @@
+/*
+ * Design tokens. This is the ONLY stylesheet that contains color literals
+ * (plus src/lib/theme/presets.ts, which mirrors it for the admin preview).
+ * Components consume semantic utilities (bg-surface, text-muted, ...).
+ *
+ * Selection: <html data-preset="arctic-crimson|monochrome" data-mode="dark|light">
+ * Default: Arctic Crimson, dark.
+ *
+ * Contrast notes (WCAG 2.x, measured):
+ *  - Crimson #DC343B on #1C1E1E is 3.67:1 -> fills, borders, large text only.
+ *    Small accent text on dark uses --accent-text (#FF7379, 6.36:1).
+ *  - White on #DC343B is 4.57:1 -> --accent-foreground.
+ *  - #1C1E1E on #FF7379 is 6.36:1 -> --accent-hover-foreground.
+ */
+
+:root,
+[data-preset="arctic-crimson"][data-mode="dark"] {
+  color-scheme: dark;
+  --background: #1c1e1e;
+  --surface: #272c2d;
+  --elevated: #3a4446;
+  --foreground: #f1f5f5;
+  --muted: #a8b8ba;
+  --cool: #b0e0e6;
+  --accent: #dc343b;
+  --accent-hover: #ff7379;
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #1c1e1e;
+  --accent-text: #ff7379;
+  --border: #323b3d;
+  --border-strong: #6b7a7c;
+  --ring: #b0e0e6;
+}
+
+[data-preset="arctic-crimson"][data-mode="light"] {
+  color-scheme: light;
+  --background: #f1f5f5;
+  --surface: #ffffff;
+  --elevated: #e2e9ea;
+  --foreground: #1c1e1e;
+  --muted: #4d5b5d;
+  --cool: #2f7f89;
+  --accent: #dc343b;
+  --accent-hover: #b3262d;
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #ffffff;
+  --accent-text: #b3262d;
+  --border: #d3dcdd;
+  --border-strong: #7a8a8c;
+  --ring: #2f7f89;
+}
+
+[data-preset="monochrome"][data-mode="dark"] {
+  color-scheme: dark;
+  --background: #1c1e1e;
+  --surface: #272c2d;
+  --elevated: #3a4446;
+  --foreground: #f1f5f5;
+  --muted: #a8b8ba;
+  --cool: #a8b8ba;
+  --accent: #f1f5f5;
+  --accent-hover: #ffffff;
+  --accent-foreground: #1c1e1e;
+  --accent-hover-foreground: #1c1e1e;
+  --accent-text: #f1f5f5;
+  --border: #323b3d;
+  --border-strong: #6b7a7c;
+  --ring: #f1f5f5;
+}
+
+[data-preset="monochrome"][data-mode="light"] {
+  color-scheme: light;
+  --background: #f1f5f5;
+  --surface: #ffffff;
+  --elevated: #e2e9ea;
+  --foreground: #1c1e1e;
+  --muted: #4d5b5d;
+  --cool: #4d5b5d;
+  --accent: #1c1e1e;
+  --accent-hover: #3a4446;
+  --accent-foreground: #f1f5f5;
+  --accent-hover-foreground: #f1f5f5;
+  --accent-text: #1c1e1e;
+  --border: #d3dcdd;
+  --border-strong: #7a8a8c;
+  --ring: #1c1e1e;
+}
+
+:root {
+  /* Layout */
+  --container: 76rem;
+  --container-narrow: 54rem;
+  --measure: 66ch;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --nav-height: 4rem;
+
+  /* Radius: deliberately small */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 300ms;
+
+  /* Derived surfaces (still token-driven, no literals) */
+  --border-subtle: color-mix(in srgb, var(--border) 60%, transparent);
+  --surface-glass: color-mix(in srgb, var(--background) 82%, transparent);
+  --grid-line: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --cool-soft: color-mix(in srgb, var(--cool) 12%, transparent);
+}

@@ -1,0 +1,65 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { siteConfigSchema, type SiteConfig } from "@/lib/validation/content";
+import { Field, Input } from "@/components/ui/field";
+import { SwitchRow } from "@/components/ui/switch";
+import { FormFooter } from "@/components/admin/form-footer";
+import { LocalizedField } from "@/components/admin/localized-field";
+import { FormSection, Panel } from "@/components/admin/ui";
+import { useAdminAction } from "@/components/admin/use-admin-action";
+import { saveSettingsAction } from "./actions";
+
+type Values = Pick<SiteConfig, "siteName" | "seo" | "privacy" | "analyticsEnabled">;
+const schema = siteConfigSchema.pick({ siteName: true, seo: true, privacy: true, analyticsEnabled: true });
+
+export function SettingsForm({ initial }: { initial: Values }) {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: initial });
+  const { register, control, handleSubmit, reset, formState } = form;
+  const noticeOn = useWatch({ control, name: "privacy.noticeEnabled" });
+  const { run, pending } = useAdminAction();
+
+  return (
+    <form noValidate onSubmit={handleSubmit((v) => run(() => saveSettingsAction(v), { onSuccess: () => reset(v) }))}>
+      <Panel className="[&>div]:divide-y [&>div]:divide-border">
+        <FormSection title="Website" description="Used in the browser title and as the fallback brand when no name is set.">
+          <Field label="Website name" htmlFor="siteName" error={formState.errors.siteName?.message}>
+            <Input id="siteName" {...register("siteName")} />
+          </Field>
+          <Field label="Default language" htmlFor="lang" hint="English is the default. Indonesian is available through the language switch.">
+            <Input id="lang" value="English" disabled readOnly />
+          </Field>
+        </FormSection>
+
+        <FormSection title="SEO" description="Search and social previews. Page-specific metadata is generated from your content.">
+          <Field label="Title template" htmlFor="tpl" hint="%s is replaced with the page title." error={formState.errors.seo?.titleTemplate?.message}>
+            <Input id="tpl" {...register("seo.titleTemplate")} />
+          </Field>
+          <LocalizedField form={form} name="seo.description" label="Meta description" multiline rows={3} hint="Around 150 characters works best." />
+        </FormSection>
+
+        <FormSection title="Analytics and privacy" description="First-party, aggregate page-view counts only. No cookies and no visitor identifiers.">
+          <Controller
+            control={control}
+            name="analyticsEnabled"
+            render={({ field }) => (
+              <SwitchRow id="analytics" label="Count page views" description="Turn off to stop recording views entirely." checked={field.value} onCheckedChange={field.onChange} />
+            )}
+          />
+          <Controller
+            control={control}
+            name="privacy.noticeEnabled"
+            render={({ field }) => (
+              <SwitchRow id="privacy-notice" label="Show privacy notice in the footer" checked={field.value} onCheckedChange={field.onChange} />
+            )}
+          />
+          {noticeOn && (
+            <LocalizedField form={form} name="privacy.notice" label="Privacy notice" multiline rows={4} hint="Describe exactly what the site records. Aggregate page views are not unique visitors." />
+          )}
+        </FormSection>
+      </Panel>
+      <FormFooter dirty={formState.isDirty} pending={pending} onReset={() => reset(initial)} />
+    </form>
+  );
+}

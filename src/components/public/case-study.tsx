@@ -1,0 +1,156 @@
+import { ArrowUpRight } from "lucide-react";
+import type { Block, Locale, Section } from "@/lib/validation/content";
+import { hasText, loc, locRich } from "@/lib/i18n/localize";
+import { getT } from "@/i18n/messages";
+import { MediaImage } from "@/components/shared/media-image";
+import { isRichEmpty, RichText } from "@/components/shared/rich-text";
+
+function Caption({ text }: { text: string }) {
+  return text ? <figcaption className="mt-3 text-sm text-muted">{text}</figcaption> : null;
+}
+
+function BlockView({ block, locale }: { block: Block; locale: Locale }) {
+  switch (block.type) {
+    case "richText": {
+      const doc = locRich(block.content, locale);
+      return isRichEmpty(doc) ? null : <RichText doc={doc} className="prose-measure" />;
+    }
+    case "code":
+      if (!block.code.trim()) return null;
+      return (
+        <figure>
+          <div className="overflow-hidden rounded-md border border-border bg-background">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-muted">
+              <span>{block.language || "code"}</span>
+            </div>
+            <pre className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">
+              <code>{block.code}</code>
+            </pre>
+          </div>
+          <Caption text={loc(block.caption, locale)} />
+        </figure>
+      );
+    case "metrics": {
+      const items = block.items.filter((i) => i.value.trim());
+      if (items.length === 0) return null;
+      return (
+        <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
+          {items.map((m) => (
+            <div key={m.id} className="flex flex-col bg-surface p-5">
+              <dt className="order-2 mt-1 text-sm text-muted">{loc(m.label, locale)}</dt>
+              <dd className="font-mono text-3xl font-medium tracking-tight text-foreground">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    }
+    case "links": {
+      const items = block.items.filter((i) => i.url);
+      if (items.length === 0) return null;
+      return (
+        <ul className="divide-y divide-border rounded-lg border border-border">
+          {items.map((l) => (
+            <li key={l.id}>
+              <a
+                href={l.url}
+                target={l.url.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="group flex min-h-12 items-center justify-between gap-4 px-5 py-3 text-sm transition-colors hover:bg-surface"
+              >
+                <span className="text-foreground">{loc(l.label, locale) || l.url}</span>
+                <ArrowUpRight className="size-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    case "image":
+      if (!block.media) return null;
+      return (
+        <figure>
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
+            <MediaImage media={block.media} locale={locale} sizes="(min-width: 1024px) 760px, 100vw" />
+          </div>
+          <Caption text={loc(block.caption, locale)} />
+        </figure>
+      );
+    case "gallery":
+      if (block.items.length === 0) return null;
+      return (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {block.items.map((m) => (
+            <li key={m.id} className="overflow-hidden rounded-lg border border-border bg-surface">
+              <MediaImage media={m} locale={locale} sizes="(min-width: 640px) 380px, 100vw" />
+            </li>
+          ))}
+        </ul>
+      );
+    case "video":
+      if (!block.media) return null;
+      return (
+        <figure>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            className="w-full rounded-lg border border-border bg-surface"
+            aria-label={loc(block.media.alt, locale) || undefined}
+          >
+            <source src={block.media.url} />
+          </video>
+          <Caption text={loc(block.caption, locale)} />
+        </figure>
+      );
+  }
+}
+
+function blockHasContent(b: Block, locale: Locale): boolean {
+  switch (b.type) {
+    case "richText":
+      return !isRichEmpty(locRich(b.content, locale));
+    case "code":
+      return !!b.code.trim();
+    case "metrics":
+      return b.items.some((i) => i.value.trim());
+    case "links":
+      return b.items.length > 0;
+    case "image":
+    case "video":
+      return !!b.media;
+    case "gallery":
+      return b.items.length > 0;
+  }
+}
+
+/** Sections that are visible and have at least one renderable block. */
+export function visibleSections(sections: Section[], locale: Locale): Section[] {
+  return sections.filter((s) => !s.hidden && s.blocks.some((b) => blockHasContent(b, locale)));
+}
+
+export function sectionTitle(section: Section, locale: Locale): string {
+  if (hasText(section.title)) return loc(section.title, locale);
+  return getT(locale, "projects")(`sections.${section.kind}`);
+}
+
+export function CaseStudyBody({ sections, locale }: { sections: Section[]; locale: Locale }) {
+  return (
+    <div className="space-y-14">
+      {sections.map((s, i) => (
+        <section key={s.id} id={`section-${s.id}`} aria-labelledby={`h-${s.id}`} className="scroll-mt-28">
+          <h2 id={`h-${s.id}`} className="heading-lg mb-6 flex items-baseline gap-4">
+            <span aria-hidden className="font-mono text-xs font-normal text-muted">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {sectionTitle(s, locale)}
+          </h2>
+          <div className="space-y-6">
+            {s.blocks.map((b) => (
+              <BlockView key={b.id} block={b} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

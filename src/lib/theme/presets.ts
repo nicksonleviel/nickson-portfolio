@@ -1,0 +1,102 @@
+import type { Appearance, ModeId, PresetId } from "@/lib/validation/content";
+
+/**
+ * Mirror of the preset tokens in src/styles/tokens.css. The CSS file is what
+ * the site renders from. This module exists so the admin can compute contrast
+ * warnings and preview swatches without reading computed styles.
+ * Keep both in sync (covered by a unit test in Phase 5).
+ */
+export type TokenSet = {
+  background: string;
+  surface: string;
+  elevated: string;
+  foreground: string;
+  muted: string;
+  cool: string;
+  accent: string;
+  accentHover: string;
+  accentForeground: string;
+  accentHoverForeground: string;
+  accentText: string;
+};
+
+export const PRESET_TOKENS: Record<PresetId, Record<ModeId, TokenSet>> = {
+  "arctic-crimson": {
+    dark: {
+      background: "#1c1e1e",
+      surface: "#272c2d",
+      elevated: "#3a4446",
+      foreground: "#f1f5f5",
+      muted: "#a8b8ba",
+      cool: "#b0e0e6",
+      accent: "#dc343b",
+      accentHover: "#ff7379",
+      accentForeground: "#ffffff",
+      accentHoverForeground: "#1c1e1e",
+      accentText: "#ff7379",
+    },
+    light: {
+      background: "#f1f5f5",
+      surface: "#ffffff",
+      elevated: "#e2e9ea",
+      foreground: "#1c1e1e",
+      muted: "#4d5b5d",
+      cool: "#2f7f89",
+      accent: "#dc343b",
+      accentHover: "#b3262d",
+      accentForeground: "#ffffff",
+      accentHoverForeground: "#ffffff",
+      accentText: "#b3262d",
+    },
+  },
+  monochrome: {
+    dark: {
+      background: "#1c1e1e",
+      surface: "#272c2d",
+      elevated: "#3a4446",
+      foreground: "#f1f5f5",
+      muted: "#a8b8ba",
+      cool: "#a8b8ba",
+      accent: "#f1f5f5",
+      accentHover: "#ffffff",
+      accentForeground: "#1c1e1e",
+      accentHoverForeground: "#1c1e1e",
+      accentText: "#f1f5f5",
+    },
+    light: {
+      background: "#f1f5f5",
+      surface: "#ffffff",
+      elevated: "#e2e9ea",
+      foreground: "#1c1e1e",
+      muted: "#4d5b5d",
+      cool: "#4d5b5d",
+      accent: "#1c1e1e",
+      accentHover: "#3a4446",
+      accentForeground: "#f1f5f5",
+      accentHoverForeground: "#f1f5f5",
+      accentText: "#1c1e1e",
+    },
+  },
+};
+
+export const PRESET_LABELS: Record<PresetId, { name: string; description: string }> = {
+  "arctic-crimson": {
+    name: "Arctic Crimson",
+    description: "Charcoal foundation, pale arctic secondary, crimson accent. Default.",
+  },
+  monochrome: {
+    name: "Monochrome",
+    description: "The same neutral foundation with a pure light-on-dark accent.",
+  },
+};
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  preset: "arctic-crimson",
+  mode: "dark",
+  customAccent: null,
+  grid: true,
+  texture: false,
+  motion: "subtle",
+  allowVisitorToggle: false,
+  heroVisual: "nodes",
+};

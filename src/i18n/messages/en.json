@@ -1,0 +1,127 @@
+{
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "about": "About",
+    "resume": "Resume",
+    "contact": "Contact",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "primary": "Primary navigation",
+    "skip": "Skip to content",
+    "language": "Language",
+    "switchTo": "Switch language to {language}",
+    "theme": "Toggle color mode",
+    "themeLight": "Switch to light mode",
+    "themeDark": "Switch to dark mode"
+  },
+  "hero": {
+    "viewProjects": "View projects",
+    "downloadResume": "Download resume",
+    "visualLabel": "Abstract technical illustration"
+  },
+  "sections": {
+    "featured": "Selected work",
+    "featuredTitle": "Featured projects",
+    "allProjects": "All projects",
+    "expertise": "Technical expertise",
+    "expertiseTitle": "Skills and tools",
+    "experience": "Experience",
+    "experienceTitle": "Where I have worked",
+    "education": "Education",
+    "educationTitle": "Where I have studied",
+    "about": "About",
+    "aboutTitle": "A short introduction",
+    "readMore": "Read the full story",
+    "contact": "Contact",
+    "contactTitle": "Let's connect",
+    "contactLead": "I am open to internship and full-time opportunities. Reach out through any of the channels below.",
+    "present": "Present"
+  },
+  "projects": {
+    "eyebrow": "Projects",
+    "title": "Selected projects",
+    "lead": "Native iOS applications and other engineering work.",
+    "filterLabel": "Filter projects by category",
+    "all": "All",
+    "empty": "No projects have been published yet.",
+    "emptyFiltered": "No projects in this category.",
+    "viewCaseStudy": "View case study",
+    "back": "Back to projects",
+    "technologies": "Technologies",
+    "year": "Year",
+    "category": "Category",
+    "links": "Links",
+    "next": "Next project",
+    "categories": {
+      "ios": "iOS Development",
+      "software": "Software Engineering",
+      "ai-ml": "AI / Machine Learning",
+      "web": "Web Development",
+      "experiments": "Experiments and Side Projects"
+    },
+    "sections": {
+      "overview": "Project overview",
+      "problem": "Problem and objective",
+      "role": "My role and contributions",
+      "stack": "Technical stack",
+      "architecture": "Architecture and implementation",
+      "challenges": "Challenges and solutions",
+      "results": "Results and learnings",
+      "media": "Screenshots and demonstrations",
+      "links": "Relevant links",
+      "custom": "Details"
+    }
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "Background",
+    "personal": "Personal introduction",
+    "experience": "Work experience and internships",
+    "education": "Education",
+    "skills": "Technical skills",
+    "achievements": "Achievements",
+    "empty": "More details will be added soon."
+  },
+  "resume": {
+    "eyebrow": "Resume",
+    "title": "Resume",
+    "lead": "Download the latest version of my resume.",
+    "download": "Download PDF",
+    "updated": "Last updated {date}",
+    "empty": "A resume has not been published yet."
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Get in touch",
+    "email": "Email",
+    "phone": "Phone",
+    "location": "Location",
+    "empty": "Contact details will be added soon."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "navigation": "Footer navigation",
+    "privacy": "Privacy",
+    "privacyTitle": "Privacy notice",
+    "built": "Built with Next.js"
+  },
+  "notPublished": {
+    "title": "This site is being set up",
+    "body": "No content has been published yet. Please check back soon."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or is not published.",
+    "home": "Back to home"
+  },
+  "common": {
+    "newTab": "(opens in a new tab)",
+    "fallbackNotice": "Shown in English",
+    "monogramLabel": "Home"
+  },
+  "preview": {
+    "banner": "Draft preview. Visitors cannot see this version.",
+    "exit": "Exit preview"
+  }
+}

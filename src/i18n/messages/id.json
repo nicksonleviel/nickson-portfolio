@@ -1,0 +1,127 @@
+{
+  "nav": {
+    "home": "Beranda",
+    "projects": "Proyek",
+    "about": "Tentang",
+    "resume": "CV",
+    "contact": "Kontak",
+    "menu": "Menu",
+    "closeMenu": "Tutup menu",
+    "primary": "Navigasi utama",
+    "skip": "Lewati ke konten",
+    "language": "Bahasa",
+    "switchTo": "Ganti bahasa ke {language}",
+    "theme": "Ubah mode warna",
+    "themeLight": "Beralih ke mode terang",
+    "themeDark": "Beralih ke mode gelap"
+  },
+  "hero": {
+    "viewProjects": "Lihat proyek",
+    "downloadResume": "Unduh CV",
+    "visualLabel": "Ilustrasi teknis abstrak"
+  },
+  "sections": {
+    "featured": "Karya pilihan",
+    "featuredTitle": "Proyek unggulan",
+    "allProjects": "Semua proyek",
+    "expertise": "Keahlian teknis",
+    "expertiseTitle": "Keahlian dan perangkat",
+    "experience": "Pengalaman",
+    "experienceTitle": "Tempat saya berkarya",
+    "education": "Pendidikan",
+    "educationTitle": "Tempat saya belajar",
+    "about": "Tentang",
+    "aboutTitle": "Perkenalan singkat",
+    "readMore": "Baca selengkapnya",
+    "contact": "Kontak",
+    "contactTitle": "Mari terhubung",
+    "contactLead": "Saya terbuka untuk kesempatan magang dan kerja penuh waktu. Hubungi saya melalui salah satu kanal di bawah.",
+    "present": "Sekarang"
+  },
+  "projects": {
+    "eyebrow": "Proyek",
+    "title": "Proyek pilihan",
+    "lead": "Aplikasi iOS native dan pekerjaan rekayasa lainnya.",
+    "filterLabel": "Saring proyek berdasarkan kategori",
+    "all": "Semua",
+    "empty": "Belum ada proyek yang dipublikasikan.",
+    "emptyFiltered": "Tidak ada proyek dalam kategori ini.",
+    "viewCaseStudy": "Lihat studi kasus",
+    "back": "Kembali ke proyek",
+    "technologies": "Teknologi",
+    "year": "Tahun",
+    "category": "Kategori",
+    "links": "Tautan",
+    "next": "Proyek berikutnya",
+    "categories": {
+      "ios": "Pengembangan iOS",
+      "software": "Rekayasa Perangkat Lunak",
+      "ai-ml": "AI / Pembelajaran Mesin",
+      "web": "Pengembangan Web",
+      "experiments": "Eksperimen dan Proyek Sampingan"
+    },
+    "sections": {
+      "overview": "Gambaran proyek",
+      "problem": "Masalah dan tujuan",
+      "role": "Peran dan kontribusi saya",
+      "stack": "Teknologi yang digunakan",
+      "architecture": "Arsitektur dan implementasi",
+      "challenges": "Tantangan dan solusi",
+      "results": "Hasil dan pembelajaran",
+      "media": "Tangkapan layar dan demonstrasi",
+      "links": "Tautan terkait",
+      "custom": "Detail"
+    }
+  },
+  "about": {
+    "eyebrow": "Tentang",
+    "title": "Latar belakang",
+    "personal": "Perkenalan pribadi",
+    "experience": "Pengalaman kerja dan magang",
+    "education": "Pendidikan",
+    "skills": "Keahlian teknis",
+    "achievements": "Pencapaian",
+    "empty": "Detail lainnya akan segera ditambahkan."
+  },
+  "resume": {
+    "eyebrow": "CV",
+    "title": "CV",
+    "lead": "Unduh versi terbaru CV saya.",
+    "download": "Unduh PDF",
+    "updated": "Terakhir diperbarui {date}",
+    "empty": "CV belum dipublikasikan."
+  },
+  "contact": {
+    "eyebrow": "Kontak",
+    "title": "Hubungi saya",
+    "email": "Email",
+    "phone": "Telepon",
+    "location": "Lokasi",
+    "empty": "Detail kontak akan segera ditambahkan."
+  },
+  "footer": {
+    "rights": "Hak cipta dilindungi.",
+    "navigation": "Navigasi footer",
+    "privacy": "Privasi",
+    "privacyTitle": "Pemberitahuan privasi",
+    "built": "Dibangun dengan Next.js"
+  },
+  "notPublished": {
+    "title": "Situs ini sedang disiapkan",
+    "body": "Belum ada konten yang dipublikasikan. Silakan kembali lagi nanti."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "body": "Halaman yang Anda cari tidak ada atau belum dipublikasikan.",
+    "home": "Kembali ke beranda"
+  },
+  "common": {
+    "newTab": "(terbuka di tab baru)",
+    "fallbackNotice": "Ditampilkan dalam bahasa Inggris",
+    "monogramLabel": "Beranda"
+  },
+  "preview": {
+    "banner": "Pratinjau draf. Pengunjung tidak dapat melihat versi ini.",
+    "exit": "Keluar dari pratinjau"
+  }
+}
