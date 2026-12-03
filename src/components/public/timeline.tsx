@@ -58,44 +58,40 @@ export function educationItems(content: ContentSnapshot, locale: Locale, homeOnl
     }));
 }
 
-/** Vertical timeline used for experience and education (home preview and About). */
+/** Compact entry list used for experience and education: title and date on one line, hairline between entries. */
 export function Timeline({ items, label }: { items: Item[]; label: string }) {
   return (
-    <ol aria-label={label} className="relative">
-      <span aria-hidden className="absolute bottom-2 left-[0.4375rem] top-2 w-px bg-border md:left-[11.25rem]" />
+    <ol aria-label={label} className="divide-y divide-border-subtle border-y border-border-subtle">
       {items.map((item, i) => (
-        <Reveal as="li" key={item.id} delay={Math.min(i * 0.05, 0.2)} className="relative grid gap-x-10 gap-y-2 pb-12 pl-8 last:pb-0 md:grid-cols-[10rem_1fr] md:pl-0">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted md:pt-1.5 md:text-right">{item.range}</p>
-          <span
-            aria-hidden
-            className="absolute left-0 top-1.5 size-[0.9375rem] rounded-full border border-border-strong bg-background after:absolute after:inset-[3px] after:rounded-full after:bg-accent md:left-[10.75rem]"
-          />
-          <div className="md:pl-10">
-            <h3 className="text-lg font-semibold leading-snug tracking-tight">{item.title}</h3>
-            <p className="mt-1 text-[0.9375rem] text-foreground/90">
-              {item.org}
-              {item.meta.length > 0 && <span className="text-muted"> / {item.meta.join(" / ")}</span>}
-            </p>
-            {item.description && <p className="prose-measure mt-3 text-sm leading-relaxed text-muted">{item.description}</p>}
-            {item.bullets.length > 0 && (
-              <ul className="prose-measure mt-3 space-y-1.5 text-sm leading-relaxed text-muted">
-                {item.bullets.map((b, bi) => (
-                  <li key={bi} className="relative pl-4 before:absolute before:left-0 before:top-[0.6em] before:h-px before:w-2 before:bg-accent">
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {item.tags.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {item.tags.map((t) => (
-                  <li key={t}>
-                    <Badge>{t}</Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <Reveal as="li" key={item.id} delay={Math.min(i * 0.05, 0.2)} className="py-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="font-display text-lg font-medium leading-snug tracking-tight">{item.title}</h3>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{item.range}</p>
           </div>
+          <p className="mt-1 text-sm text-muted">
+            {item.org}
+            {item.meta.length > 0 && <span> / {item.meta.join(" / ")}</span>}
+          </p>
+          {item.description && <p className="prose-measure mt-3 text-sm leading-relaxed text-muted">{item.description}</p>}
+          {item.bullets.length > 0 && (
+            <ul className="prose-measure mt-3 space-y-1.5 text-sm leading-relaxed text-muted">
+              {item.bullets.map((b, bi) => (
+                <li key={bi} className="flex gap-2.5">
+                  <span aria-hidden className="text-accent-text">&ndash;</span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {item.tags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-1.5">
+              {item.tags.map((t) => (
+                <li key={t}>
+                  <Badge>{t}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </Reveal>
       ))}
     </ol>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
+import { fontVariables } from "@/lib/fonts";
 import { themeAttributes } from "@/lib/theme/attributes";
 import { DEFAULT_APPEARANCE } from "@/lib/theme/presets";
 import { loc } from "@/lib/i18n/localize";
@@ -11,9 +11,6 @@ import { MotionProvider } from "@/components/shared/reveal";
 import { PublicShell } from "@/components/public/public-shell";
 import { MODE_INIT_SCRIPT } from "@/components/public/theme-toggle";
 import "../../globals.css";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -42,7 +39,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const year = published ? new Date(published.version.createdAt).getUTCFullYear() : 0;
 
   return (
-    <html lang={locale} suppressHydrationWarning {...attrs} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
       <head>
         {appearance.allowVisitorToggle && <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />}
       </head>

@@ -8,7 +8,7 @@ export function SkillsGrid({ categories, locale }: { categories: SkillCategory[]
   if (visible.length === 0) return null;
 
   return (
-    <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
       {visible.map((c, i) => (
         <Reveal key={c.id} delay={Math.min(i * 0.04, 0.16)} className="bg-surface p-6 sm:p-7">
           <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{String(i + 1).padStart(2, "0")}</p>
@@ -18,7 +18,7 @@ export function SkillsGrid({ categories, locale }: { categories: SkillCategory[]
             {c.skills.map((s) => (
               <li
                 key={s.id}
-                className="rounded-sm border border-border-strong px-2.5 py-1 text-[0.8125rem] text-foreground transition-colors duration-[var(--duration-fast)] hover:border-accent"
+                className="rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] px-3 py-1 font-mono text-[0.6875rem] font-medium text-foreground transition-colors duration-[var(--duration-fast)] hover:border-accent"
                 title={hasText(s.level) ? loc(s.level, locale) : undefined}
               >
                 {s.name}

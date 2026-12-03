@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Locale, MediaRef, Project } from "@/lib/validation/content";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export type ProjectCardData = {
   id: string;
@@ -18,58 +18,67 @@ export type ProjectCardData = {
   cta: string;
 };
 
-export function ProjectCard({ data, priority = false }: { data: ProjectCardData; priority?: boolean }) {
+/**
+ * Image-led project tile. The whole tile is one link (stretched anchor on the
+ * title). A frosted caption sits over the image; the image shifts slightly and
+ * the arrow fills on hover.
+ */
+export function ProjectCard({
+  data,
+  priority = false,
+  showTech = false,
+  className,
+}: {
+  data: ProjectCardData;
+  priority?: boolean;
+  /** Show the technology line in the caption (gallery view). */
+  showTech?: boolean;
+  className?: string;
+}) {
+  const meta = [data.categoryLabel, data.year].filter(Boolean).join(" \u2022 ");
+  const tech = data.technologies.slice(0, 3).join(" \u2022 ");
+
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,transform] duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-border-strong">
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-elevated">
-        <div className="h-full w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]">
-          {data.thumbnail ? (
-            <MediaImage
-              media={data.thumbnail}
-              locale={data.locale}
-              priority={priority}
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-            />
-          ) : (
-            <MediaPlaceholder />
-          )}
-        </div>
-        <ArrowUpRight
-          aria-hidden
-          className="absolute right-3 top-3 size-8 rounded-md bg-glass p-2 text-foreground opacity-0 backdrop-blur transition-all duration-[var(--duration-base)] group-hover:translate-x-0 group-hover:opacity-100 sm:translate-x-1"
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3 font-mono text-[0.6875rem] uppercase tracking-wider text-muted">
-          <span>{data.categoryLabel}</span>
-          {data.year && <span>{data.year}</span>}
-        </div>
-        <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight">
-          <Link
-            href={data.href}
-            className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-ring"
-          >
-            {data.title}
-            <span className="sr-only"> - {data.cta}</span>
-          </Link>
-        </h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{data.summary}</p>
-
-        {data.technologies.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-1.5 pt-1" aria-label="Technologies">
-            {data.technologies.slice(0, 4).map((tech) => (
-              <li key={tech}>
-                <Badge>{tech}</Badge>
-              </li>
-            ))}
-            {data.technologies.length > 4 && (
-              <li>
-                <Badge>+{data.technologies.length - 4}</Badge>
-              </li>
-            )}
-          </ul>
+    <article
+      className={cn(
+        "group relative isolate min-h-[17rem] overflow-hidden rounded-xl border border-border bg-surface transition-[border-color,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:border-border-strong hover:shadow-[0_18px_40px_-22px_var(--shadow-color)]",
+        className,
+      )}
+    >
+      <div className="absolute inset-0 -z-10 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]">
+        {data.thumbnail ? (
+          <MediaImage
+            media={data.thumbnail}
+            locale={data.locale}
+            priority={priority}
+            sizes="(min-width: 1024px) 600px, (min-width: 640px) 50vw, 100vw"
+          />
+        ) : (
+          <MediaPlaceholder />
         )}
+      </div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
+
+      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-fill-strong)] p-4 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-[var(--duration-base)] group-hover:bg-[var(--glass-fill-hover)]">
+        <div className="min-w-0">
+          <p className="truncate font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent-text">{meta}</p>
+          <h3 className="mt-1.5 text-base font-medium leading-snug tracking-tight sm:text-[1.0625rem]">
+            <Link
+              href={data.href}
+              className="rounded-sm after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-ring"
+            >
+              {data.title}
+              <span className="sr-only"> - {data.cta}</span>
+            </Link>
+          </h3>
+          {showTech && tech && <p className="mt-1 truncate font-mono text-[0.6875rem] text-muted">{tech}</p>}
+        </div>
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--glass-border)] bg-background/50 text-foreground transition-colors duration-[var(--duration-base)] group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground"
+        >
+          <ArrowRight className="size-4" />
+        </span>
       </div>
     </article>
   );

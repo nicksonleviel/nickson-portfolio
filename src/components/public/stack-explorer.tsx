@@ -1,0 +1,79 @@
+"use client";
+
+import { useId, useState } from "react";
+import { cn } from "@/lib/utils";
+
+export type StackCategory = { id: string; name: string; skills: { id: string; name: string; level: string }[] };
+
+/**
+ * Core stack: category pills filter a list of compact skill tags.
+ * Categories and skills come from the CMS; nothing is hardcoded here.
+ */
+export function StackExplorer({
+  categories,
+  title,
+  allLabel,
+  filterLabel,
+}: {
+  categories: StackCategory[];
+  title: string;
+  allLabel: string;
+  filterLabel: string;
+}) {
+  const [active, setActive] = useState("all");
+  const headingId = useId();
+  const visible = active === "all" ? categories : categories.filter((c) => c.id === active);
+  const skills = visible.flatMap((c) => c.skills);
+  const showFilters = categories.length > 1;
+
+  return (
+    <section aria-labelledby={headingId} className="border-t border-border-subtle py-12 sm:py-14">
+      <div className="container-page">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 id={headingId} className="heading-lg">
+              {title}
+            </h2>
+            <span className="font-mono text-[0.6875rem] text-muted">{categories.map((c) => c.name).join(" \u2022 ")}</span>
+          </div>
+          {showFilters && (
+            <div
+              role="group"
+              aria-label={filterLabel}
+              className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] p-1 sm:self-auto"
+            >
+              {[{ id: "all", name: allLabel }, ...categories].map((c) => {
+                const on = c.id === active;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setActive(c.id)}
+                    className={cn(
+                      "h-7 rounded-full px-3 font-mono text-[0.6875rem] font-medium transition-colors duration-[var(--duration-fast)]",
+                      on ? "bg-accent text-accent-foreground" : "text-muted hover:text-foreground",
+                    )}
+                  >
+                    {c.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <ul className="flex flex-wrap gap-2">
+          {skills.map((s) => (
+            <li
+              key={s.id}
+              title={s.level || undefined}
+              className="inline-flex h-8 items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] px-3.5 font-mono text-[0.6875rem] font-medium text-foreground transition-colors duration-[var(--duration-fast)] hover:border-accent"
+            >
+              {s.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Contrast } from "lucide-react";
 
 export const MODE_STORAGE_KEY = "portfolio-mode";
 
@@ -46,9 +46,9 @@ export function ThemeToggle({
       type="button"
       onClick={toggle}
       aria-label={mode === "dark" ? labels.light : labels.dark}
-      className="grid size-11 place-items-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-foreground"
+      className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-foreground"
     >
-      {mode === "dark" ? <Sun className="size-[1.125rem]" /> : <Moon className="size-[1.125rem]" />}
+      <Contrast className="size-4" aria-hidden />
     </button>
   );
 }

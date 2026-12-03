@@ -17,20 +17,24 @@ export function ProjectsView({ content, locale, base }: { content: ContentSnapsh
     label: t(`categories.${c}`),
   }));
 
-  return (
-    <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
-      <div className="container-page py-12 sm:py-16">
-        {cards.length === 0 ? (
+  if (cards.length === 0) {
+    return (
+      <>
+        <PageHeader eyebrow={t("eyebrow")} title={t("title")} />
+        <div className="container-page pb-16">
           <EmptyState title={t("empty")} />
-        ) : (
-          <ProjectsExplorer
-            projects={cards}
-            filters={filters}
-            labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered") }}
-          />
-        )}
-      </div>
-    </>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <ProjectsExplorer
+      projects={cards}
+      filters={filters}
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered") }}
+    />
   );
 }

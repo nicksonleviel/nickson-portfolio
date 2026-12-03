@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-md border border-border-strong bg-background px-3 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] duration-[var(--duration-fast)] focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-accent";
+  "w-full rounded-md border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--background)_55%,transparent)] px-3 text-sm text-foreground shadow-[inset_0_1px_2px_0_var(--shadow-color)] placeholder:text-muted/70 transition-[border-color,box-shadow] duration-[var(--duration-fast)] hover:border-border-strong focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-accent";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, type = "text", ...props }, ref) => (

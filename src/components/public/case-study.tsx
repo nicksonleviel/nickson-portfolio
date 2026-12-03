@@ -19,7 +19,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       if (!block.code.trim()) return null;
       return (
         <figure>
-          <div className="overflow-hidden rounded-md border border-border bg-background">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-muted">
               <span>{block.language || "code"}</span>
             </div>
@@ -136,12 +136,9 @@ export function sectionTitle(section: Section, locale: Locale): string {
 export function CaseStudyBody({ sections, locale }: { sections: Section[]; locale: Locale }) {
   return (
     <div className="space-y-14">
-      {sections.map((s, i) => (
+      {sections.map((s) => (
         <section key={s.id} id={`section-${s.id}`} aria-labelledby={`h-${s.id}`} className="scroll-mt-28">
-          <h2 id={`h-${s.id}`} className="heading-lg mb-6 flex items-baseline gap-4">
-            <span aria-hidden className="font-mono text-xs font-normal text-muted">
-              {String(i + 1).padStart(2, "0")}
-            </span>
+          <h2 id={`h-${s.id}`} className="heading-lg mb-5">
             {sectionTitle(s, locale)}
           </h2>
           <div className="space-y-6">

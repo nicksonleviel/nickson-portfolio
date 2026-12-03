@@ -102,7 +102,7 @@ export function AppearanceForm({ initial }: { initial: Appearance }) {
                     <span>
                       <span className="flex items-center gap-2 text-sm font-medium">
                         {PRESET_LABELS[p].name}
-                        {p === "arctic-crimson" && <Badge>Default</Badge>}
+                        {p === "emerald" && <Badge>Default</Badge>}
                       </span>
                       <span className="mt-1 block text-xs leading-relaxed text-muted">{PRESET_LABELS[p].description}</span>
                     </span>

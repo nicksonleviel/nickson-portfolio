@@ -16,14 +16,16 @@
     "themeDark": "Beralih ke mode gelap"
   },
   "hero": {
-    "viewProjects": "Lihat proyek",
+    "viewProjects": "Jelajahi karya",
     "downloadResume": "Unduh CV",
-    "visualLabel": "Ilustrasi teknis abstrak"
+    "visualLabel": "Ilustrasi teknis abstrak",
+    "primary": "Utama",
+    "domain": "Bidang"
   },
   "sections": {
     "featured": "Karya pilihan",
     "featuredTitle": "Proyek unggulan",
-    "allProjects": "Semua proyek",
+    "allProjects": "Lihat galeri",
     "expertise": "Keahlian teknis",
     "expertiseTitle": "Keahlian dan perangkat",
     "experience": "Pengalaman",
@@ -36,11 +38,15 @@
     "contact": "Kontak",
     "contactTitle": "Mari terhubung",
     "contactLead": "Saya terbuka untuk kesempatan magang dan kerja penuh waktu. Hubungi saya melalui salah satu kanal di bawah.",
-    "present": "Sekarang"
+    "present": "Sekarang",
+    "stack": "Tumpukan teknologi",
+    "stackTitle": "Tumpukan inti",
+    "stackFilter": "Saring tumpukan berdasarkan kategori",
+    "connect": "Pengalaman & kontak"
   },
   "projects": {
-    "eyebrow": "Proyek",
-    "title": "Proyek pilihan",
+    "eyebrow": "Arsip terbit",
+    "title": "Galeri Proyek",
     "lead": "Aplikasi iOS native dan pekerjaan rekayasa lainnya.",
     "filterLabel": "Saring proyek berdasarkan kategori",
     "all": "Semua",
@@ -53,6 +59,9 @@
     "category": "Kategori",
     "links": "Tautan",
     "next": "Proyek berikutnya",
+    "more": "Karya lainnya",
+    "browseAll": "Lihat semua proyek",
+    "indexLabel": "Bagian studi kasus",
     "categories": {
       "ios": "Pengembangan iOS",
       "software": "Rekayasa Perangkat Lunak",
@@ -81,7 +90,12 @@
     "education": "Pendidikan",
     "skills": "Keahlian teknis",
     "achievements": "Pencapaian",
-    "empty": "Detail lainnya akan segera ditambahkan."
+    "empty": "Detail lainnya akan segera ditambahkan.",
+    "eyebrowFull": "Tentang // Latar belakang rekayasa",
+    "viewWork": "Lihat karya pilihan",
+    "resumeContact": "CV & kontak",
+    "experienceEyebrow": "01 // Pengalaman",
+    "educationEyebrow": "02 // Pendidikan & pendekatan"
   },
   "resume": {
     "eyebrow": "CV",

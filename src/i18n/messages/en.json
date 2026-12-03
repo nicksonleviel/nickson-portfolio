@@ -16,14 +16,16 @@
     "themeDark": "Switch to dark mode"
   },
   "hero": {
-    "viewProjects": "View projects",
+    "viewProjects": "Explore work",
     "downloadResume": "Download resume",
-    "visualLabel": "Abstract technical illustration"
+    "visualLabel": "Abstract technical illustration",
+    "primary": "Primary",
+    "domain": "Domain"
   },
   "sections": {
     "featured": "Selected work",
     "featuredTitle": "Featured projects",
-    "allProjects": "All projects",
+    "allProjects": "View gallery",
     "expertise": "Technical expertise",
     "expertiseTitle": "Skills and tools",
     "experience": "Experience",
@@ -36,11 +38,15 @@
     "contact": "Contact",
     "contactTitle": "Let's connect",
     "contactLead": "I am open to internship and full-time opportunities. Reach out through any of the channels below.",
-    "present": "Present"
+    "present": "Present",
+    "stack": "Technical stack",
+    "stackTitle": "Core stack",
+    "stackFilter": "Filter stack by category",
+    "connect": "Experience & connect"
   },
   "projects": {
-    "eyebrow": "Projects",
-    "title": "Selected projects",
+    "eyebrow": "Published archive",
+    "title": "Project Gallery",
     "lead": "Native iOS applications and other engineering work.",
     "filterLabel": "Filter projects by category",
     "all": "All",
@@ -53,6 +59,9 @@
     "category": "Category",
     "links": "Links",
     "next": "Next project",
+    "more": "More work",
+    "browseAll": "Browse all projects",
+    "indexLabel": "Case study sections",
     "categories": {
       "ios": "iOS Development",
       "software": "Software Engineering",
@@ -81,7 +90,12 @@
     "education": "Education",
     "skills": "Technical skills",
     "achievements": "Achievements",
-    "empty": "More details will be added soon."
+    "empty": "More details will be added soon.",
+    "eyebrowFull": "About // Engineering background",
+    "viewWork": "View selected work",
+    "resumeContact": "Resume & contact",
+    "experienceEyebrow": "01 // Experience",
+    "educationEyebrow": "02 // Education & approach"
   },
   "resume": {
     "eyebrow": "Resume",

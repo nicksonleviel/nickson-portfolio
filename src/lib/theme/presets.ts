@@ -21,6 +21,34 @@ export type TokenSet = {
 };
 
 export const PRESET_TOKENS: Record<PresetId, Record<ModeId, TokenSet>> = {
+  emerald: {
+    dark: {
+      background: "#070a09",
+      surface: "#0f1312",
+      elevated: "#1c2320",
+      foreground: "#f2f4f2",
+      muted: "#a3aca6",
+      cool: "#86f8c6",
+      accent: "#55c99a",
+      accentHover: "#86f8c6",
+      accentForeground: "#003826",
+      accentHoverForeground: "#003826",
+      accentText: "#55c99a",
+    },
+    light: {
+      background: "#f7faf8",
+      surface: "#ffffff",
+      elevated: "#ebefec",
+      foreground: "#181c1b",
+      muted: "#3d4a43",
+      cool: "#3e6653",
+      accent: "#006c4c",
+      accentHover: "#005139",
+      accentForeground: "#ffffff",
+      accentHoverForeground: "#ffffff",
+      accentText: "#006c4c",
+    },
+  },
   "arctic-crimson": {
     dark: {
       background: "#1c1e1e",
@@ -80,9 +108,13 @@ export const PRESET_TOKENS: Record<PresetId, Record<ModeId, TokenSet>> = {
 };
 
 export const PRESET_LABELS: Record<PresetId, { name: string; description: string }> = {
+  emerald: {
+    name: "Emerald",
+    description: "Near-black foundation with a restrained emerald accent. Default.",
+  },
   "arctic-crimson": {
     name: "Arctic Crimson",
-    description: "Charcoal foundation, pale arctic secondary, crimson accent. Default.",
+    description: "Charcoal foundation, pale arctic secondary, crimson accent.",
   },
   monochrome: {
     name: "Monochrome",
@@ -91,7 +123,7 @@ export const PRESET_LABELS: Record<PresetId, { name: string; description: string
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  preset: "arctic-crimson",
+  preset: "emerald",
   mode: "dark",
   customAccent: null,
   grid: true,

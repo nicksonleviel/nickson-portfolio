@@ -16,8 +16,8 @@ const NODES: [number, number][] = [
 
 export function HeroVisual({ label, children }: { label: string; children?: ReactNode }) {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[30rem]">
-      <svg viewBox="0 0 480 480" fill="none" role="img" aria-label={label} className="absolute inset-0 h-full w-full text-border-strong">
+    <div className="relative h-full min-h-[18rem] w-full">
+      <svg viewBox="0 0 480 480" fill="none" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full text-border-strong">
         <defs>
           <pattern id="hv-grid" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M24 0H0V24" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.5" />
@@ -101,7 +101,7 @@ export function HeroVisual({ label, children }: { label: string; children?: Reac
         })}
       </svg>
       {children && (
-        <div className="absolute left-1/2 top-1/2 size-[34%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-border-strong bg-surface">
+        <div className="absolute left-1/2 top-1/2 aspect-square h-[34%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface shadow-[var(--glass-shadow)]">
           {children}
         </div>
       )}

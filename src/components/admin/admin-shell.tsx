@@ -75,8 +75,8 @@ function SidebarNav({ onNavigate, prototype }: { onNavigate?: () => void; protot
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-5">
-        <span aria-hidden className="grid size-8 place-items-center rounded-sm border border-border-strong font-mono text-xs">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] px-5">
+        <span aria-hidden className="grid size-8 place-items-center rounded-full border border-[var(--glass-border)] bg-elevated font-mono text-xs">
           A
         </span>
         <div className="min-w-0">
@@ -99,8 +99,8 @@ function SidebarNav({ onNavigate, prototype }: { onNavigate?: () => void; protot
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-10 items-center gap-3 rounded-md px-2.5 text-sm transition-colors duration-[var(--duration-fast)]",
-                        active ? "bg-elevated text-foreground" : "text-muted hover:bg-elevated/60 hover:text-foreground",
+                        "relative flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors duration-[var(--duration-fast)]",
+                        active ? "bg-elevated text-foreground shadow-[inset_0_1px_0_0_var(--glass-highlight)]" : "text-muted hover:bg-elevated/60 hover:text-foreground",
                       )}
                     >
                       {active && <span aria-hidden className="absolute -left-3 top-2 h-6 w-0.5 rounded-full bg-accent" />}
@@ -114,11 +114,11 @@ function SidebarNav({ onNavigate, prototype }: { onNavigate?: () => void; protot
           </div>
         ))}
       </nav>
-      <div className="border-t border-border p-3">
+      <div className="border-t border-[var(--glass-border)] p-3">
         <Link
           href="/"
           target="_blank"
-          className="flex min-h-10 items-center rounded-md px-2.5 text-sm text-muted transition-colors hover:bg-elevated/60 hover:text-foreground"
+          className="flex min-h-10 items-center rounded-lg px-2.5 text-sm text-muted transition-colors hover:bg-elevated/60 hover:text-foreground"
         >
           View live site
         </Link>
@@ -171,8 +171,8 @@ export function AdminShell({
   const [drawer, setDrawer] = useState(false);
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh border-r border-border bg-surface lg:block">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr] lg:gap-3 lg:p-3">
+      <aside className="glass-strong sticky top-3 hidden h-[calc(100dvh-1.5rem)] overflow-hidden rounded-xl lg:block">
         <SidebarNav prototype={prototype} />
       </aside>
 
@@ -181,7 +181,7 @@ export function AdminShell({
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm data-[state=open]:animate-[fade-in_var(--duration-base)_var(--ease-out)] lg:hidden" />
           <DialogPrimitive.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-border bg-surface shadow-2xl lg:hidden"
+            className="glass-strong fixed inset-y-2 left-2 z-50 w-72 max-w-[85vw] overflow-hidden rounded-xl data-[state=open]:animate-[drawer-in_var(--duration-slow)_var(--ease-out)] lg:hidden"
           >
             <DialogPrimitive.Title className="sr-only">Admin navigation</DialogPrimitive.Title>
             <SidebarNav prototype={prototype} onNavigate={() => setDrawer(false)} />
@@ -196,11 +196,11 @@ export function AdminShell({
       </DialogPrimitive.Root>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-glass px-4 py-2 backdrop-blur-md sm:px-6">
+        <header className="glass sticky top-3 z-30 mx-3 mt-3 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-2 sm:mx-4 lg:mx-0 lg:mt-0 lg:top-3">
           <button
             type="button"
             onClick={() => setDrawer(true)}
-            className="grid size-10 place-items-center rounded-md text-foreground transition-colors hover:bg-elevated lg:hidden"
+            className="grid size-10 place-items-center rounded-full text-foreground transition-colors hover:bg-elevated lg:hidden"
             aria-label="Open navigation"
           >
             <Menu className="size-5" />
@@ -212,12 +212,12 @@ export function AdminShell({
         </header>
 
         {prototype && (
-          <p className="border-b border-border bg-accent-soft px-4 py-2 text-center text-xs text-accent-text sm:px-6">
+          <p className="glass mx-3 mt-3 rounded-xl bg-accent-soft px-4 py-2 text-center text-xs text-accent-text sm:mx-4 lg:mx-0">
             Prototype mode: data lives in this dev server&apos;s memory and resets on restart. No authentication is active.
           </p>
         )}
 
-        <main id="admin-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10" tabIndex={-1}>
+        <main id="admin-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-4" tabIndex={-1}>
           {children}
         </main>
       </div>

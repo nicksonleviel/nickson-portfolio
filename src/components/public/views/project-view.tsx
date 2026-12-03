@@ -9,11 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
 import { Reveal } from "@/components/shared/reveal";
 import { CaseStudyBody, sectionTitle, visibleSections } from "../case-study";
-import { publicProjects } from "../public-projects";
+import { Eyebrow } from "../section";
 
 export function ProjectView({
   project,
-  content,
   locale,
   base,
 }: {
@@ -24,55 +23,57 @@ export function ProjectView({
 }) {
   const t = getT(locale, "projects");
   const sections = visibleSections(project.sections, locale);
-  const list = publicProjects(content);
-  const idx = list.findIndex((p) => p.id === project.id);
-  const next = list.length > 1 ? list[(idx + 1) % list.length] : null;
+  const category = t(`categories.${project.category}`);
+  const eyebrow = [category, project.year].filter(Boolean).join(" \u2022 ");
 
   return (
     <article>
-      <header className="border-b border-border-subtle">
-        <div className="container-page py-12 sm:py-16">
+      <header>
+        <div className="container-page pb-8 pt-10 sm:pt-12">
           <Link
             href={buildHref(base, locale, "/projects")}
-            className="group mb-8 inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
+            className="group mb-8 inline-flex min-h-9 items-center gap-2 font-mono text-[0.6875rem] text-muted transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-4 transition-transform duration-[var(--duration-base)] group-hover:-translate-x-0.5" aria-hidden />
+            <ArrowLeft className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:-translate-x-0.5" aria-hidden />
             {t("back")}
           </Link>
 
           <Reveal>
-            <p className="eyebrow mb-4">{t(`categories.${project.category}`)}</p>
-            <h1 className="heading-xl max-w-4xl text-[clamp(2.25rem,4.5vw+0.5rem,3.75rem)]">{loc(project.title, locale)}</h1>
-            <p className="prose-measure mt-5 text-lg leading-relaxed text-muted">{loc(project.summary, locale)}</p>
+            <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
+            <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4vw+1rem,3.75rem)] font-medium leading-[1.05] tracking-[-0.035em] text-balance">
+              {loc(project.title, locale)}
+            </h1>
+            <p className="prose-measure mt-5 text-base leading-relaxed text-muted sm:text-[1.0625rem]">{loc(project.summary, locale)}</p>
           </Reveal>
 
-          <dl className="mt-10 grid gap-6 border-t border-border-subtle pt-6 sm:grid-cols-3">
-            {project.year && (
+          <div className="mt-8 flex flex-col gap-5 border-y border-border-subtle py-5 sm:flex-row sm:items-center sm:justify-between">
+            <dl className="flex flex-wrap gap-x-10 gap-y-4">
               <div>
-                <dt className="eyebrow">{t("year")}</dt>
-                <dd className="mt-2 text-sm text-foreground">{project.year}</dd>
+                <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("category")}</dt>
+                <dd className="mt-1 text-sm font-medium text-foreground">{category}</dd>
               </div>
-            )}
-            <div>
-              <dt className="eyebrow">{t("category")}</dt>
-              <dd className="mt-2 text-sm text-foreground">{t(`categories.${project.category}`)}</dd>
-            </div>
+              {project.year && (
+                <div>
+                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("year")}</dt>
+                  <dd className="mt-1 text-sm font-medium text-foreground">{project.year}</dd>
+                </div>
+              )}
+            </dl>
             {project.technologies.length > 0 && (
-              <div className="sm:col-span-1">
-                <dt className="eyebrow">{t("technologies")}</dt>
-                <dd className="mt-2 flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech) => (
-                    <Badge key={tech}>{tech}</Badge>
-                  ))}
-                </dd>
-              </div>
+              <ul aria-label={t("technologies")} className="flex flex-wrap gap-2">
+                {project.technologies.map((tech) => (
+                  <li key={tech}>
+                    <Badge className="bg-surface text-foreground">{tech}</Badge>
+                  </li>
+                ))}
+              </ul>
             )}
-          </dl>
+          </div>
         </div>
       </header>
 
-      <div className="container-page pt-10 sm:pt-14">
-        <div className="aspect-[16/8] overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="container-page">
+        <div className="aspect-[16/8] overflow-hidden rounded-xl border border-border bg-surface">
           {project.thumbnail ? (
             <MediaImage media={project.thumbnail} locale={locale} priority sizes="(min-width: 1280px) 1216px, 100vw" />
           ) : (
@@ -82,16 +83,16 @@ export function ProjectView({
       </div>
 
       {sections.length > 0 && (
-        <div className="container-page grid gap-12 py-14 sm:py-20 lg:grid-cols-[14rem_1fr] lg:gap-16">
-          <nav aria-label="Case study sections" className="hidden lg:block">
-            <ol className="sticky top-28 space-y-1 border-l border-border">
+        <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-[14rem_1fr] lg:gap-16">
+          <nav aria-label={t("indexLabel")} className="hidden lg:block">
+            <ol className="sticky top-28 space-y-0.5 border-l border-border">
               {sections.map((s, i) => (
                 <li key={s.id}>
                   <a
                     href={`#section-${s.id}`}
-                    className="-ml-px flex min-h-9 items-center gap-3 border-l border-transparent py-1.5 pl-4 text-sm text-muted transition-colors hover:border-accent hover:text-foreground"
+                    className="-ml-px flex min-h-8 items-center gap-2.5 border-l border-transparent py-1 pl-4 font-mono text-[0.6875rem] text-muted transition-colors hover:border-accent hover:text-accent-text"
                   >
-                    <span className="font-mono text-[0.6875rem]">{String(i + 1).padStart(2, "0")}</span>
+                    <span>{String(i + 1).padStart(2, "0")}{" //"}</span>
                     <span className="line-clamp-2">{sectionTitle(s, locale)}</span>
                   </a>
                 </li>
@@ -104,22 +105,18 @@ export function ProjectView({
         </div>
       )}
 
-      {next && (
-        <aside className="border-t border-border-subtle">
-          <div className="container-page">
-            <Link
-              href={buildHref(base, locale, `/projects/${next.slug}`)}
-              className="group flex min-h-28 items-center justify-between gap-6 py-8"
-            >
-              <span>
-                <span className="eyebrow block">{t("next")}</span>
-                <span className="mt-2 block text-xl font-semibold tracking-tight sm:text-2xl">{loc(next.title, locale)}</span>
-              </span>
-              <ArrowRight className="size-6 shrink-0 text-muted transition-all duration-[var(--duration-base)] group-hover:translate-x-1 group-hover:text-accent-text" aria-hidden />
-            </Link>
-          </div>
-        </aside>
-      )}
+      <aside className="border-t border-border-subtle">
+        <div className="container-page flex items-center justify-between gap-6 py-6">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">{t("more")}</p>
+          <Link
+            href={buildHref(base, locale, "/projects")}
+            className="group inline-flex min-h-9 items-center gap-2 text-sm font-medium text-accent-text transition-colors hover:text-accent-hover"
+          >
+            {t("browseAll")}
+            <ArrowRight className="size-4 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        </div>
+      </aside>
     </article>
   );
 }

@@ -30,7 +30,7 @@ export function PublicShell({
   const appearance = siteConfig.appearance;
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="relative isolate flex min-h-dvh flex-col text-foreground">
       <div aria-hidden className="bg-technical bg-technical-grid" />
       <div aria-hidden className="bg-technical bg-technical-grain !h-full" />
 
@@ -42,7 +42,7 @@ export function PublicShell({
       </a>
 
       {/* usePathname() is runtime data on routes that are not prerendered, so it streams in behind a same-height placeholder. */}
-      <Suspense fallback={<div aria-hidden className="h-[var(--nav-height)] border-b border-border-subtle" />}>
+      <Suspense fallback={<div aria-hidden className="h-[var(--nav-height)]" />}>
       <Navbar
         locale={locale}
         base={base}

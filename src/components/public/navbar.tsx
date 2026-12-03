@@ -58,20 +58,20 @@ export function Navbar({
   const isActive = (path: string) => (path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-glass backdrop-blur-md">
-      <div className="container-page flex h-[var(--nav-height)] items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+      <div className="glass relative mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-3 rounded-full pl-2 pr-2.5">
         <Link
           href={buildHref(base, locale, "/")}
-          className="group flex items-center gap-3 rounded-sm"
+          className="group flex items-center gap-2.5 rounded-full pr-3"
           aria-label={`${brandName} - ${labels.home}`}
         >
           <span
             aria-hidden
-            className="grid size-9 place-items-center rounded-sm border border-border-strong font-mono text-[0.8125rem] font-medium tracking-wider text-foreground transition-colors duration-[var(--duration-base)] group-hover:border-accent group-hover:text-accent-text"
+            className="grid size-9 place-items-center rounded-full bg-accent font-mono text-[0.75rem] font-semibold tracking-wider text-accent-foreground transition-colors duration-[var(--duration-base)] group-hover:bg-accent-hover group-hover:text-accent-hover-foreground"
           >
             {monogram}
           </span>
-          <span className="hidden text-sm font-medium tracking-tight text-foreground sm:inline">{brandName}</span>
+          <span className="hidden max-w-40 truncate text-sm font-semibold tracking-tight text-foreground sm:inline">{brandName}</span>
         </Link>
 
         <nav aria-label={labels.primary} className="hidden md:block">
@@ -84,18 +84,11 @@ export function Navbar({
                     href={buildHref(base, locale, item.path)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative inline-flex h-10 items-center px-3.5 text-sm transition-colors duration-[var(--duration-fast)]",
-                      active ? "text-foreground" : "text-muted hover:text-foreground",
+                      "relative inline-flex h-9 items-center rounded-full px-3.5 text-[0.8125rem] transition-colors duration-[var(--duration-fast)]",
+                      active ? "font-semibold text-foreground" : "text-muted hover:text-foreground",
                     )}
                   >
-                    {item.label}
-                    {active && (
-                      <motion.span
-                        layoutId={`nav-active-${base}`}
-                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
-                        transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
-                      />
-                    )}
+                    <span className="relative">{item.label}</span>
                   </Link>
                 </li>
               );
@@ -103,14 +96,14 @@ export function Navbar({
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <LanguageSwitch locale={locale} base={base} labels={{ language: labels.language, switchTo: labels.switchTo }} />
           {showThemeToggle && (
             <ThemeToggle defaultMode={defaultMode} labels={{ light: labels.themeLight, dark: labels.themeDark }} />
           )}
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-md text-foreground transition-colors hover:bg-elevated md:hidden"
+            className="grid size-10 place-items-center rounded-full text-foreground transition-colors hover:bg-elevated md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? labels.closeMenu : labels.menu}
@@ -127,25 +120,25 @@ export function Navbar({
             id="mobile-nav"
             ref={panelRef}
             key="panel"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-            className="overflow-hidden border-t border-border-subtle bg-background md:hidden"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="glass-strong mx-auto mt-2 max-w-3xl origin-top rounded-xl md:hidden"
           >
-            <nav aria-label={labels.primary} className="container-page py-3">
+            <nav aria-label={labels.primary} className="p-2">
               <ul className="flex flex-col">
                 {items.map((item) => {
                   const active = isActive(item.path);
                   return (
-                    <li key={item.key} className="border-b border-border-subtle last:border-b-0">
+                    <li key={item.key}>
                       <Link
                         href={buildHref(base, locale, item.path)}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setOpenPath(null)}
                         className={cn(
-                          "flex min-h-12 items-center justify-between py-3 text-base",
-                          active ? "text-foreground" : "text-muted",
+                          "flex min-h-12 items-center justify-between rounded-lg px-4 py-3 text-base transition-colors",
+                          active ? "bg-elevated text-foreground" : "text-muted hover:text-foreground",
                         )}
                       >
                         {item.label}

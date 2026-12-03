@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { ContactMethods, hasContactMethods } from "../contact-methods";
 import { Hero } from "../hero";
-import { ProjectCard } from "../project-card";
+import { ProjectCard, type ProjectCardData } from "../project-card";
 import { toCardData } from "../project-card-data";
 import { Section } from "../section";
-import { SkillsGrid } from "../skills-grid";
+import { StackExplorer } from "../stack-explorer";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { publicProjects } from "../public-projects";
 
@@ -31,27 +31,32 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
 
       {featured.length > 0 && (
         <Section
+          id="work"
           headingId="featured-heading"
           eyebrow={t("featured")}
           title={t("featuredTitle")}
+          hideTitle
           action={{ href: buildHref(base, locale, "/projects"), label: t("allProjects") }}
+          className="border-t-0 pt-4 sm:pt-6"
         >
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {featured.slice(0, 6).map((p, i) => (
-              <Reveal as="li" key={p.id} delay={Math.min(i * 0.05, 0.15)}>
-                <ProjectCard data={toCardData(p, locale, base)} />
-              </Reveal>
-            ))}
-          </ul>
+          <FeaturedBento projects={featured.slice(0, 3).map((p) => toCardData(p, locale, base))} />
         </Section>
       )}
 
       {skills.length > 0 && (
-        <Section headingId="skills-heading" eyebrow={t("expertise")} title={t("expertiseTitle")}>
-          <SkillsGrid categories={skills} locale={locale} />
-        </Section>
+        <StackExplorer
+          title={t("stackTitle")}
+          allLabel={getT(locale, "projects")("all")}
+          filterLabel={t("stackFilter")}
+          categories={[...skills]
+            .sort((a, b) => a.order - b.order)
+            .map((c) => ({
+              id: c.id,
+              name: loc(c.name, locale),
+              skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "" })),
+            }))}
+        />
       )}
-
       {experience.length > 0 && (
         <Section headingId="experience-heading" eyebrow={t("experience")} title={t("experienceTitle")}>
           <Timeline items={experience} label={t("experience")} />
@@ -87,5 +92,41 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
         </Section>
       )}
     </>
+  );
+}
+
+/** One large tile with two stacked tiles beside it. Degrades to one or two columns for fewer projects. */
+function FeaturedBento({ projects }: { projects: ProjectCardData[] }) {
+  const [first, ...rest] = projects;
+  if (!first) return null;
+  if (rest.length === 0) {
+    return (
+      <Reveal>
+        <ProjectCard data={first} priority className="h-80 sm:h-[26rem]" />
+      </Reveal>
+    );
+  }
+  if (rest.length === 1) {
+    return (
+      <ul className="grid gap-5 sm:grid-cols-2">
+        {projects.map((p, i) => (
+          <Reveal as="li" key={p.id} delay={i * 0.05}>
+            <ProjectCard data={p} priority={i === 0} className="h-80" />
+          </Reveal>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <ul className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+      <Reveal as="li" className="lg:row-span-2">
+        <ProjectCard data={first} priority className="h-80 lg:h-full lg:min-h-[32rem]" />
+      </Reveal>
+      {rest.map((p, i) => (
+        <Reveal as="li" key={p.id} delay={0.05 * (i + 1)}>
+          <ProjectCard data={p} className="h-64" />
+        </Reveal>
+      ))}
+    </ul>
   );
 }

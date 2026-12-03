@@ -22,7 +22,7 @@ export function LanguageSwitch({
   const path = stripLocale(base, pathname);
 
   return (
-    <div role="group" aria-label={labels.language} className="flex h-9 items-center rounded-md border border-border p-0.5 font-mono text-[0.6875rem] uppercase tracking-wider">
+    <div role="group" aria-label={labels.language} className="flex h-8 items-center rounded-full border border-[var(--glass-border)] bg-background/60 p-0.5 font-mono text-[0.6875rem] uppercase tracking-wider">
       {LOCALES.map((l) => {
         const active = l === locale;
         return active ? (
@@ -30,7 +30,7 @@ export function LanguageSwitch({
             key={l}
             aria-current="true"
             lang={l}
-            className="grid h-full min-w-9 place-items-center rounded-sm bg-elevated px-2 text-foreground"
+            className="grid h-full min-w-8 place-items-center rounded-full bg-elevated px-2 font-medium text-foreground"
           >
             {l}
           </span>
@@ -43,7 +43,7 @@ export function LanguageSwitch({
             prefetch={false}
             aria-label={labels.switchTo.replace("{language}", NAMES[l])}
             className={cn(
-              "relative grid h-full min-w-9 place-items-center rounded-sm px-2 text-muted transition-colors hover:text-foreground",
+              "relative grid h-full min-w-8 place-items-center rounded-full px-2 text-muted transition-colors hover:text-foreground",
               "after:absolute after:-inset-1 after:content-['']",
             )}
           >

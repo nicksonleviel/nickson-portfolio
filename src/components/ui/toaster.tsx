@@ -12,7 +12,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full items-start gap-3 rounded-lg border border-border-strong bg-surface p-4 text-sm text-foreground shadow-xl",
+            "glass-strong flex w-full items-start gap-3 rounded-xl p-4 text-sm text-foreground",
           title: "font-medium",
           description: "text-muted",
           success: "!border-cool",

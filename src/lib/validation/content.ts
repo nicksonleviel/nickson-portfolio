@@ -279,7 +279,7 @@ export type SkillCategory = z.infer<typeof skillCategorySchema>;
  * Site configuration, appearance, resume
  * ---------------------------------------------------------------- */
 
-export const PRESETS = ["arctic-crimson", "monochrome"] as const;
+export const PRESETS = ["emerald", "arctic-crimson", "monochrome"] as const;
 export type PresetId = (typeof PRESETS)[number];
 export const MODES = ["dark", "light"] as const;
 export type ModeId = (typeof MODES)[number];

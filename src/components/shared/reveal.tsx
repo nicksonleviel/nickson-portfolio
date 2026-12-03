@@ -8,7 +8,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-/** Gentle section reveal: 12px rise + fade, once, 300ms. */
+/** Gentle section reveal: 12px rise + fade, once, 320ms. */
 export function Reveal({
   children,
   delay = 0,
@@ -27,7 +27,7 @@ export function Reveal({
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.3, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: 0.32, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </Comp>

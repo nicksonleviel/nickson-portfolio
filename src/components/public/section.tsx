@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { Reveal } from "@/components/shared/reveal";
 import { cn } from "@/lib/utils";
 
-/** Consistent editorial section: eyebrow, title, optional action, hairline top rule. */
+/** Shared mono eyebrow: small, uppercase, accent colored. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-accent-text", className)}>{children}</p>
+  );
+}
+
+/** Editorial section: hairline top rule, mono eyebrow with optional action, heading. */
 export function Section({
   id,
   eyebrow,
@@ -13,6 +20,7 @@ export function Section({
   children,
   className,
   headingId,
+  hideTitle = false,
 }: {
   id?: string;
   eyebrow: string;
@@ -21,31 +29,28 @@ export function Section({
   children: ReactNode;
   className?: string;
   headingId: string;
+  /** Keep the heading for assistive technology only. */
+  hideTitle?: boolean;
 }) {
   return (
-    <section id={id} aria-labelledby={headingId} className={cn("border-b border-border-subtle py-16 sm:py-20 lg:py-24", className)}>
+    <section id={id} aria-labelledby={headingId} className={cn("border-t border-border-subtle py-12 sm:py-14", className)}>
       <div className="container-page">
         <Reveal>
-          <div className="mb-10 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow mb-3 flex items-center gap-2">
-                <span aria-hidden className="size-1.5 bg-accent" />
-                {eyebrow}
-              </p>
-              <h2 id={headingId} className="heading-xl max-w-2xl">
-                {title}
-              </h2>
-            </div>
+          <div className={cn("flex items-center justify-between gap-4", hideTitle ? "mb-5" : "mb-3")}>
+            <Eyebrow>{eyebrow}</Eyebrow>
             {action && (
               <Link
                 href={action.href}
-                className="group inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted transition-colors hover:text-foreground sm:self-auto"
+                className="group inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted transition-colors hover:text-foreground"
               >
-                <span className="link-underline">{action.label}</span>
-                <ArrowRight className="size-4 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
+                {action.label}
+                <ArrowRight className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
               </Link>
             )}
           </div>
+          <h2 id={headingId} className={hideTitle ? "sr-only" : "heading-lg mb-8 max-w-2xl"}>
+            {title}
+          </h2>
         </Reveal>
         {children}
       </div>
@@ -55,21 +60,17 @@ export function Section({
 
 export function PageHeader({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) {
   return (
-    <header className="border-b border-border-subtle">
-      <div className="container-page py-14 sm:py-20">
+    <header>
+      <div className="container-page pb-8 pt-12 sm:pt-16">
         <Reveal>
-          <p className="eyebrow mb-4 flex items-center gap-2">
-            <span aria-hidden className="size-1.5 bg-accent" />
-            {eyebrow}
-          </p>
-          <h1 className="heading-xl max-w-3xl text-[clamp(2.25rem,4.5vw+0.5rem,3.75rem)]">{title}</h1>
-          {lead && <p className="prose-measure mt-5 text-base leading-relaxed text-muted sm:text-lg">{lead}</p>}
+          <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
+          <h1 className="heading-xl max-w-3xl text-[clamp(2rem,3.5vw+0.5rem,3rem)]">{title}</h1>
+          {lead && <p className="prose-measure mt-4 text-base leading-relaxed text-muted">{lead}</p>}
         </Reveal>
       </div>
     </header>
   );
 }
-
 export function EmptyState({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center rounded-lg border border-dashed border-border-strong px-6 py-14 text-center">

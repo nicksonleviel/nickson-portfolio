@@ -8,11 +8,12 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-foreground hover:bg-accent-hover hover:text-accent-hover-foreground",
-        secondary: "border border-border-strong bg-transparent text-foreground hover:bg-elevated",
+        primary:
+          "bg-accent text-accent-foreground shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--accent-foreground)_28%,transparent)] hover:bg-accent-hover hover:text-accent-hover-foreground",
+        secondary: "glass glass-interactive text-foreground",
         subtle: "bg-surface text-foreground hover:bg-elevated",
-        ghost: "text-muted hover:bg-elevated hover:text-foreground",
-        danger: "border border-border-strong text-accent-text hover:border-accent hover:bg-accent-soft",
+        ghost: "text-muted hover:bg-glass hover:text-foreground",
+        danger: "glass glass-interactive text-accent-text hover:bg-accent-soft",
         link: "h-auto p-0 text-accent-text underline-offset-4 hover:underline",
       },
       size: {
