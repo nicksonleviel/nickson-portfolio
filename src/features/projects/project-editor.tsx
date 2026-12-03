@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Eye, Save } from "lucide-react";
 import { toast } from "sonner";
 import { slugify } from "@/lib/utils";
-import { PROJECT_CATEGORIES, projectSchema, type Project } from "@/lib/validation/content";
+import { projectSchema, type Category, type Project } from "@/lib/validation/content";
 import type { MediaAsset } from "@/repositories/types";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -14,21 +14,29 @@ import { SwitchRow } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { MediaPicker } from "@/components/admin/media-picker";
+import { SeoFields } from "@/components/admin/seo-fields";
 import { TagInput } from "@/components/admin/tag-input";
 import { Panel } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveProjectAction } from "./actions";
+import { LinksEditor } from "./links-editor";
 import { SectionsEditor } from "./sections-editor";
 
-const CATEGORY_NAMES: Record<Project["category"], string> = {
-  ios: "iOS Development",
-  software: "Software Engineering",
-  "ai-ml": "AI / Machine Learning",
-  web: "Web Development",
-  experiments: "Experiments and Side Projects",
-};
+/** Validation issue paths for a nested object, with the prefix removed. */
+const scoped = (errors: Record<string, string>, prefix: string) =>
+  Object.fromEntries(Object.entries(errors).filter(([k]) => k.startsWith(`${prefix}.`)).map(([k, v]) => [k.slice(prefix.length + 1), v]));
 
-export function ProjectEditor({ initial, isNew, media }: { initial: Project; isNew: boolean; media: MediaAsset[] }) {
+export function ProjectEditor({
+  initial,
+  isNew,
+  media,
+  categories,
+}: {
+  initial: Project;
+  isNew: boolean;
+  media: MediaAsset[];
+  categories: Category[];
+}) {
   const router = useRouter();
   const [project, setProject] = useState<Project>(initial);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
@@ -88,6 +96,7 @@ export function ProjectEditor({ initial, isNew, media }: { initial: Project; isN
         <TabsList>
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="case-study">Case study</TabsTrigger>
+          <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
 
         <TabsContent value="details" className="space-y-6">
@@ -114,11 +123,14 @@ export function ProjectEditor({ initial, isNew, media }: { initial: Project; isN
                 />
               </Field>
               <div className="grid grid-cols-2 gap-x-4">
-                <Field label="Category" htmlFor="category">
-                  <Select id="category" value={project.category} onChange={(e) => patch({ category: e.target.value as Project["category"] })}>
-                    {PROJECT_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {CATEGORY_NAMES[c]}
+                <Field label="Category" htmlFor="category" error={errors.category} hint="Manage categories on the Projects page.">
+                  <Select id="category" value={project.category} onChange={(e) => patch({ category: e.target.value })}>
+                    {!categories.some((c) => c.id === project.category) && (
+                      <option value={project.category}>{project.category} (missing)</option>
+                    )}
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name.en || c.id}
                       </option>
                     ))}
                   </Select>
@@ -138,6 +150,18 @@ export function ProjectEditor({ initial, isNew, media }: { initial: Project; isN
               </div>
             </div>
             <LocalizedInput idPrefix="summary" label="Short description" multiline rows={3} value={project.summary} onChange={(summary) => patch({ summary })} />
+            <div className="grid gap-x-4 sm:grid-cols-[14rem_1fr]">
+              <Field label="Type" htmlFor="type" hint="Side projects have their own admin list. Both appear in the public gallery.">
+                <Select id="type" value={project.type} onChange={(e) => patch({ type: e.target.value as Project["type"] })}>
+                  <option value="project">Project</option>
+                  <option value="side">Side project</option>
+                </Select>
+              </Field>
+              <LocalizedInput idPrefix="role" label="Your role" value={project.role} onChange={(role) => patch({ role })} hint="Example: iOS developer. Shown on the project page." />
+            </div>
+          </Panel>
+          <Panel title="Links" description="Repository, App Store page, demo or write-up. Only the links you add are shown.">
+            <LinksEditor links={project.links} onChange={(links) => patch({ links })} errors={errors} />
           </Panel>
 
           <Panel title="Presentation">
@@ -164,6 +188,17 @@ export function ProjectEditor({ initial, isNew, media }: { initial: Project; isN
 
         <TabsContent value="case-study">
           <SectionsEditor sections={project.sections} onChange={(sections) => patch({ sections })} media={media} />
+        </TabsContent>
+        <TabsContent value="seo">
+          <Panel title="Search and sharing" description="Overrides for this project's search result and social preview.">
+            <SeoFields
+              idPrefix="project-seo"
+              value={project.seo}
+              onChange={(seo) => patch({ seo })}
+              errors={scoped(errors, "seo")}
+              titleHint="Leave empty to use the project title."
+            />
+          </Panel>
         </TabsContent>
       </Tabs>
     </div>

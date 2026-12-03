@@ -1,13 +1,14 @@
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { NAV_ITEMS, type NavKey } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
+import { resumeFor } from "@/lib/content/resume";
 import { hasContactMethods } from "./contact-methods";
 
 /** Navigation entries that currently have something to show. */
 export function visibleNav(content: ContentSnapshot, locale: Locale): { key: NavKey; label: string; path: string }[] {
   const t = getT(locale, "nav");
   return NAV_ITEMS.filter((i) => {
-    if (i.key === "resume") return !!content.siteConfig.resume;
+    if (i.key === "resume") return !!resumeFor(content.siteConfig, locale);
     if (i.key === "contact") return hasContactMethods(content.profile);
     return true;
   }).map((i) => ({ key: i.key, path: i.path, label: t(i.key) }));

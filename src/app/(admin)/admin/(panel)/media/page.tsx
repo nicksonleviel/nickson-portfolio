@@ -1,6 +1,7 @@
 import { loadAdminData } from "@/lib/auth/admin-data";
 import { mediaUsage, type MediaUsage } from "@/services/media";
 import { PageHeading } from "@/components/admin/ui";
+import { getUploadMode } from "@/lib/cloudinary/config";
 import { MediaLibrary } from "@/features/media/media-library";
 
 export const metadata = { title: "Media library" };
@@ -18,9 +19,9 @@ export default async function MediaPage() {
     <>
       <PageHeading
         title="Media library"
-        description="Upload and manage images. Assets used by draft or published content cannot be deleted."
+        description="Upload and manage images and videos. Assets used by draft or published content cannot be deleted."
       />
-      <MediaLibrary assets={media} usage={usage} />
+      <MediaLibrary assets={media} usage={usage} mode={getUploadMode()} />
     </>
   );
 }

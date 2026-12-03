@@ -2,12 +2,17 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Download, Smartphone } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
+import { resumeFor } from "@/lib/content/resume";
+import { downloadUrl } from "@/lib/cloudinary/urls";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { MediaImage } from "@/components/shared/media-image";
 import { HeroVisual } from "./hero-visual";
+
+/** Status badge dot color. Semantic tokens only. */
+const BADGE_DOT = { accent: "bg-accent", cool: "bg-cool", muted: "bg-muted" } as const;
 
 /** Up to three skill names from the CMS, in category order. Empty when none are published. */
 function leadingSkills(content: ContentSnapshot): string[] {
@@ -68,7 +73,8 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
 export function Hero({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "hero");
   const { profile, siteConfig } = content;
-  const { appearance, resume } = siteConfig;
+  const { appearance } = siteConfig;
+  const resume = resumeFor(siteConfig, locale);
   const showVisual = appearance.heroVisual !== "none";
   const badge = profile.statusBadge.enabled ? loc(profile.statusBadge.text, locale).trim() : "";
   const name = profile.fullName.trim();
@@ -83,8 +89,8 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                 {badge && (
                   <p className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] px-3 py-1 font-mono text-[0.6875rem] text-foreground">
                     <span aria-hidden className="relative flex size-1.5">
-                      <span className="motion-decor absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-                      <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+                      <span className={`motion-decor absolute inline-flex size-full animate-ping rounded-full opacity-60 ${BADGE_DOT[profile.statusBadge.color]}`} />
+                      <span className={`relative inline-flex size-1.5 rounded-full ${BADGE_DOT[profile.statusBadge.color]}`} />
                     </span>
                     {badge}
                   </p>
@@ -116,7 +122,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
               </Button>
               {resume && (
                 <Button asChild size="md" variant="secondary" className="rounded-full">
-                  <a href={resume.url} download={resume.fileName}>
+                  <a href={downloadUrl(resume.url)} download={resume.fileName}>
                     <Download />
                     {t("downloadResume")}
                   </a>

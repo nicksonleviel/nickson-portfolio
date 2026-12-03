@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { uid } from "@/lib/utils";
-import { profileSchema, SOCIAL_KINDS, type Profile } from "@/lib/validation/content";
+import { BADGE_COLORS, profileSchema, SOCIAL_KINDS, type BadgeColor, type Profile } from "@/lib/validation/content";
+
+const BADGE_COLOR_LABELS: Record<BadgeColor, string> = { accent: "Accent", cool: "Secondary highlight", muted: "Neutral" };
 import type { MediaAsset } from "@/repositories/types";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -22,6 +24,7 @@ export function ProfileForm({ initial, media }: { initial: Profile; media: Media
   const social = useFieldArray({ control, name: "social" });
   const badgeOn = useWatch({ control, name: "statusBadge.enabled" });
   const portraitOn = useWatch({ control, name: "showPortrait" });
+  const availabilityOn = useWatch({ control, name: "availability.enabled" });
   const { run, pending } = useAdminAction();
 
   const onSubmit = handleSubmit((values) =>
@@ -52,7 +55,20 @@ export function ProfileForm({ initial, media }: { initial: Profile; media: Media
               <SwitchRow id="badge-enabled" label="Show status badge" description="Remove it entirely by switching this off." checked={field.value} onCheckedChange={field.onChange} />
             )}
           />
-          {badgeOn && <LocalizedField form={form} name="statusBadge.text" label="Badge text" hint='Default: "Live now"' />}
+          {badgeOn && (
+            <>
+              <LocalizedField form={form} name="statusBadge.text" label="Badge text" hint='Default: "Live now". This is a status label, not a statement about job availability.' />
+              <Field label="Badge dot color" htmlFor="badge-color" hint="Uses your theme colors.">
+                <Select id="badge-color" className="max-w-xs" {...register("statusBadge.color")}>
+                  {BADGE_COLORS.map((c) => (
+                    <option key={c} value={c}>
+                      {BADGE_COLOR_LABELS[c]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </>
+          )}
           <Controller
             control={control}
             name="showPortrait"
@@ -69,6 +85,22 @@ export function ProfileForm({ initial, media }: { initial: Profile; media: Media
           )}
         </FormSection>
 
+        <FormSection title="Availability" description="Optional and separate from the status badge. Shown in the contact section only when switched on and filled in.">
+          <Controller
+            control={control}
+            name="availability.enabled"
+            render={({ field }) => (
+              <SwitchRow id="availability-enabled" label="Show availability" checked={field.value} onCheckedChange={field.onChange} />
+            )}
+          />
+          {availabilityOn && (
+            <LocalizedField form={form} name="availability.text" label="Availability text" hint="Write exactly what is true, for example the kind of role and timeframe." />
+          )}
+        </FormSection>
+        <FormSection title="Contact section" description="Optional heading and text above your contact details. Empty uses a plain heading and no text.">
+          <LocalizedField form={form} name="contactCta.heading" label="Heading" />
+          <LocalizedField form={form} name="contactCta.body" label="Text" multiline rows={3} />
+        </FormSection>
         <FormSection title="Contact details" description="Only configured methods appear on the public site.">
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Email" htmlFor="email" error={formState.errors.contact?.email?.message}>

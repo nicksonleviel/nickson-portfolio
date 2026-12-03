@@ -9,6 +9,7 @@ import {
   ChartColumn,
   ChevronRight,
   FileText,
+  FlaskConical,
   FolderKanban,
   GraduationCap,
   Image as ImageIcon,
@@ -17,12 +18,14 @@ import {
   Menu,
   Palette,
   Rocket,
+  Search,
   Settings,
   User,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { SignOutButton } from "@/features/auth/sign-out-button";
 import { PublishBar, type PublishStatus } from "./publish-bar";
 
 const NAV = [
@@ -35,6 +38,7 @@ const NAV = [
     items: [
       { href: "/admin/profile", label: "Profile", icon: User },
       { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+      { href: "/admin/side-projects", label: "Side projects", icon: FlaskConical },
       { href: "/admin/experience", label: "Experience", icon: Briefcase },
       { href: "/admin/education", label: "Education", icon: GraduationCap },
       { href: "/admin/skills", label: "Skills", icon: Layers },
@@ -46,6 +50,7 @@ const NAV = [
     label: "Site",
     items: [
       { href: "/admin/appearance", label: "Appearance", icon: Palette },
+      { href: "/admin/seo", label: "SEO", icon: Search },
       { href: "/admin/analytics", label: "Analytics", icon: ChartColumn },
       { href: "/admin/publishing", label: "Publishing", icon: Rocket },
       { href: "/admin/settings", label: "Settings", icon: Settings },
@@ -57,6 +62,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   admin: "Admin",
   profile: "Profile",
   projects: "Projects",
+  "side-projects": "Side projects",
+  seo: "SEO",
   experience: "Experience",
   education: "Education",
   skills: "Skills",
@@ -114,7 +121,8 @@ function SidebarNav({ onNavigate, prototype }: { onNavigate?: () => void; protot
           </div>
         ))}
       </nav>
-      <div className="border-t border-[var(--glass-border)] p-3">
+      <div className="space-y-0.5 border-t border-[var(--glass-border)] p-3">
+        {!prototype && <SignOutButton onDone={onNavigate} />}
         <Link
           href="/"
           target="_blank"

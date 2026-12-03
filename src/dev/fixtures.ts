@@ -6,6 +6,7 @@
  * used to judge layout. None of it is a real fact about the site owner.
  */
 import { DEFAULT_APPEARANCE } from "@/lib/theme/presets";
+import { defaultCategories, emptySeoEntry, emptyText } from "@/lib/content/defaults";
 import type {
   Block,
   ContentSnapshot,
@@ -71,7 +72,9 @@ export function createFixtureSnapshot(): ContentSnapshot {
       ),
       portrait: null,
       showPortrait: false,
-      statusBadge: { enabled: true, text: lt("Live now", "Aktif sekarang") },
+      statusBadge: { enabled: true, text: lt("Live now", "Aktif sekarang"), color: "accent" },
+      availability: { enabled: false, text: emptyText() },
+      contactCta: { heading: emptyText(), body: emptyText() },
       social: [
         { id: "s1", kind: "github", label: "GitHub", url: "https://github.com/" },
         { id: "s2", kind: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/" },
@@ -81,9 +84,12 @@ export function createFixtureSnapshot(): ContentSnapshot {
     siteConfig: {
       siteName: "Sample Portfolio",
       appearance: { ...DEFAULT_APPEARANCE },
+      categories: defaultCategories(),
       seo: {
         titleTemplate: "%s | Sample Portfolio",
         description: lt("Sample portfolio of an iOS developer.", "Contoh portofolio seorang pengembang iOS."),
+        ogImage: null,
+        pages: { home: emptySeoEntry(), projects: emptySeoEntry(), about: emptySeoEntry(), contact: emptySeoEntry(), resume: emptySeoEntry() },
       },
       privacy: {
         noticeEnabled: true,
@@ -94,6 +100,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
       },
       analyticsEnabled: true,
       resume: null,
+      resumeId: null,
     },
     projects: [
       {
@@ -102,6 +109,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         visibility: "visible",
         featured: true,
         order: 0,
+        type: "project",
         category: "ios",
         technologies: ["Swift", "SwiftUI", "SwiftData", "XCTest"],
         year: 2025,
@@ -111,6 +119,9 @@ export function createFixtureSnapshot(): ContentSnapshot {
           "Contoh aplikasi iOS native untuk meninjau kartu proyek dan tata letak studi kasus.",
         ),
         thumbnail: null,
+        role: emptyText(),
+        links: [],
+        seo: emptySeoEntry(),
         sections: [
           ...sampleSections("p1"),
           section("p1-role", "role", lt("My role and contributions"), [
@@ -157,12 +168,16 @@ export function createFixtureSnapshot(): ContentSnapshot {
         visibility: "visible",
         featured: true,
         order: 1,
+        type: "project",
         category: "ai-ml",
         technologies: ["Swift", "Core ML", "Python"],
         year: 2025,
         title: lt("Sample On-Device ML Project"),
         summary: lt("A second sample project, showing a card with an English-only description and the fallback behavior."),
         thumbnail: null,
+        role: emptyText(),
+        links: [],
+        seo: emptySeoEntry(),
         sections: sampleSections("p2"),
       },
       {
@@ -171,12 +186,16 @@ export function createFixtureSnapshot(): ContentSnapshot {
         visibility: "visible",
         featured: false,
         order: 2,
+        type: "project",
         category: "software",
         technologies: ["TypeScript", "Node.js", "PostgreSQL"],
         year: 2024,
         title: lt("Sample Backend Service", "Contoh Layanan Backend"),
         summary: lt("A sample software engineering project used to exercise category filtering."),
         thumbnail: null,
+        role: emptyText(),
+        links: [],
+        seo: emptySeoEntry(),
         sections: sampleSections("p3"),
       },
       {
@@ -185,12 +204,16 @@ export function createFixtureSnapshot(): ContentSnapshot {
         visibility: "visible",
         featured: false,
         order: 3,
+        type: "side",
         category: "experiments",
         technologies: ["SwiftUI"],
         year: null,
         title: lt("Sample Unpublished Experiment"),
         summary: lt("Exists only in the draft. It appears in preview but not on the public site until published."),
         thumbnail: null,
+        role: emptyText(),
+        links: [],
+        seo: emptySeoEntry(),
         sections: sampleSections("p4"),
       },
     ],

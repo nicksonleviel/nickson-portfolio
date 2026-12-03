@@ -31,8 +31,12 @@ export function validateForPublish(draft: ContentSnapshot): PublishIssue[] {
   if (empty(profile.intro)) issues.push({ level: "error", area: "Profile", message: "Introduction (English) is required." });
   if (!siteConfig.siteName.trim()) issues.push({ level: "error", area: "Settings", message: "Website name is required." });
 
+  const categoryIds = new Set(siteConfig.categories.map((c) => c.id));
   const slugs = new Map<string, string>();
   for (const p of projects) {
+    if (p.visibility === "visible" && !categoryIds.has(p.category)) {
+      issues.push({ level: "error", area: "Projects", message: `Project "${p.slug}" uses a category that no longer exists.` });
+    }
     if (slugs.has(p.slug)) issues.push({ level: "error", area: "Projects", message: `Duplicate slug "${p.slug}".` });
     slugs.set(p.slug, p.id);
     if (p.visibility === "visible") {
@@ -84,7 +88,20 @@ export type ChangeSummary = {
   total: number;
 };
 
-export function summarizeChanges(draft: ContentSnapshot, published: ContentSnapshot | null): ChangeSummary {
+/**
+ * What a publish would actually write. Hidden projects stay in the draft only,
+ * so they never reach the published snapshot or the public site.
+ */
+export function toPublishedSnapshot(draft: ContentSnapshot): ContentSnapshot {
+  return {
+    ...draft,
+    projects: [...draft.projects].filter((p) => p.visibility === "visible").sort((a, b) => a.order - b.order),
+  };
+}
+
+export function summarizeChanges(fullDraft: ContentSnapshot, published: ContentSnapshot | null): ChangeSummary {
+  // Compare what would be published, so hidden projects never count as pending changes.
+  const draft = toPublishedSnapshot(fullDraft);
   if (!published) {
     return {
       profile: true,

@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { ActionError, runAdminAction } from "@/lib/actions";
+import { currentAdminId } from "@/lib/auth/admin";
 import { contentSnapshotSchema } from "@/lib/validation/content";
 import { PUBLISHED_TAG } from "@/services/published";
 import { validateForPublish } from "@/services/publishing";
@@ -15,7 +16,7 @@ export async function publishAction(input: unknown) {
       throw new ActionError(`Cannot publish: ${errors.length} issue(s) must be fixed first.`);
     }
     // The version is fully written before the active pointer moves (repository contract).
-    const version = await repo.createAndActivateVersion(note);
+    const version = await repo.createAndActivateVersion(note, await currentAdminId());
     updateTag(PUBLISHED_TAG);
     return { version: version.number };
   });
@@ -29,7 +30,7 @@ export async function rollbackAction(input: unknown) {
     if (!contentSnapshotSchema.safeParse(target.content).success) {
       throw new ActionError("That version no longer passes validation and cannot be restored.");
     }
-    await repo.activateVersion(versionId);
+    await repo.activateVersion(versionId, await currentAdminId());
     updateTag(PUBLISHED_TAG);
     return { version: target.version.number };
   });

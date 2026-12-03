@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Locale, Project } from "@/lib/validation/content";
 import type { ContentSnapshot } from "@/lib/validation/content";
-import { loc } from "@/lib/i18n/localize";
+import { hasText, loc } from "@/lib/i18n/localize";
+import { categoryName } from "@/lib/i18n/categories";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,7 @@ import { Eyebrow } from "../section";
 
 export function ProjectView({
   project,
+  content,
   locale,
   base,
 }: {
@@ -23,7 +25,7 @@ export function ProjectView({
 }) {
   const t = getT(locale, "projects");
   const sections = visibleSections(project.sections, locale);
-  const category = t(`categories.${project.category}`);
+  const category = categoryName(content.siteConfig.categories, project.category, locale);
   const eyebrow = [category, project.year].filter(Boolean).join(" \u2022 ");
 
   return (
@@ -52,6 +54,12 @@ export function ProjectView({
                 <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("category")}</dt>
                 <dd className="mt-1 text-sm font-medium text-foreground">{category}</dd>
               </div>
+              {hasText(project.role) && (
+                <div>
+                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("role")}</dt>
+                  <dd className="mt-1 text-sm font-medium text-foreground">{loc(project.role, locale)}</dd>
+                </div>
+              )}
               {project.year && (
                 <div>
                   <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("year")}</dt>
@@ -59,6 +67,23 @@ export function ProjectView({
                 </div>
               )}
             </dl>
+            {project.links.length > 0 && (
+              <ul aria-label={t("links")} className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.75rem]">
+                {project.links.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-underline inline-flex min-h-8 items-center gap-1 text-accent-text transition-colors hover:text-accent-hover"
+                    >
+                      {loc(l.label, locale) || l.url}
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
             {project.technologies.length > 0 && (
               <ul aria-label={t("technologies")} className="flex flex-wrap gap-2">
                 {project.technologies.map((tech) => (

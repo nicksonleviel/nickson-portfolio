@@ -9,6 +9,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { MediaPicker } from "@/components/admin/media-picker";
+import { thumbUrl } from "@/lib/cloudinary/urls";
 import { RichEditor } from "@/components/admin/rich-editor";
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
@@ -188,7 +189,7 @@ function BlockFields({ block, onChange, media }: { block: Block; onChange: (b: B
               {block.items.map((m, i) => (
                 <li key={`${m.id}-${i}`} className="relative size-20 overflow-hidden rounded-md border border-border-strong">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.url} alt={m.alt.en} className="size-full object-cover" />
+                  <img src={thumbUrl(m.url, m.type)} alt={m.alt.en} className="size-full object-cover" />
                   <button
                     type="button"
                     aria-label="Remove image"
@@ -214,20 +215,8 @@ function BlockFields({ block, onChange, media }: { block: Block; onChange: (b: B
     case "video":
       return (
         <div className="space-y-1">
-          <Field label="Video URL" htmlFor={`${block.id}-url`} hint="https link to a video file. Cloudinary video upload arrives in Phase 4.">
-            <Input
-              id={`${block.id}-url`}
-              placeholder="https://"
-              value={block.media?.url ?? ""}
-              onChange={(e) => {
-                const url = e.target.value.trim();
-                onChange({
-                  ...block,
-                  media: url ? { id: block.media?.id ?? uid("vid"), type: "video", url, alt: block.media?.alt ?? { en: "", id: "" } } : null,
-                });
-              }}
-            />
-          </Field>
+          <MediaPicker assets={media} kind="video" label="Choose video" value={block.media} onChange={(m) => onChange({ ...block, media: m })} />
+          <p className="pb-2 text-xs text-muted">Upload videos in the media library. They are compressed and streamed by Cloudinary.</p>
           {block.media && (
             <LocalizedInput
               idPrefix={`${block.id}-alt`}

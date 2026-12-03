@@ -3,6 +3,7 @@ import type { Block, Locale, Section } from "@/lib/validation/content";
 import { hasText, loc, locRich } from "@/lib/i18n/localize";
 import { getT } from "@/i18n/messages";
 import { MediaImage } from "@/components/shared/media-image";
+import { videoPoster, videoSrc } from "@/lib/cloudinary/urls";
 import { isRichEmpty, RichText } from "@/components/shared/rich-text";
 
 function Caption({ text }: { text: string }) {
@@ -93,11 +94,12 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
           <video
             controls
             playsInline
-            preload="metadata"
+            preload="none"
+            poster={videoPoster(block.media.url) || undefined}
             className="w-full rounded-lg border border-border bg-surface"
             aria-label={loc(block.media.alt, locale) || undefined}
           >
-            <source src={block.media.url} />
+            <source src={videoSrc(block.media.url)} />
           </video>
           <Caption text={loc(block.caption, locale)} />
         </figure>

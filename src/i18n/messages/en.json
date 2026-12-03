@@ -37,7 +37,6 @@
     "readMore": "Read the full story",
     "contact": "Contact",
     "contactTitle": "Let's connect",
-    "contactLead": "I am open to internship and full-time opportunities. Reach out through any of the channels below.",
     "present": "Present",
     "stack": "Technical stack",
     "stackTitle": "Core stack",
@@ -56,19 +55,13 @@
     "back": "Back to projects",
     "technologies": "Technologies",
     "year": "Year",
+    "role": "Role",
     "category": "Category",
     "links": "Links",
     "next": "Next project",
     "more": "More work",
     "browseAll": "Browse all projects",
     "indexLabel": "Case study sections",
-    "categories": {
-      "ios": "iOS Development",
-      "software": "Software Engineering",
-      "ai-ml": "AI / Machine Learning",
-      "web": "Web Development",
-      "experiments": "Experiments and Side Projects"
-    },
     "sections": {
       "overview": "Project overview",
       "problem": "Problem and objective",
@@ -111,6 +104,7 @@
     "email": "Email",
     "phone": "Phone",
     "location": "Location",
+    "availability": "Availability",
     "empty": "Contact details will be added soon."
   },
   "footer": {

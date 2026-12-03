@@ -16,7 +16,7 @@ export async function saveAppearanceAction(input: unknown) {
   });
 }
 
-const settingsSchema = siteConfigSchema.pick({ siteName: true, seo: true, privacy: true, analyticsEnabled: true });
+const settingsSchema = siteConfigSchema.pick({ siteName: true, privacy: true, analyticsEnabled: true });
 
 export async function saveSettingsAction(input: unknown) {
   return runAdminAction(settingsSchema, input, async (s, repo) => {

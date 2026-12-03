@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The admin always uses the default Arctic Crimson dark theme so it stays readable
+/** The admin always uses the default emerald dark theme so it stays readable
  *  regardless of what the administrator is configuring for visitors. */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -37,7 +37,6 @@
     "readMore": "Baca selengkapnya",
     "contact": "Kontak",
     "contactTitle": "Mari terhubung",
-    "contactLead": "Saya terbuka untuk kesempatan magang dan kerja penuh waktu. Hubungi saya melalui salah satu kanal di bawah.",
     "present": "Sekarang",
     "stack": "Tumpukan teknologi",
     "stackTitle": "Tumpukan inti",
@@ -56,19 +55,13 @@
     "back": "Kembali ke proyek",
     "technologies": "Teknologi",
     "year": "Tahun",
+    "role": "Peran",
     "category": "Kategori",
     "links": "Tautan",
     "next": "Proyek berikutnya",
     "more": "Karya lainnya",
     "browseAll": "Lihat semua proyek",
     "indexLabel": "Bagian studi kasus",
-    "categories": {
-      "ios": "Pengembangan iOS",
-      "software": "Rekayasa Perangkat Lunak",
-      "ai-ml": "AI / Pembelajaran Mesin",
-      "web": "Pengembangan Web",
-      "experiments": "Eksperimen dan Proyek Sampingan"
-    },
     "sections": {
       "overview": "Gambaran proyek",
       "problem": "Masalah dan tujuan",
@@ -111,6 +104,7 @@
     "email": "Email",
     "phone": "Telepon",
     "location": "Lokasi",
+    "availability": "Ketersediaan",
     "empty": "Detail kontak akan segera ditambahkan."
   },
   "footer": {

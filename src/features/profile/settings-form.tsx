@@ -11,8 +11,8 @@ import { FormSection, Panel } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveSettingsAction } from "./actions";
 
-type Values = Pick<SiteConfig, "siteName" | "seo" | "privacy" | "analyticsEnabled">;
-const schema = siteConfigSchema.pick({ siteName: true, seo: true, privacy: true, analyticsEnabled: true });
+type Values = Pick<SiteConfig, "siteName" | "privacy" | "analyticsEnabled">;
+const schema = siteConfigSchema.pick({ siteName: true, privacy: true, analyticsEnabled: true });
 
 export function SettingsForm({ initial }: { initial: Values }) {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: initial });
@@ -32,12 +32,6 @@ export function SettingsForm({ initial }: { initial: Values }) {
           </Field>
         </FormSection>
 
-        <FormSection title="SEO" description="Search and social previews. Page-specific metadata is generated from your content.">
-          <Field label="Title template" htmlFor="tpl" hint="%s is replaced with the page title." error={formState.errors.seo?.titleTemplate?.message}>
-            <Input id="tpl" {...register("seo.titleTemplate")} />
-          </Field>
-          <LocalizedField form={form} name="seo.description" label="Meta description" multiline rows={3} hint="Around 150 characters works best." />
-        </FormSection>
 
         <FormSection title="Analytics and privacy" description="First-party, aggregate page-view counts only. No cookies and no visitor identifiers.">
           <Controller

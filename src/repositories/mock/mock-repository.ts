@@ -12,7 +12,8 @@ import type {
   SkillCategory,
   VersionMeta,
 } from "@/lib/validation/content";
-import type { AnalyticsReport, MediaAsset, Repositories, VersionRecord } from "../types";
+import { toPublishedSnapshot } from "@/services/publishing";
+import type { AnalyticsReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 
 /**
  * DEVELOPMENT-ONLY in-memory repository. Data lives in the Node process and
@@ -49,9 +50,10 @@ function seed(): Store {
   return { draft: full, versions: [v1, v2], activeId: "v2", media: [] };
 }
 
-const g = globalThis as unknown as { __mockStore?: Store };
+// Versioned key: a hot-reloaded dev server must not keep a store built for an older content shape.
+const g = globalThis as unknown as { __mockStoreV2?: Store };
 function store(): Store {
-  return (g.__mockStore ??= seed());
+  return (g.__mockStoreV2 ??= seed());
 }
 
 function upsert<T extends { id: string; order?: number }>(list: T[], item: T): T[] {
@@ -99,8 +101,11 @@ function buildRepository(): Repositories {
     async saveSiteConfig(config: SiteConfig) {
       store().draft.siteConfig = clone(config);
     },
-    async saveResume(resume: Resume | null) {
-      store().draft.siteConfig.resume = resume ? clone(resume) : null;
+    async saveResume(slot: ResumeSlot, resume: Resume | null) {
+      const config = store().draft.siteConfig;
+      const value = resume ? clone(resume) : null;
+      if (slot === "id") config.resumeId = value;
+      else config.resume = value;
     },
     async upsertProject(project: Project) {
       const s = store();
@@ -151,14 +156,13 @@ function buildRepository(): Repositories {
     async createAndActivateVersion(note: string) {
       const s = store();
       const number = Math.max(0, ...s.versions.map((v) => v.meta.number)) + 1;
-      const content = clone(s.draft);
-      content.projects = sortByOrder(content.projects);
+      const content = toPublishedSnapshot(clone(s.draft));
       const meta: VersionMeta = {
         id: `v${number}`,
         number,
         createdAt: new Date().toISOString(),
         note: note.trim().slice(0, 200),
-        projectCount: content.projects.filter((p) => p.visibility === "visible").length,
+        projectCount: content.projects.length,
       };
       // Version is written completely before the pointer moves.
       s.versions.push({ meta, content });

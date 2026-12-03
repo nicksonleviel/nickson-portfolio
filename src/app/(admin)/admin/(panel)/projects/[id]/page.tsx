@@ -13,7 +13,13 @@ export default async function EditProjectPage({ params }: PageProps<"/admin/proj
   return (
     <>
       <PageHeading title={project.title.en || "Untitled project"} description="Edit details and the case study. Save to update the draft." />
-      <ProjectEditor key={project.id} initial={project} isNew={false} media={media} />
+      <ProjectEditor
+        key={project.id}
+        initial={project}
+        isNew={false}
+        media={media}
+        categories={[...draft.siteConfig.categories].sort((a, b) => a.order - b.order)}
+      />
     </>
   );
 }

@@ -20,8 +20,9 @@ function Swatches({ preset, mode }: { preset: PresetId; mode: ModeId }) {
   const t = PRESET_TOKENS[preset][mode];
   return (
     <span aria-hidden className="flex overflow-hidden rounded-sm border border-border-strong">
-      {[t.background, t.surface, t.elevated, t.foreground, t.cool, t.accent].map((c) => (
-        <span key={c} className="h-7 w-7" style={{ background: c }} />
+      {[t.background, t.surface, t.elevated, t.foreground, t.cool, t.accent].map((c, i) => (
+        // Index in the key: a preset may reuse one color for several roles (monochrome does).
+        <span key={`${i}-${c}`} className="h-7 w-7" style={{ background: c }} />
       ))}
     </span>
   );

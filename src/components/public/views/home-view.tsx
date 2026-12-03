@@ -6,7 +6,7 @@ import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
-import { ContactMethods, hasContactMethods } from "../contact-methods";
+import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
 import { Hero } from "../hero";
 import { ProjectCard, type ProjectCardData } from "../project-card";
 import { toCardData } from "../project-card-data";
@@ -39,7 +39,7 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
           action={{ href: buildHref(base, locale, "/projects"), label: t("allProjects") }}
           className="border-t-0 pt-4 sm:pt-6"
         >
-          <FeaturedBento projects={featured.slice(0, 3).map((p) => toCardData(p, locale, base))} />
+          <FeaturedBento projects={featured.slice(0, 3).map((p) => toCardData(p, locale, base, content.siteConfig.categories))} />
         </Section>
       )}
 
@@ -84,9 +84,18 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
       )}
 
       {hasContactMethods(profile) && (
-        <Section id="contact" headingId="contact-heading" eyebrow={t("contact")} title={t("contactTitle")} className="border-b-0">
+        <Section
+          id="contact"
+          headingId="contact-heading"
+          eyebrow={t("contact")}
+          title={loc(profile.contactCta.heading, locale).trim() || t("contactTitle")}
+          className="border-b-0"
+        >
           <Reveal>
-            <p className="prose-measure mb-8 text-base leading-relaxed text-muted">{t("contactLead")}</p>
+            {hasText(profile.contactCta.body) && (
+              <p className="prose-measure mb-6 text-base leading-relaxed text-muted">{loc(profile.contactCta.body, locale)}</p>
+            )}
+            <AvailabilityNote profile={profile} locale={locale} />
             <ContactMethods profile={profile} locale={locale} />
           </Reveal>
         </Section>

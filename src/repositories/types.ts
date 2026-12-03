@@ -12,6 +12,9 @@ import type {
   VersionMeta,
 } from "@/lib/validation/content";
 
+/** "en" is the default resume. "id" is the optional Indonesian version. */
+export type ResumeSlot = "en" | "id";
+
 /** What the public site is allowed to read. */
 export interface PublishedReader {
   /** The active published version, or null when nothing has been published. */
@@ -23,7 +26,7 @@ export interface DraftStore {
   getDraft(): Promise<ContentSnapshot>;
   saveProfile(profile: Profile): Promise<void>;
   saveSiteConfig(config: SiteConfig): Promise<void>;
-  saveResume(resume: Resume | null): Promise<void>;
+  saveResume(slot: ResumeSlot, resume: Resume | null): Promise<void>;
   upsertProject(project: Project): Promise<void>;
   deleteProject(id: string): Promise<void>;
   reorderProjects(orderedIds: string[]): Promise<void>;
@@ -41,12 +44,16 @@ export interface DraftStore {
 export type VersionRecord = VersionMeta & { active: boolean };
 
 export interface PublishingStore {
-  /** Creates an immutable version from the current draft and activates it. */
-  createAndActivateVersion(note: string): Promise<VersionMeta>;
+  /**
+   * Creates an immutable version from the current draft and activates it.
+   * The active pointer moves only after every snapshot write is verified.
+   * `publishedBy` is recorded with the version.
+   */
+  createAndActivateVersion(note: string, publishedBy: string): Promise<VersionMeta>;
   listVersions(): Promise<VersionRecord[]>;
   getVersion(id: string): Promise<PublishedContent | null>;
   /** Moves the active pointer to an existing, ready version. */
-  activateVersion(id: string): Promise<VersionMeta>;
+  activateVersion(id: string, activatedBy: string): Promise<VersionMeta>;
 }
 
 export type MediaAsset = {

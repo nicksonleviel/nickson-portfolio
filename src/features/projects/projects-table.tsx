@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
 import { Copy, Eye, EyeOff, Pencil, Search, Star, Trash2 } from "lucide-react";
-import type { Project } from "@/lib/validation/content";
+import type { Category, Project } from "@/lib/validation/content";
 import type { EntityState } from "@/services/publishing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,14 +20,6 @@ import {
   setProjectFlagsAction,
 } from "./actions";
 
-const CATEGORY_LABEL: Record<Project["category"], string> = {
-  ios: "iOS",
-  software: "Software",
-  "ai-ml": "AI / ML",
-  web: "Web",
-  experiments: "Experiments",
-};
-
 function StatusBadge({ project, state }: { project: Project; state: EntityState }) {
   if (project.visibility === "hidden") return <Badge>Hidden</Badge>;
   if (state === "new") return <Badge tone="accent">Unpublished</Badge>;
@@ -35,7 +27,20 @@ function StatusBadge({ project, state }: { project: Project; state: EntityState 
   return <Badge tone="cool">Published</Badge>;
 }
 
-export function ProjectsTable({ projects, states }: { projects: Project[]; states: Record<string, EntityState> }) {
+export function ProjectsTable({
+  projects,
+  states,
+  categories,
+  kind,
+}: {
+  projects: Project[];
+  states: Record<string, EntityState>;
+  categories: Category[];
+  kind: "project" | "side";
+}) {
+  const noun = kind === "side" ? "side project" : "project";
+  const newHref = kind === "side" ? "/admin/projects/new?type=side" : "/admin/projects/new";
+  const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.name.en || id;
   const [query, setQuery] = useState("");
   const { run, pending } = useAdminAction();
   const [items, setOptimistic] = useOptimistic(projects, (_current, next: Project[]) => next);
@@ -49,21 +54,21 @@ export function ProjectsTable({ projects, states }: { projects: Project[]; state
     <div>
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-        <Input aria-label="Search projects" placeholder="Search projects" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
+        <Input aria-label={`Search ${noun}s`} placeholder={`Search ${noun}s`} value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
       </div>
 
       {items.length === 0 ? (
         <EmptyAdminState
-          title="No projects yet"
-          body="Create your first project. It stays in draft until you publish."
+          title={`No ${noun}s yet`}
+          body={`Create your first ${noun}. It stays in draft until you publish.`}
           action={
             <Button asChild>
-              <Link href="/admin/projects/new">New project</Link>
+              <Link href={newHref}>New {noun}</Link>
             </Button>
           }
         />
       ) : shown.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No projects match &ldquo;{query}&rdquo;.</p>
+        <p className="py-10 text-center text-sm text-muted">No {noun}s match &ldquo;{query}&rdquo;.</p>
       ) : (
         <>
           {!filtering && <p className="mb-3 text-xs text-muted">Drag the handle (or focus it and press Space, then arrow keys) to reorder. Order applies to the public gallery.</p>}
@@ -95,7 +100,7 @@ export function ProjectsTable({ projects, states }: { projects: Project[]; state
                     <StatusBadge project={p} state={states[p.id] ?? "unchanged"} />
                   </div>
                   <p className="mt-0.5 truncate font-mono text-xs text-muted">
-                    /{p.slug} / {CATEGORY_LABEL[p.category]}
+                    /{p.slug} / {categoryLabel(p.category)}
                     {p.year ? ` / ${p.year}` : ""}
                   </p>
                 </div>

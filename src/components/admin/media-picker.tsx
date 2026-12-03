@@ -8,11 +8,12 @@ import type { MediaAsset } from "@/repositories/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { thumbUrl } from "@/lib/cloudinary/urls";
 
-/** Plain <img> on purpose: admin previews show uploaded data URLs and need no optimization. */
+/** Plain <img> on purpose: admin previews show uploaded data URLs and Cloudinary thumbnails. */
 function Thumb({ media, className }: { media: MediaRef; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={media.url} alt={media.alt.en} className={cn("h-full w-full object-cover", className)} />;
+  return <img src={thumbUrl(media.url, media.type)} alt={media.alt.en} className={cn("h-full w-full object-cover", className)} />;
 }
 
 export function MediaPicker({
@@ -21,15 +22,17 @@ export function MediaPicker({
   onChange,
   label = "Choose image",
   compact = false,
+  kind = "image",
 }: {
   assets: MediaAsset[];
   value: MediaRef | null;
   onChange: (v: MediaRef | null) => void;
   label?: string;
   compact?: boolean;
+  kind?: "image" | "video";
 }) {
   const [open, setOpen] = useState(false);
-  const images = assets.filter((a) => a.ref.type === "image");
+  const images = assets.filter((a) => a.ref.type === kind);
 
   return (
     <div className="flex items-center gap-3">
@@ -54,10 +57,10 @@ export function MediaPicker({
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Media library" description="Select an image from your library." className="max-w-2xl">
+        <DialogContent title="Media library" description={`Select ${kind === "video" ? "a video" : "an image"} from your library.`} className="max-w-2xl">
           {images.length === 0 ? (
             <div className="rounded-md border border-dashed border-border-strong p-8 text-center">
-              <p className="text-sm text-muted">No images uploaded yet.</p>
+              <p className="text-sm text-muted">No {kind === "video" ? "videos" : "images"} uploaded yet.</p>
               <Button asChild variant="secondary" size="sm" className="mt-4">
                 <Link href="/admin/media">Open media library</Link>
               </Button>

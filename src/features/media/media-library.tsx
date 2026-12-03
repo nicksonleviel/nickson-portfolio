@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Search, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { cn, formatBytes } from "@/lib/utils";
+import { thumbUrl, imageSrc, videoPoster, videoSrc } from "@/lib/cloudinary/urls";
+import type { UploadMode } from "@/lib/cloudinary/kinds";
 import type { MediaUsage } from "@/services/media";
 import type { MediaAsset } from "@/repositories/types";
 import { Badge } from "@/components/ui/badge";
@@ -14,12 +16,21 @@ import { Input } from "@/components/ui/field";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { EmptyAdminState } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
-import { deleteMediaAction, updateMediaAltAction, uploadMediaAction } from "./actions";
+import { deleteMediaAction, registerMediaAction, updateMediaAltAction, uploadMediaAction } from "./actions";
+import { kindOf, uploadToCloudinary, validateFile } from "./upload-client";
 
 const MAX = 3 * 1024 * 1024;
 const OK_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const CLOUD_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov";
 
-type Upload = { key: string; name: string; progress: number; status: "reading" | "uploading" | "done" | "error"; error?: string };
+type Upload = {
+  key: string;
+  name: string;
+  progress: number;
+  status: "reading" | "uploading" | "saving" | "done" | "error";
+  error?: string;
+  abort?: AbortController;
+};
 
 function measure(file: File): Promise<{ width: number; height: number } | null> {
   return new Promise((resolve) => {
@@ -47,7 +58,7 @@ function readWithProgress(file: File, onProgress: (p: number) => void): Promise<
   });
 }
 
-export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: Record<string, MediaUsage> }) {
+export function MediaLibrary({ assets, usage, mode }: { assets: MediaAsset[]; usage: Record<string, MediaUsage>; mode: UploadMode }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -64,44 +75,69 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
 
   const patchUpload = (key: string, patch: Partial<Upload>) => setUploads((u) => u.map((x) => (x.key === key ? { ...x, ...patch } : x)));
 
-  async function handleFiles(files: FileList | File[]) {
-    for (const file of Array.from(files)) {
-      const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 6)}`;
-      const fail = (error: string) => {
-        setUploads((u) => [...u, { key, name: file.name, progress: 0, status: "error", error }]);
-        toast.error(`${file.name}: ${error}`);
-      };
-      if (file.type.startsWith("video/")) return fail("Video uploads are enabled with Cloudinary in Phase 4.");
-      if (!OK_TYPES.includes(file.type)) return fail("Use a PNG, JPEG, WebP or GIF image.");
-      if (file.size > MAX) return fail("Larger than 3 MB (prototype limit).");
-
-      setUploads((u) => [...u, { key, name: file.name, progress: 0, status: "reading" }]);
-      try {
-        await readWithProgress(file, (p) => patchUpload(key, { progress: p * 0.6 }));
-        const dims = await measure(file);
-        patchUpload(key, { status: "uploading", progress: 70 });
-        const fd = new FormData();
-        fd.set("file", file);
-        if (dims) {
-          fd.set("width", String(dims.width));
-          fd.set("height", String(dims.height));
-        }
-        const res = await uploadMediaAction(fd);
-        if (res.ok) {
-          patchUpload(key, { status: "done", progress: 100 });
-          toast.success(`${file.name} uploaded`);
-          router.refresh();
-        } else {
-          patchUpload(key, { status: "error", error: res.error });
-          toast.error(res.error);
-        }
-      } catch {
-        patchUpload(key, { status: "error", error: "Upload failed." });
-        toast.error(`${file.name}: upload failed`);
+  async function uploadPrototype(file: File, key: string, fail: (e: string) => void) {
+    if (!OK_TYPES.includes(file.type)) return fail("Use a PNG, JPEG, WebP or GIF image.");
+    if (file.size > MAX) return fail("Larger than 3 MB (prototype limit).");
+    patchUpload(key, { status: "reading" });
+    try {
+      await readWithProgress(file, (p) => patchUpload(key, { progress: p * 0.6 }));
+      const dims = await measure(file);
+      patchUpload(key, { status: "uploading", progress: 70 });
+      const fd = new FormData();
+      fd.set("file", file);
+      if (dims) {
+        fd.set("width", String(dims.width));
+        fd.set("height", String(dims.height));
       }
+      const res = await uploadMediaAction(fd);
+      if (!res.ok) return fail(res.error);
+      patchUpload(key, { status: "done", progress: 100 });
+      toast.success(`${file.name} uploaded`);
+      router.refresh();
+    } catch {
+      fail("Upload failed.");
     }
   }
 
+  async function uploadCloud(file: File, key: string, fail: (e: string) => void) {
+    const kind = kindOf(file);
+    if (!kind || kind === "pdf") return fail("Use an image (JPG, PNG, WebP, GIF, AVIF) or a video (MP4, WebM, MOV).");
+    const invalid = validateFile(file, kind);
+    if (invalid) return fail(invalid);
+    const abort = new AbortController();
+    patchUpload(key, { status: "uploading", abort });
+    try {
+      const uploaded = await uploadToCloudinary(file, kind, {
+        signal: abort.signal,
+        onProgress: (p) => patchUpload(key, { progress: p * 0.95 }),
+      });
+      patchUpload(key, { status: "saving", progress: 97, abort: undefined });
+      const res = await registerMediaAction({ kind, publicId: uploaded.publicId, fileName: file.name });
+      if (!res.ok) return fail(res.error);
+      patchUpload(key, { status: "done", progress: 100 });
+      toast.success(`${file.name} uploaded`);
+      router.refresh();
+    } catch (error) {
+      fail(error instanceof Error ? error.message : "Upload failed.");
+    }
+  }
+
+  async function handleFiles(files: FileList | File[]) {
+    for (const file of Array.from(files)) {
+      const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 6)}`;
+      setUploads((list) => [...list, { key, name: file.name, progress: 0, status: "uploading" }]);
+      const fail = (error: string) => {
+        patchUpload(key, { status: "error", error, abort: undefined });
+        if (error !== "Upload cancelled.") toast.error(`${file.name}: ${error}`);
+      };
+      if (mode === "unavailable") {
+        fail("Uploads need Cloudinary. Add the Cloudinary variables to .env.local.");
+        continue;
+      }
+      if (mode === "cloudinary") await uploadCloud(file, key, fail);
+      else await uploadPrototype(file, key, fail);
+    }
+  }
   const u = selected ? usage[selected.id] : undefined;
   const blocked = !!u && (u.inDraft || u.inPublished);
 
@@ -124,18 +160,24 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
         )}
       >
         <Upload className="size-6 text-muted" aria-hidden />
-        <p className="mt-3 text-sm font-medium">Drop images here or choose files</p>
-        <p className="mt-1 text-xs text-muted">PNG, JPEG, WebP or GIF up to 3 MB in this prototype. Video uploads arrive with Cloudinary.</p>
-        <Button className="mt-4" variant="secondary" size="sm" onClick={() => inputRef.current?.click()}>
+        <p className="mt-3 text-sm font-medium">Drop images or videos here, or choose files</p>
+        <p className="mt-1 text-xs text-muted">
+          {mode === "cloudinary"
+            ? "Images (JPG, PNG, WebP, GIF, AVIF) up to 10 MB. Videos (MP4, WebM, MOV) up to 100 MB. Files go straight to Cloudinary."
+            : mode === "prototype"
+              ? "Prototype mode: PNG, JPEG, WebP or GIF up to 3 MB, kept in memory."
+              : "Uploads are unavailable until the Cloudinary variables are set in .env.local."}
+        </p>
+        <Button className="mt-4" variant="secondary" size="sm" disabled={mode === "unavailable"} onClick={() => inputRef.current?.click()}>
           Choose files
         </Button>
         <input
           ref={inputRef}
           type="file"
-          accept={OK_TYPES.join(",")}
+          accept={mode === "cloudinary" ? CLOUD_ACCEPT : OK_TYPES.join(",")}
           multiple
           className="sr-only"
-          aria-label="Upload images"
+          aria-label="Upload images and videos"
           onChange={(e) => {
             if (e.target.files) void handleFiles(e.target.files);
             e.target.value = "";
@@ -153,8 +195,13 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
                   {up.status === "error" && <AlertTriangle className="size-4 shrink-0 text-accent-text" aria-hidden />}
                   <span className="truncate">{up.name}</span>
                 </span>
-                <span className="shrink-0 font-mono text-xs text-muted">
-                  {up.status === "error" ? up.error : up.status === "done" ? "Done" : `${Math.round(up.progress)}%`}
+                <span className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted">
+                  {up.status === "error" ? up.error : up.status === "done" ? "Done" : up.status === "saving" ? "Saving..." : `${Math.round(up.progress)}%`}
+                  {up.abort && (
+                    <button type="button" onClick={() => up.abort?.abort()} className="rounded-xs px-1.5 py-0.5 text-foreground underline underline-offset-2 hover:text-accent-text">
+                      Cancel
+                    </button>
+                  )}
                 </span>
               </div>
               {up.status !== "error" && (
@@ -200,12 +247,12 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
               >
                 <span className="block aspect-[4/3] overflow-hidden bg-background">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.ref.url} alt={a.ref.alt.en || a.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <img src={thumbUrl(a.ref.url, a.ref.type)} alt={a.ref.alt.en || a.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 </span>
                 <span className="block p-3">
                   <span className="block truncate text-[0.8125rem] font-medium">{a.name}</span>
                   <span className="mt-0.5 block font-mono text-[0.6875rem] uppercase text-muted">
-                    {a.ref.format} {a.ref.width && a.ref.height ? `/ ${a.ref.width}x${a.ref.height}` : ""} / {formatBytes(a.ref.bytes ?? 0)}
+                    {a.ref.type === "video" ? "video " : ""}{a.ref.format} {a.ref.width && a.ref.height ? `/ ${a.ref.width}x${a.ref.height}` : ""} / {formatBytes(a.ref.bytes ?? 0)}
                   </span>
                 </span>
               </button>
@@ -219,10 +266,16 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
           {selected && (
             <div className="space-y-4">
               <div className="overflow-hidden rounded-md border border-border bg-background">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={selected.ref.url} alt={altValue.en || selected.name} className="mx-auto max-h-72 object-contain" />
+                {selected.ref.type === "video" ? (
+                  <video controls preload="metadata" poster={videoPoster(selected.ref.url, 800) || undefined} className="mx-auto max-h-72 w-full" aria-label={altValue.en || selected.name}>
+                    <source src={videoSrc(selected.ref.url, 800)} />
+                  </video>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imageSrc(selected.ref.url, 1000)} alt={altValue.en || selected.name} className="mx-auto max-h-72 object-contain" />
+                )}
               </div>
-              <dl className="grid grid-cols-3 gap-3 text-xs">
+              <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                 <div>
                   <dt className="text-muted">Format</dt>
                   <dd className="mt-0.5 font-mono uppercase">{selected.ref.format}</dd>
@@ -234,6 +287,16 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
                 <div>
                   <dt className="text-muted">Size</dt>
                   <dd className="mt-0.5 font-mono">{formatBytes(selected.ref.bytes ?? 0)}</dd>
+                </div>
+                {selected.ref.durationSec !== undefined && (
+                  <div>
+                    <dt className="text-muted">Duration</dt>
+                    <dd className="mt-0.5 font-mono">{Math.round(selected.ref.durationSec)} s</dd>
+                  </div>
+                )}
+                <div className="col-span-2 sm:col-span-4">
+                  <dt className="text-muted">Uploaded</dt>
+                  <dd className="mt-0.5 font-mono">{selected.createdAt.slice(0, 10)}</dd>
                 </div>
               </dl>
 
@@ -247,12 +310,12 @@ export function MediaLibrary({ assets, usage }: { assets: MediaAsset[]; usage: R
 
               {historyConfirm && (
                 <p role="alert" className="rounded-md border border-accent bg-accent-soft p-3 text-[0.8125rem]">
-                  This image is used by older published versions. Deleting it will leave those versions without the image if you roll back. Click delete again to confirm.
+                  This asset is used by older published versions. Deleting it will leave those versions without it if you roll back. Click delete again to confirm.
                 </p>
               )}
               {blocked && (
                 <p className="rounded-md border border-border-strong p-3 text-[0.8125rem] text-muted">
-                  Remove this image from {u?.inPublished ? "published" : "draft"} content before deleting it.
+                  Remove this asset from {u?.inPublished ? "published" : "draft"} content before deleting it.
                 </p>
               )}
 

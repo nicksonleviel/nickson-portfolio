@@ -3,6 +3,9 @@
 import { z } from "zod";
 import { ActionError, runAdminAction } from "@/lib/actions";
 import { assertAdminAction } from "@/lib/auth/admin";
+import { destroyResource, fetchResource } from "@/lib/cloudinary/api";
+import { getUploadMode } from "@/lib/cloudinary/config";
+import { UPLOAD_KINDS, type UploadKind } from "@/lib/cloudinary/kinds";
 import { getRepositories } from "@/repositories";
 import { localizedText, type Resume } from "@/lib/validation/content";
 import { mediaUsage } from "@/services/media";
@@ -28,6 +31,10 @@ const dim = z.coerce.number().int().positive().max(20000).optional();
 export async function uploadMediaAction(formData: FormData) {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  // The in-memory data-URL handling below is for the dev prototype only. Real uploads go to Cloudinary.
+  if (getUploadMode() !== "prototype") {
+    return { ok: false as const, error: "Uploads go straight to Cloudinary. Reload the page and try again." };
+  }
 
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false as const, error: "No file received." };
@@ -97,15 +104,28 @@ export async function deleteMediaAction(input: unknown) {
           confirmHistory: "required",
         });
       }
+      const asset = (await repo.listMedia()).find((m) => m.id === id);
       await repo.deleteMedia(id);
+      // The database record goes first. A failed Cloudinary delete then leaves only a harmless orphan file.
+      if (asset?.ref.publicId && (asset.ref.type === "image" || asset.ref.type === "video") && getUploadMode() === "cloudinary") {
+        await destroyResource(asset.ref.type, asset.ref.publicId).catch(() => console.error("[media] Cloudinary delete failed for", id));
+      }
     },
   );
 }
 
+const resumeSlot = z.enum(["en", "id"]);
+
 export async function uploadResumeAction(formData: FormData) {
   const denied = await assertAdminAction();
   if (denied) return denied;
+  // The in-memory data-URL handling below is for the dev prototype only. Real uploads go to Cloudinary.
+  if (getUploadMode() !== "prototype") {
+    return { ok: false as const, error: "Uploads go straight to Cloudinary. Reload the page and try again." };
+  }
 
+  const slot = resumeSlot.safeParse(formData.get("slot"));
+  if (!slot.success) return { ok: false as const, error: "Unknown resume language." };
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false as const, error: "No file received." };
   if (file.size === 0 || file.size > MAX_BYTES) {
@@ -123,13 +143,91 @@ export async function uploadResumeAction(formData: FormData) {
   };
   try {
     const repo = await getRepositories();
-    await repo.saveResume(resume);
+    await repo.saveResume(slot.data, resume);
     return { ok: true as const, data: undefined };
   } catch {
     return { ok: false as const, error: "Upload failed. Nothing was saved." };
   }
 }
 
-export async function removeResumeAction() {
-  return runAdminAction(z.undefined(), undefined, (_d, repo) => repo.saveResume(null));
+export async function removeResumeAction(input: unknown) {
+  return runAdminAction(resumeSlot, input, (slot, repo) => repo.saveResume(slot, null));
+}
+
+/* ---------------------------------------------------------------- *
+ * Cloudinary: register finished uploads
+ * The browser uploads directly. The server then asks Cloudinary what was
+ * really stored and records that, never what the browser claims.
+ * ---------------------------------------------------------------- */
+
+const publicIdFor = (kind: UploadKind) =>
+  z
+    .string()
+    .max(300)
+    .regex(/^[A-Za-z0-9._\-\/]+$/)
+    .refine((v) => v.startsWith(UPLOAD_KINDS[kind].folder + "/"), "Unexpected folder")
+    .refine((v) => !v.includes(".."), "Invalid id");
+
+const safeName = (name: string, fallback: string) => name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || fallback;
+
+const registerMediaSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("image"), publicId: publicIdFor("image"), fileName: z.string().max(200) }),
+  z.object({ kind: z.literal("video"), publicId: publicIdFor("video"), fileName: z.string().max(200) }),
+]);
+
+export async function registerMediaAction(input: unknown) {
+  return runAdminAction(registerMediaSchema, input, async ({ kind, publicId, fileName }, repo) => {
+    const resource = await fetchResource(kind, publicId);
+    if (!resource) throw new ActionError("The uploaded file was not found. Try uploading again.");
+    const id = uid("med");
+    await repo.addMedia({
+      id,
+      name: safeName(fileName, publicId.split("/").pop() ?? "asset"),
+      createdAt: resource.created_at ?? new Date().toISOString(),
+      ref: {
+        id,
+        type: kind,
+        url: resource.secure_url,
+        publicId: resource.public_id,
+        format: resource.format,
+        bytes: resource.bytes,
+        width: resource.width,
+        height: resource.height,
+        durationSec: resource.duration,
+        alt: { en: "", id: "" },
+      },
+    });
+    return { id };
+  });
+}
+
+const registerResumeSchema = z.object({
+  slot: z.enum(["en", "id"]),
+  publicId: publicIdFor("pdf").refine((v) => v.toLowerCase().endsWith(".pdf"), "Not a PDF"),
+  fileName: z.string().max(200),
+});
+
+export async function registerResumeAction(input: unknown) {
+  return runAdminAction(registerResumeSchema, input, async ({ slot, publicId, fileName }, repo) => {
+    const resource = await fetchResource("pdf", publicId);
+    if (!resource) throw new ActionError("The uploaded file was not found. Try uploading again.");
+
+    // Confirm the file is a real PDF and that Cloudinary will actually deliver it to visitors.
+    const probe = await fetch(resource.secure_url, { headers: { Range: "bytes=0-4" }, cache: "no-store" });
+    if (probe.status === 401 || probe.status === 403) {
+      throw new ActionError(
+        "Cloudinary blocks PDF delivery on this account. In Cloudinary, open Settings > Security and enable delivery of PDF and ZIP files, then upload again.",
+      );
+    }
+    const head = new TextDecoder().decode(new Uint8Array(await probe.arrayBuffer()).slice(0, 4));
+    if (!probe.ok || head !== "%PDF") throw new ActionError("That file is not a valid PDF.");
+
+    const resume: Resume = {
+      fileName: safeName(fileName, "resume.pdf"),
+      url: resource.secure_url,
+      sizeBytes: resource.bytes,
+      uploadedAt: new Date().toISOString(),
+    };
+    await repo.saveResume(slot, resume);
+  });
 }

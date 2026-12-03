@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
+import { resumeFor } from "@/lib/content/resume";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
   const education = educationItems(content, locale, false);
   const skills = content.skills.filter((c) => c.skills.length > 0);
   const showVisual = content.siteConfig.appearance.heroVisual !== "none" || (profile.showPortrait && !!profile.portrait);
-  const hasResume = !!content.siteConfig.resume;
+  const hasResume = !!resumeFor(content.siteConfig, locale);
   const hasContact = hasContactMethods(profile);
   const secondary = hasResume
     ? { href: "/resume", label: hasContact ? t("resumeContact") : nav("resume") }

@@ -2,16 +2,19 @@ import Link from "next/link";
 import { Download, FileText } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
+import { hasText, loc } from "@/lib/i18n/localize";
+import { resumeFor } from "@/lib/content/resume";
+import { downloadUrl } from "@/lib/cloudinary/urls";
 import { formatBytes } from "@/lib/utils";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
-import { ContactMethods, hasContactMethods } from "../contact-methods";
+import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
 import { EmptyState, PageHeader } from "../section";
 
 export function ResumeView({ content, locale }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "resume");
-  const resume = content.siteConfig.resume;
+  const resume = resumeFor(content.siteConfig, locale);
   const date = resume
     ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(resume.uploadedAt))
     : "";
@@ -35,7 +38,7 @@ export function ResumeView({ content, locale }: { content: ContentSnapshot; loca
                 </div>
               </div>
               <Button asChild size="lg">
-                <a href={resume.url} download={resume.fileName}>
+                <a href={downloadUrl(resume.url)} download={resume.fileName}>
                   <Download />
                   {t("download")}
                 </a>
@@ -52,13 +55,17 @@ export function ResumeView({ content, locale }: { content: ContentSnapshot; loca
 
 export function ContactView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "contact");
-  const s = getT(locale, "sections");
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={hasContactMethods(content.profile) ? s("contactLead") : undefined} />
+      <PageHeader
+        eyebrow={t("eyebrow")}
+        title={loc(content.profile.contactCta.heading, locale).trim() || t("title")}
+        lead={hasText(content.profile.contactCta.body) ? loc(content.profile.contactCta.body, locale) : undefined}
+      />
       <div className="container-page py-12 sm:py-16">
         {hasContactMethods(content.profile) ? (
           <Reveal>
+            <AvailabilityNote profile={content.profile} locale={locale} />
             <ContactMethods profile={content.profile} locale={locale} />
           </Reveal>
         ) : (

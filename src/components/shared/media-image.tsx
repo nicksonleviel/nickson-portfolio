@@ -2,11 +2,12 @@ import Image from "next/image";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { loc } from "@/lib/i18n/localize";
 import { cn } from "@/lib/utils";
+import { imageSrc, imageSrcSet, isCloudinaryUrl } from "@/lib/cloudinary/urls";
 
 /**
- * Renders an image reference. Phase 4 swaps the delivery URL for Cloudinary
- * transformations; callers do not change. Remote https images go through
- * next/image, prototype data URLs render unoptimized.
+ * Renders an image reference. Cloudinary images are delivered by Cloudinary's
+ * CDN with automatic format and compression and a responsive srcset. Other
+ * https images go through next/image, prototype data URLs render unoptimized.
  */
 export function MediaImage({
   media,
@@ -25,6 +26,25 @@ export function MediaImage({
   const width = media.width ?? 1600;
   const height = media.height ?? 1000;
   const isData = media.url.startsWith("data:");
+  const imgClass = cn("h-full w-full object-cover", className);
+
+  if (isCloudinaryUrl(media.url)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imageSrc(media.url)}
+        srcSet={imageSrcSet(media.url)}
+        sizes={sizes}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : undefined}
+        className={imgClass}
+      />
+    );
+  }
 
   return (
     <Image
@@ -36,7 +56,7 @@ export function MediaImage({
       priority={priority}
       loading={priority ? undefined : "lazy"}
       unoptimized={isData}
-      className={cn("h-full w-full object-cover", className)}
+      className={imgClass}
     />
   );
 }

@@ -39,6 +39,23 @@ export const safeMediaUrl = z
     "Media must be an https URL or uploaded asset",
   );
 
+/** Absolute https URL, or empty when unset. */
+export const optionalHttpsUrl = z.union([
+  z.literal(""),
+  z
+    .string()
+    .max(2048)
+    .refine((v) => /^https:\/\/[^\s]+$/i.test(v), "Use a full https:// URL"),
+]);
+
+/** Per-page or per-project search metadata. Empty fields fall back to generated values. */
+export const seoEntrySchema = z.object({
+  title: localizedText,
+  description: localizedText,
+  canonicalUrl: optionalHttpsUrl,
+});
+export type SeoEntry = z.infer<typeof seoEntrySchema>;
+
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM");
 
 /* ---------------------------------------------------------------- *
@@ -134,6 +151,9 @@ export const socialLink = z.object({
 });
 export type SocialLink = z.infer<typeof socialLink>;
 
+export const BADGE_COLORS = ["accent", "cool", "muted"] as const;
+export type BadgeColor = (typeof BADGE_COLORS)[number];
+
 export const profileSchema = z.object({
   fullName: z.string().max(120),
   title: localizedText,
@@ -142,7 +162,15 @@ export const profileSchema = z.object({
   bio: localizedText,
   portrait: mediaRef.nullable(),
   showPortrait: z.boolean(),
-  statusBadge: z.object({ enabled: z.boolean(), text: localizedText }),
+  statusBadge: z.object({
+    enabled: z.boolean(),
+    text: localizedText,
+    /** Semantic token, never a raw color. */
+    color: z.enum(BADGE_COLORS),
+  }),
+  /** Optional, separate from the status badge. Never implied by it. */
+  availability: z.object({ enabled: z.boolean(), text: localizedText }),
+  contactCta: z.object({ heading: localizedText, body: localizedText }),
   social: z.array(socialLink).max(12),
   contact: z.object({
     email: z.union([z.literal(""), z.email().max(200)]),
@@ -156,8 +184,25 @@ export type Profile = z.infer<typeof profileSchema>;
  * Projects and case studies
  * ---------------------------------------------------------------- */
 
-export const PROJECT_CATEGORIES = ["ios", "software", "ai-ml", "web", "experiments"] as const;
-export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
+/** Categories are managed in the admin. These are only the suggested starting set. */
+export const SUGGESTED_CATEGORIES = [
+  { id: "ios", en: "iOS Development", id_: "Pengembangan iOS" },
+  { id: "software", en: "Software Engineering", id_: "Rekayasa Perangkat Lunak" },
+  { id: "ai-ml", en: "AI / Machine Learning", id_: "AI / Pembelajaran Mesin" },
+  { id: "web", en: "Web Development", id_: "Pengembangan Web" },
+  { id: "experiments", en: "Experiments", id_: "Eksperimen" },
+  { id: "side-projects", en: "Side Projects", id_: "Proyek Sampingan" },
+] as const;
+
+export const categorySchema = z.object({
+  id: slugSchema,
+  name: localizedText,
+  order: z.number().int().nonnegative(),
+});
+export type Category = z.infer<typeof categorySchema>;
+
+export const PROJECT_TYPES = ["project", "side"] as const;
+export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 export const SECTION_KINDS = [
   "overview",
@@ -216,11 +261,16 @@ export const projectSchema = z.object({
   visibility: z.enum(["visible", "hidden"]),
   featured: z.boolean(),
   order: z.number().int().nonnegative(),
-  category: z.enum(PROJECT_CATEGORIES),
+  /** "project" appears under Projects in the admin, "side" under Side projects. Both are public. */
+  type: z.enum(PROJECT_TYPES),
+  category: slugSchema,
   technologies: z.array(z.string().min(1).max(40)).max(30),
   year: z.number().int().min(1990).max(2100).nullable(),
   title: localizedText,
   summary: localizedText,
+  role: localizedText,
+  links: z.array(z.object({ id: z.string(), label: localizedText, url: safeLink })).max(12),
+  seo: seoEntrySchema,
   thumbnail: mediaRef.nullable(),
   sections: z.array(sectionSchema).max(24),
 });
@@ -279,6 +329,9 @@ export type SkillCategory = z.infer<typeof skillCategorySchema>;
  * Site configuration, appearance, resume
  * ---------------------------------------------------------------- */
 
+export const SEO_PAGES = ["home", "projects", "about", "contact", "resume"] as const;
+export type SeoPage = (typeof SEO_PAGES)[number];
+
 export const PRESETS = ["emerald", "arctic-crimson", "monochrome"] as const;
 export type PresetId = (typeof PRESETS)[number];
 export const MODES = ["dark", "light"] as const;
@@ -307,13 +360,25 @@ export type Resume = z.infer<typeof resumeSchema>;
 export const siteConfigSchema = z.object({
   siteName: z.string().max(120),
   appearance: appearanceSchema,
+  categories: z.array(categorySchema).max(30),
   seo: z.object({
     titleTemplate: z.string().max(120),
     description: localizedText,
+    ogImage: mediaRef.nullable(),
+    pages: z.object({
+      home: seoEntrySchema,
+      projects: seoEntrySchema,
+      about: seoEntrySchema,
+      contact: seoEntrySchema,
+      resume: seoEntrySchema,
+    }),
   }),
   privacy: z.object({ noticeEnabled: z.boolean(), notice: localizedText }),
   analyticsEnabled: z.boolean(),
+  /** Resume shown to English visitors (and the fallback for every language). */
   resume: resumeSchema.nullable(),
+  /** Optional Indonesian version. */
+  resumeId: resumeSchema.nullable(),
 });
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
 

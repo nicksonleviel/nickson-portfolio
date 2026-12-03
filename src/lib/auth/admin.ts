@@ -1,35 +1,50 @@
 import "server-only";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { isPrototypeMode } from "@/lib/env";
-export type { ActionResult } from "@/lib/action-result";
+import { getContentSource } from "@/lib/env";
+import { getAdminUid } from "@/lib/auth/session";
+import type { ActionResult } from "@/lib/action-result";
+export type { ActionResult };
 
 /**
  * ADMIN AUTHORIZATION BOUNDARY.
  *
- * Phase 1 (prototype): admin screens work only when CONTENT_SOURCE=mock in a
- * non-production process. There is NO real authentication here and none is
- * simulated. In every production build, requireAdmin() returns 404 and
- * assertAdminAction() refuses, so the admin area is unreachable.
+ * Every admin page, server action and route handler calls through this module.
  *
- * Phase 2 replaces the body of these two functions with Firebase session
- * cookie verification plus the admin custom claim. Every page, server action
- * and route handler already calls through this boundary.
+ * - firestore: requires a valid Firebase session cookie whose uid equals ADMIN_UID.
+ * - mock (development only): no authentication, for UI work on sample data.
+ * - unconfigured: nobody is authorized.
  */
-async function isAuthorized(): Promise<boolean> {
+export type AuthState = "authorized" | "signed-out" | "mock" | "unconfigured";
+
+export async function getAuthState(): Promise<AuthState> {
   await connection(); // authorization depends on the request: never prerender
-  return isPrototypeMode();
+  const source = getContentSource();
+  if (source === "mock") return "mock";
+  if (source === "unconfigured") return "unconfigured";
+  return (await getAdminUid()) ? "authorized" : "signed-out";
 }
 
-/** For pages and layouts: renders the 404 page when unauthorized. */
+async function isAuthorized(): Promise<boolean> {
+  const state = await getAuthState();
+  return state === "authorized" || state === "mock";
+}
+
+/** For pages and layouts. Signed-out visitors go to the login page; unconfigured sites answer 404. */
 export async function requireAdmin(): Promise<void> {
-  if (!(await isAuthorized())) notFound();
+  const state = await getAuthState();
+  if (state === "authorized" || state === "mock") return;
+  if (state === "signed-out") redirect("/admin/login");
+  notFound();
 }
-
-import type { ActionResult } from "@/lib/action-result";
 
 /** For server actions and route handlers: returns an error instead of throwing. */
 export async function assertAdminAction(): Promise<ActionResult | null> {
   if (await isAuthorized()) return null;
-  return { ok: false, error: "Not authorized." };
+  return { ok: false, error: "Your session has expired. Sign in again." };
+}
+
+/** Identifier recorded with publish and rollback events. The prototype has no real identity. */
+export async function currentAdminId(): Promise<string> {
+  return (await getAdminUid()) ?? "prototype";
 }
