@@ -101,8 +101,8 @@ export function HeroVisual({ label, children }: { label: string; children?: Reac
         })}
       </svg>
       {children && (
-        // 56% of the frame height sits just inside the 140-radius orbit ring, so the ring frames the portrait.
-        <div className="absolute left-1/2 top-1/2 aspect-square h-[56%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface shadow-[var(--glass-shadow)]">
+        // 75% of the frame height ends just inside the outer tick ring (radius 196 of 240), so the clock-style ring frames the portrait.
+        <div className="absolute left-1/2 top-1/2 aspect-square h-[75%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface shadow-[var(--glass-shadow)]">
           {children}
         </div>
       )}

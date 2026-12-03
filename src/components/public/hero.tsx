@@ -42,7 +42,7 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,var(--accent-soft),transparent_75%)]" />
       <HeroVisual label={t("visualLabel")}>
         {portrait ? (
-          <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 380px, 70vw" className="object-[50%_20%]" />
+          <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 480px, 80vw" className="object-[50%_20%]" />
         ) : null}
       </HeroVisual>
 
