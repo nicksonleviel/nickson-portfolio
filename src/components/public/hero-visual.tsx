@@ -101,7 +101,8 @@ export function HeroVisual({ label, children }: { label: string; children?: Reac
         })}
       </svg>
       {children && (
-        <div className="absolute left-1/2 top-1/2 aspect-square h-[34%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface shadow-[var(--glass-shadow)]">
+        // 56% of the frame height sits just inside the 140-radius orbit ring, so the ring frames the portrait.
+        <div className="absolute left-1/2 top-1/2 aspect-square h-[56%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface shadow-[var(--glass-shadow)]">
           {children}
         </div>
       )}

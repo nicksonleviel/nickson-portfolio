@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Download, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Smartphone } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
 import { socialName } from "@/lib/i18n/labels";
-import { resumeFor } from "@/lib/content/resume";
-import { downloadUrl } from "@/lib/cloudinary/urls";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
@@ -43,7 +41,9 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
     >
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,var(--accent-soft),transparent_75%)]" />
       <HeroVisual label={t("visualLabel")}>
-        {portrait ? <MediaImage media={portrait} locale={locale} priority sizes="200px" /> : null}
+        {portrait ? (
+          <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 380px, 70vw" className="object-[50%_20%]" />
+        ) : null}
       </HeroVisual>
 
       {skills.length > 0 && (
@@ -75,7 +75,6 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
   const t = getT(locale, "hero");
   const { profile, siteConfig } = content;
   const { appearance } = siteConfig;
-  const resume = resumeFor(siteConfig, locale);
   const showVisual = appearance.heroVisual !== "none";
   const badge = profile.statusBadge.enabled ? loc(profile.statusBadge.text, locale).trim() : "";
   const name = profile.fullName.trim();
@@ -122,14 +121,12 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                   <ArrowDown />
                 </Link>
               </Button>
-              {resume && (
-                <Button asChild size="md" variant="secondary" className="rounded-full">
-                  <a href={downloadUrl(resume.url)} download={resume.fileName}>
-                    <Download />
-                    {t("downloadResume")}
-                  </a>
-                </Button>
-              )}
+              <Button asChild size="md" variant="secondary" className="rounded-full">
+                <Link href={buildHref(base, locale, "/about")}>
+                  {t("aboutMe")}
+                  <ArrowRight />
+                </Link>
+              </Button>
             </div>
             {profile.social.length > 0 && (
               <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[0.75rem]">
