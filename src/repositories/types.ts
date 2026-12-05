@@ -1,3 +1,4 @@
+import type { ViewTarget } from "@/lib/analytics/paths";
 import type {
   ContentSnapshot,
   Education,
@@ -81,6 +82,8 @@ export type AnalyticsReport = {
 };
 
 export interface AnalyticsStore {
+  /** Adds one to the daily counters. Stores no identifier, address or browser detail. */
+  recordView(target: ViewTarget): Promise<void>;
   getReport(rangeDays: 7 | 30): Promise<AnalyticsReport>;
 }
 

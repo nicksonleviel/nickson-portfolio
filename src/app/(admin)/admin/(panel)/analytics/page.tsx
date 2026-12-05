@@ -53,6 +53,12 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         </p>
       )}
 
+      {!report.synthetic && (
+        <p className="mb-6 text-[0.8125rem] leading-relaxed text-muted">
+          These are page views, not visitors. English and Indonesian views are added together. Search-engine crawlers, scripts, visitors whose browser sends
+          Do Not Track, the admin area and draft previews are not counted. Days are in UTC.
+        </p>
+      )}
       <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
         <StatCard label={`Page views, ${range} days`} value={report.totalViews.toLocaleString("en")} hint="Not unique visitors" />
         <StatCard label="Average per day" value={avg} />

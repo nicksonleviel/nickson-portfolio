@@ -1,5 +1,6 @@
 import "server-only";
-import type { CollectionReference, DocumentReference, Firestore, WriteBatch } from "firebase-admin/firestore";
+import { FieldValue, type CollectionReference, type DocumentReference, type Firestore, type WriteBatch } from "firebase-admin/firestore";
+import { PAGE_PATHS } from "@/lib/analytics/paths";
 import { adminDb } from "@/lib/firebase/admin";
 import { emptySnapshot } from "@/lib/content/defaults";
 import type {
@@ -172,15 +173,15 @@ async function readVersion(db: Firestore, id: string): Promise<PublishedContent 
   return { version: toMeta(id, meta.data()!), content: await readSnapshot(ref) };
 }
 
-function emptyReport(rangeDays: 7 | 30): AnalyticsReport {
-  const today = new Date();
-  const daily = Array.from({ length: rangeDays }, (_, i) => {
-    const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (rangeDays - 1 - i)));
-    return { date: d.toISOString().slice(0, 10), views: 0 };
-  });
-  return { rangeDays, totalViews: 0, daily, topPages: [], topProjects: [], synthetic: false };
-}
+const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
+/** The last `rangeDays` calendar days (UTC), oldest first, ending today. */
+function lastDays(rangeDays: number): string[] {
+  const today = new Date();
+  return Array.from({ length: rangeDays }, (_, i) =>
+    utcDay(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (rangeDays - 1 - i)))),
+  );
+}
 function build(): Repositories {
   const db = () => adminDb();
 
@@ -361,11 +362,34 @@ function build(): Repositories {
     },
 
     /* ------------------------------ analytics ---------------------------- */
-    async getReport(rangeDays) {
-      // Real counters arrive with the analytics phase. Until then the report is honestly empty.
-      return emptyReport(rangeDays);
+    async recordView({ page, slug }) {
+      // One document per day. FieldValue.increment is atomic, so concurrent views are not lost.
+      const update: Record<string, unknown> = { total: FieldValue.increment(1), pages: { [page]: FieldValue.increment(1) } };
+      if (slug) update.projects = { [slug]: FieldValue.increment(1) };
+      await db().collection("analyticsDaily").doc(utcDay(new Date())).set(update, { merge: true });
     },
-  };
+    async getReport(rangeDays) {
+      const days = lastDays(rangeDays);
+      const snaps = await db().getAll(...days.map((day) => db().collection("analyticsDaily").doc(day)));
+      const pages = new Map<string, number>();
+      const projects = new Map<string, number>();
+      const daily = snaps.map((snap, i) => {
+        const data = snap.exists ? snap.data() : undefined;
+        for (const [key, n] of Object.entries((data?.pages ?? {}) as Record<string, number>)) pages.set(key, (pages.get(key) ?? 0) + n);
+        for (const [key, n] of Object.entries((data?.projects ?? {}) as Record<string, number>)) projects.set(key, (projects.get(key) ?? 0) + n);
+        return { date: days[i], views: (data?.total as number | undefined) ?? 0 };
+      });
+      const rank = <T,>(map: Map<string, number>, shape: (key: string, views: number) => T, limit: number) =>
+        [...map.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([k, n]) => shape(k, n));
+      return {
+        rangeDays,
+        totalViews: daily.reduce((sum, d) => sum + d.views, 0),
+        daily,
+        topPages: rank(pages, (key, views) => ({ path: PAGE_PATHS[key as keyof typeof PAGE_PATHS] ?? `/${key}`, views }), 10),
+        topProjects: rank(projects, (slug, views) => ({ slug, views }), 5),
+        synthetic: false,
+      } satisfies AnalyticsReport;
+    },  };
 }
 
 let repo: Repositories | undefined;

@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import { getT } from "@/i18n/messages";
+import { withTransform } from "@/lib/cloudinary/urls";
+import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
+import type { ContentSnapshot, Locale, MediaRef, Project, SeoEntry, SeoPage } from "@/lib/validation/content";
+import { pageUrl } from "./site";
+
+/**
+ * Builds the search and sharing metadata for each public page.
+ *
+ * Every value follows the same order: what you typed on the SEO page (or the
+ * project's SEO tab), then a value generated from your content, then the
+ * site-wide default. Nothing is invented.
+ */
+
+const clip = (text: string, max = 160) => {
+  const clean = text.replace(/\s+/g, " ").trim();
+  return clean.length <= max ? clean : `${clean.slice(0, max - 1).trimEnd()}\u2026`;
+};
+
+/** A 1200x630 version of an image, the size social networks expect. */
+function shareImage(media: MediaRef, locale: Locale) {
+  const url = media.url.startsWith("http") ? withTransform(media.url, "f_jpg,q_auto,w_1200,h_630,c_fill") : null;
+  return url ? [{ url, width: 1200, height: 630, alt: loc(media.alt, locale) || undefined }] : undefined;
+}
+
+function build(opts: {
+  locale: Locale;
+  path: string;
+  title: string | { absolute: string };
+  plainTitle: string;
+  description: string;
+  seo: SeoEntry;
+  image?: MediaRef | null;
+  siteName: string;
+  canonicalOverride?: string;
+}): Metadata {
+  const { locale, path, seo } = opts;
+  const canonical = seo.canonicalUrl || opts.canonicalOverride || pageUrl(locale, path);
+  const images = opts.image ? shareImage(opts.image, locale) : undefined;
+  return {
+    title: opts.title,
+    description: opts.description || undefined,
+    alternates: {
+      canonical,
+      languages: {
+        en: pageUrl("en", path),
+        id: pageUrl("id", path),
+        "x-default": pageUrl("en", path),
+      },
+    },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: opts.plainTitle,
+      description: opts.description || undefined,
+      siteName: opts.siteName || undefined,
+      locale: locale === "id" ? "id_ID" : "en_US",
+      alternateLocale: locale === "id" ? ["en_US"] : ["id_ID"],
+      images,
+    },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title: opts.plainTitle,
+      description: opts.description || undefined,
+      images: images?.map((i) => i.url),
+    },
+  };
+}
+
+const PAGE_PATH: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/resume" };
+
+/** Metadata for one of the five fixed pages. */
+export function pageMetadata(content: ContentSnapshot, locale: Locale, page: SeoPage): Metadata {
+  const { profile, siteConfig } = content;
+  const seo = siteConfig.seo.pages[page];
+  const siteDescription = loc(siteConfig.seo.description, locale);
+  const name = profile.fullName.trim();
+  const title = loc(profile.title, locale).trim();
+
+  const generatedTitle =
+    page === "home" ? [name, title].filter(Boolean).join(" - ") || siteConfig.siteName : page === "resume" ? getT(locale, "resume")("title") : getT(locale, "nav")(page);
+  const customTitle = loc(seo.title, locale).trim();
+
+  let generatedDescription = "";
+  if (page === "home") generatedDescription = hasText(profile.intro) ? loc(profile.intro, locale) : loc(profile.subtitle, locale);
+  if (page === "about" && hasText(profile.bio)) generatedDescription = paragraphs(loc(profile.bio, locale))[0] ?? "";
+  const description = clip(loc(seo.description, locale).trim() || generatedDescription || siteDescription);
+
+  const plainTitle = customTitle || generatedTitle;
+  return build({
+    locale,
+    path: PAGE_PATH[page],
+    // The home page has no suffix, because its title already contains your name.
+    title: page === "home" ? { absolute: plainTitle } : plainTitle,
+    plainTitle,
+    description,
+    seo,
+    image: siteConfig.seo.ogImage,
+    siteName: siteConfig.siteName,
+  });
+}
+
+/** Metadata for one project page. */
+export function projectMetadata(content: ContentSnapshot, locale: Locale, project: Project): Metadata {
+  const { siteConfig } = content;
+  const customTitle = loc(project.seo.title, locale).trim();
+  const plainTitle = customTitle || loc(project.title, locale);
+  const description = clip(loc(project.seo.description, locale).trim() || loc(project.summary, locale) || loc(siteConfig.seo.description, locale));
+  return build({
+    locale,
+    path: `/projects/${project.slug}`,
+    title: plainTitle,
+    plainTitle,
+    description,
+    seo: project.seo,
+    image: project.thumbnail ?? siteConfig.seo.ogImage,
+    siteName: siteConfig.siteName,
+  });
+}

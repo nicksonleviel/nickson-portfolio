@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { getT } from "@/i18n/messages";
 import type { RouteBase } from "@/lib/i18n/routes";
+import { PageViewBeacon } from "@/features/analytics/page-view-beacon";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
@@ -66,6 +67,12 @@ export function PublicShell({
       />
       </Suspense>
 
+      {/* Counted only on the live site, never in the admin preview, and only when analytics is switched on. */}
+      {base === "public" && siteConfig.analyticsEnabled && (
+        <Suspense fallback={null}>
+          <PageViewBeacon />
+        </Suspense>
+      )}
       <main id="content" className="flex-1 outline-none" tabIndex={-1}>
         {children}
       </main>

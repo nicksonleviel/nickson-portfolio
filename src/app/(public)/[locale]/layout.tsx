@@ -6,6 +6,7 @@ import { fontVariables } from "@/lib/fonts";
 import { themeAttributes } from "@/lib/theme/attributes";
 import { DEFAULT_APPEARANCE } from "@/lib/theme/presets";
 import { loc } from "@/lib/i18n/localize";
+import { getSiteUrl } from "@/lib/seo/site";
 import { getPublishedContent } from "@/services/published";
 import { MotionProvider } from "@/components/shared/reveal";
 import { PublicShell } from "@/components/public/public-shell";
@@ -20,9 +21,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const published = await getPublishedContent();
-  if (!published) return { title: "Portfolio", robots: { index: false } };
+  if (!published) return { metadataBase: new URL(getSiteUrl()), title: "Portfolio", robots: { index: false } };
   const { siteConfig } = published.content;
   return {
+    metadataBase: new URL(getSiteUrl()),
     title: { default: siteConfig.siteName, template: siteConfig.seo.titleTemplate || "%s" },
     description: loc(siteConfig.seo.description, locale) || undefined,
   };

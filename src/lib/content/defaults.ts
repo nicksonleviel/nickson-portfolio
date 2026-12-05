@@ -12,6 +12,15 @@ import {
 
 export const emptyText = (): LocalizedText => ({ en: "", id: "" });
 
+/**
+ * Describes exactly what the built-in analytics does (see docs/analytics-and-privacy.md).
+ * If the analytics behaviour changes, this text must change with it.
+ */
+export const SUGGESTED_PRIVACY_NOTICE: LocalizedText = {
+  en: "This site counts page views in aggregate to see which pages are read. Each view adds one to a daily counter for that page. The site sets no cookies and does not store your IP address, browser details or anything that identifies you. A page view is not a unique visitor. Your IP address is used briefly in server memory to limit abuse and is then discarded. If your browser sends Do Not Track or Global Privacy Control, your visit is not counted.",
+  id: "Situs ini menghitung jumlah tampilan halaman secara agregat untuk mengetahui halaman mana yang dibaca. Setiap tampilan menambah satu pada penghitung harian halaman tersebut. Situs ini tidak memasang cookie dan tidak menyimpan alamat IP, detail peramban, atau informasi apa pun yang dapat mengidentifikasi Anda. Satu tampilan halaman bukan satu pengunjung unik. Alamat IP Anda digunakan sebentar di memori server untuk membatasi penyalahgunaan, lalu dibuang. Jika peramban Anda mengirim Do Not Track atau Global Privacy Control, kunjungan Anda tidak dihitung.",
+};
+
 export const emptySeoEntry = (): SeoEntry => ({ title: emptyText(), description: emptyText(), canonicalUrl: "" });
 
 /** The suggested category set. The administrator can rename, remove or extend it. */
@@ -48,7 +57,7 @@ export function emptySiteConfig(): SiteConfig {
       ogImage: null,
       pages: Object.fromEntries(SEO_PAGES.map((p) => [p, emptySeoEntry()])) as SiteConfig["seo"]["pages"],
     },
-    privacy: { noticeEnabled: true, notice: emptyText() },
+    privacy: { noticeEnabled: true, notice: { ...SUGGESTED_PRIVACY_NOTICE } },
     analyticsEnabled: true,
     resume: null,
     resumeId: null,

@@ -202,6 +202,9 @@ function buildRepository(): Repositories {
       s.media = s.media.filter((m) => m.id !== id);
     },
 
+    async recordView() {
+      // The prototype report is generated, so there is nothing to record.
+    },
     async getReport(rangeDays): Promise<AnalyticsReport> {
       const s = store();
       const today = new Date();

@@ -3,6 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { siteConfigSchema, type SiteConfig } from "@/lib/validation/content";
+import { Button } from "@/components/ui/button";
+import { SUGGESTED_PRIVACY_NOTICE } from "@/lib/content/defaults";
 import { Field, Input } from "@/components/ui/field";
 import { SwitchRow } from "@/components/ui/switch";
 import { FormFooter } from "@/components/admin/form-footer";
@@ -49,7 +51,18 @@ export function SettingsForm({ initial }: { initial: Values }) {
             )}
           />
           {noticeOn && (
-            <LocalizedField form={form} name="privacy.notice" label="Privacy notice" multiline rows={4} hint="Describe exactly what the site records. Aggregate page views are not unique visitors." />
+            <>
+              <LocalizedField form={form} name="privacy.notice" label="Privacy notice" multiline rows={6} hint="Describe exactly what the site records. Aggregate page views are not unique visitors." />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => form.setValue("privacy.notice", { ...SUGGESTED_PRIVACY_NOTICE }, { shouldDirty: true })}
+              >
+                Insert suggested text (English and Indonesian)
+              </Button>
+              <p className="pt-2 text-xs text-muted">The suggested text matches how the built-in analytics works. Edit it only if you keep that true.</p>
+            </>
           )}
         </FormSection>
       </Panel>

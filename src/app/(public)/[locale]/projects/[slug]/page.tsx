@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { loc } from "@/lib/i18n/localize";
+import { JsonLd } from "@/components/shared/json-ld";
+import { projectJsonLd } from "@/lib/seo/jsonld";
+import { projectMetadata } from "@/lib/seo/metadata";
 import { getPublishedContent } from "@/services/published";
 import { ProjectView } from "@/components/public/views/project-view";
 import { NotPublished } from "@/components/public/views/simple-views";
@@ -29,8 +31,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/projects
   if (!hasLocale(routing.locales, locale)) return {};
   const published = await getPublishedContent();
   const project = published?.content.projects.find((p) => p.slug === slug && p.visibility === "visible");
-  if (!project) return {};
-  return { title: loc(project.title, locale), description: loc(project.summary, locale) || undefined };
+  if (!published || !project) return {};
+  return projectMetadata(published.content, locale, project);
 }
 
 export default async function ProjectPage({ params }: PageProps<"/[locale]/projects/[slug]">) {
@@ -41,5 +43,10 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   // Only visible projects exist publicly: hidden slugs return a real 404, never a draft.
   const project = published.content.projects.find((p) => p.slug === slug && p.visibility === "visible");
   if (!project) notFound();
-  return <ProjectView project={project} content={published.content} locale={locale} base="public" />;
+  return (
+    <>
+      <JsonLd data={projectJsonLd(published.content, locale, project)} />
+      <ProjectView project={project} content={published.content} locale={locale} base="public" />
+    </>
+  );
 }
