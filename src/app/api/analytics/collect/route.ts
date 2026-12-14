@@ -1,19 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { resolveView } from "@/lib/analytics/paths";
+import { REF_CODE } from "@/lib/analytics/ref";
 import { clientKey, isBot, optedOut, overDailyCap, rateLimited } from "@/lib/analytics/guards";
 import { isSameOrigin } from "@/lib/auth/origin";
 import { getAnalyticsWriter } from "@/repositories";
 import { getPublishedContent } from "@/services/published";
 
-const bodySchema = z.object({ path: z.string().min(1).max(200) });
+const bodySchema = z.object({
+  path: z.string().min(1).max(200),
+  // A malformed code is dropped. The page view itself still counts.
+  ref: z.string().regex(REF_CODE).optional().catch(undefined),
+  visit: z.boolean().optional().catch(undefined),
+});
 const ignored = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
 /**
  * Counts one page view. Public on purpose (visitors are not signed in), so it
- * accepts very little: a same-site request carrying a path, and nothing more.
- * It never stores an address, browser detail, cookie or identifier. It only adds
- * one to a daily counter for a known public page.
+ * accepts very little: a same-site request carrying a path and, for visitors who
+ * arrived through an application link, that link's code. It never stores an address,
+ * browser detail, cookie or visitor identifier. It only adds one to the daily counter
+ * of a known public page, and to the totals of a link the administrator created.
  *
  * Every "ignored" case answers 204 so the endpoint does not reveal why.
  */
@@ -46,7 +53,9 @@ export async function POST(request: NextRequest) {
   if (target.slug && !published.content.projects.some((p) => p.slug === target.slug && p.visibility === "visible")) return ignored();
 
   try {
-    await (await getAnalyticsWriter()).recordView(target);
+    const writer = await getAnalyticsWriter();
+    const { ref, visit } = body.data;
+    await Promise.all([writer.recordView(target), ref && writer.recordLinkView(ref, { visit: !!visit, slug: target.slug })]);
   } catch {
     console.error("[analytics] could not record a view");
   }

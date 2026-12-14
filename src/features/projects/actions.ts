@@ -13,7 +13,8 @@ export async function saveProjectAction(input: unknown) {
     if (!draft.siteConfig.categories.some((c) => c.id === project.category)) {
       throw new ActionError("Choose an existing category.", { category: "Category does not exist" });
     }
-    await repo.upsertProject(project);
+    const known = new Set(draft.siteConfig.focuses.map((f) => f.id));
+    await repo.upsertProject({ ...project, focuses: project.focuses.filter((id) => known.has(id)) });
     return { id: project.id };
   });
 }

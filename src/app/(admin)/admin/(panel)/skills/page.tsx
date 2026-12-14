@@ -12,7 +12,7 @@ export default async function SkillsPage() {
         title="Skills"
         description="Group skills into categories and control which appear on the homepage. Only skills you add are shown."
       />
-      <SkillsEditor initial={draft.skills} />
+      <SkillsEditor initial={draft.skills} focuses={draft.siteConfig.focuses} />
     </>
   );
 }

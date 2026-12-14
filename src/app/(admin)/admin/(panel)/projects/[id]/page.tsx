@@ -19,6 +19,7 @@ export default async function EditProjectPage({ params }: PageProps<"/admin/proj
         isNew={false}
         media={media}
         categories={[...draft.siteConfig.categories].sort((a, b) => a.order - b.order)}
+        focuses={draft.siteConfig.focuses}
       />
     </>
   );

@@ -1,4 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+/** Text typed before the page's scripts have loaded is ignored by the form, so type until the button reacts. */
+async function fillUntilEnabled(field: Locator, value: string, button: Locator) {
+  await expect(async () => {
+    await field.fill("");
+    await field.fill(value);
+    await expect(button).toBeEnabled({ timeout: 500 });
+  }).toPass();
+}
 
 test("a visitor can go from the home page to a case study", async ({ page }) => {
   const problems: string[] = [];
@@ -50,7 +59,7 @@ test.describe("on a small phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("nothing is cut off at the side", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/about");
     const panel = page.locator("main dl").first();
     await expect(panel).toBeVisible();
     const inside = await panel.evaluate((el) => {
@@ -83,3 +92,171 @@ test("publishing makes a draft project public, and a rollback removes it", async
   await expect(page.getByText("Version 2 is now live")).toBeVisible();
   expect((await page.goto(draftProject))?.status()).toBe(404);
 });
+
+test("the administrator can add a focus and tag a project with it", async ({ page }) => {
+  await page.goto("/admin/focus");
+  const add = page.getByRole("button", { name: "Add", exact: true });
+  await fillUntilEnabled(page.getByLabel("New focus"), "AI Engineer", add);
+  await page.getByLabel("Link code").fill("ai");
+  await add.click();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("All changes saved to draft.")).toBeVisible();
+
+  await page.goto("/admin/projects/p3");
+  await page.getByRole("group", { name: "Project focus" }).getByRole("button", { name: "AI Engineer" }).click();
+  await page.getByRole("tab", { name: "App showcase" }).click();
+  await page.getByLabel("TestFlight link").fill("https://example.com");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Use the public TestFlight link").first()).toBeVisible();
+  await page.getByLabel("TestFlight link").fill("https://testflight.apple.com/join/AbCd1234");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Project saved to draft")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "AI Engineer" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/admin/focus");
+  await expect(page.getByRole("region", { name: "AI Engineer" })).toContainText("1 project");
+});
+
+test("a focus link puts matching work first and stays on while browsing", async ({ page }) => {
+  await page.goto("/projects");
+  await expect(page.getByRole("article").first()).toContainText("Sample iOS App");
+  const total = await page.getByRole("article").count();
+
+  await page.goto("/projects?focus=software");
+  await expect(page.getByRole("article").first()).not.toContainText("Sample iOS App");
+  await expect(page.getByRole("article")).toHaveCount(total);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/projects$/);
+
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  await nav.getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/about\?focus=software$/);
+  await page.getByRole("link", { name: "Switch language to Bahasa Indonesia" }).click();
+  await expect(page).toHaveURL(/\/id\/about\?focus=software$/);
+
+  expect((await page.goto("/?focus=unknown"))?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Developer");
+  expect((await page.goto("/focus/software"))?.status()).toBe(404);
+});
+
+test("an application link reports visits and opened projects", async ({ page }) => {
+  await page.goto("/admin/links");
+  const create = page.getByRole("button", { name: "Create link" });
+  await fillUntilEnabled(page.getByLabel("Name"), "Example company", create);
+  await page.getByLabel("Link code").fill("k7f3qd");
+  await page.getByLabel("Focus").selectOption({ label: "iOS Developer" });
+  await create.click();
+  const row = page.getByRole("listitem", { name: "Example company" });
+  await expect(row).toContainText("/?focus=ios&ref=k7f3qd");
+  await expect(row).toContainText("Not opened yet");
+
+  // The browser only reports views in production, so the same messages are sent here by hand.
+  await page.evaluate(async () => {
+    const send = (body: object) => fetch("/api/analytics/collect", { method: "POST", body: JSON.stringify(body) });
+    await send({ path: "/", ref: "k7f3qd", visit: true });
+    await send({ path: "/projects/sample-ios-app", ref: "k7f3qd" });
+  });
+  await page.reload();
+  await expect(row).toContainText("1 visit");
+  await expect(row.getByRole("list", { name: "Projects opened" })).toContainText("Sample iOS App");
+});
+
+test("an app project shows its screenshots, store links and Smart App Banner, and other projects do not", async ({ page }) => {
+  await page.goto("/projects/sample-ios-app");
+  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute("content", "app-id=123456789");
+  await expect(page.getByRole("link", { name: "View on the App Store" })).toHaveAttribute("href", /^https:\/\/apps\.apple\.com\//);
+  await expect(page.getByRole("link", { name: "Try it on TestFlight" })).toBeVisible();
+
+  const preview = page.getByRole("region", { name: "App preview" });
+  await expect(preview.getByRole("img")).toHaveCount(5);
+  await expect(preview.getByRole("img", { name: "Screenshot 2 of 5" })).toBeVisible();
+  await preview.getByRole("button", { name: "Scroll forward" }).click();
+  await expect(preview.getByRole("button", { name: "Scroll back" })).toHaveAttribute("aria-disabled", "false");
+
+  await page.goto("/projects/sample-web-service");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Backend Service");
+  await expect(page.getByRole("region", { name: "App preview" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /App Store|TestFlight/ })).toHaveCount(0);
+  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveCount(0);
+});
+
+test("opening a project from its card animates the image, and the index follows the reader", async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = Document.prototype.startViewTransition;
+    Document.prototype.startViewTransition = function (options) {
+      const transition = start.call(this, options);
+      void transition.ready.then(() => document.documentElement.setAttribute("data-test-morph", "yes"));
+      return transition;
+    };
+  });
+  await page.goto("/projects");
+  await page.getByRole("link", { name: /Sample Backend Service/ }).click();
+  await expect(page).toHaveURL(/\/projects\/sample-web-service$/);
+  await expect(page.locator("html")).toHaveAttribute("data-test-morph", "yes");
+
+  await page.goto("/projects/sample-ios-app");
+  const entry = page.getByRole("navigation", { name: "Case study sections" }).getByRole("link", { name: "Problem and objective" });
+  await expect(entry).not.toHaveAttribute("aria-current");
+  await entry.click();
+  await expect(entry).toHaveAttribute("aria-current", "location");
+});
+
+test("the email address can be copied, and its link still opens the mail app", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/contact");
+  await expect(page.getByRole("link", { name: /hello@example\.com/ })).toHaveAttribute("href", "mailto:hello@example.com");
+  await page.getByRole("button", { name: "Copy email address" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@example.com");
+});
+
+test("cards lean towards the mouse, but not for visitors who prefer less motion", async ({ page }) => {
+  await page.goto("/projects");
+  const card = page.getByRole("article").first();
+  // Moves until the page's scripts listen.
+  await expect(async () => {
+    await page.mouse.move(5, 5);
+    await card.hover({ position: { x: 40, y: 40 } });
+    await expect(card).toHaveAttribute("data-tilting", "", { timeout: 500 });
+  }).toPass();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await card.hover({ position: { x: 80, y: 80 } });
+  await expect(card).not.toHaveAttribute("data-tilting");
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the phone in the hero opens projects as apps (motion: ${reducedMotion})`, async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    const phone = page.getByRole("group", { name: "Interactive phone with my projects" });
+    const icon = phone.getByRole("button", { name: "Sample iOS App" });
+    const close = phone.getByRole("button", { name: "Close app" });
+    await expect(async () => {
+      await icon.click({ timeout: 1000 });
+      await expect(close).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    const app = phone.getByRole("group", { name: "Sample iOS App" });
+    await expect(app).toBeFocused();
+    await app.getByRole("button", { name: "Next screen" }).click();
+    await expect(app.getByRole("img", { name: "Sample screen 3" })).not.toBeInViewport();
+
+    await page.keyboard.press("Escape");
+    await expect(close).toHaveCount(0);
+    await expect(icon).toBeFocused();
+
+    await phone.getByRole("button", { name: "Contact" }).click();
+    await phone.getByRole("button", { name: "Copy address" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Email copied" })).toHaveCount(1);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@example.com");
+    await close.click();
+
+    await phone.getByRole("button", { name: "Switch to light mode" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+
+    await icon.click();
+    await app.getByRole("link", { name: "View case study" }).click();
+    await expect(page).toHaveURL(/\/projects\/sample-ios-app$/);
+  });
+}

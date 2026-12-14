@@ -10,6 +10,36 @@ const firebaseConfigured = ["FIREBASE_PROJECT_ID", "FIREBASE_CLIENT_EMAIL", "FIR
   (name) => !!process.env[name]?.trim(),
 );
 
+/** Pages that look different per focus. Their focus versions are in app/(public)/[locale]/focus/[focus]. */
+const FOCUS_PAGES = ["/", "/projects", "/about"];
+const FOCUS_ID = /^(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Serves "/?focus=ios" from the prerendered focus page. The address in the browser does not change. */
+function publicSite(request: NextRequest) {
+  const response = intl(request);
+  if (response.headers.has("location")) return response;
+
+  const { pathname, searchParams } = request.nextUrl;
+  const locale = /^\/id(?=\/|$)/.test(pathname) ? "id" : "en";
+  const path = pathname.replace(/^\/(en|id)(?=\/|$)/, "") || "/";
+  const focus = searchParams.get("focus") ?? "";
+
+  let target: string;
+  // The internal address is not a page of its own: "/focus" does not exist, so this answers 404.
+  if (path.startsWith("/focus/")) target = `/${locale}/focus`;
+  else if (FOCUS_PAGES.includes(path) && FOCUS_ID.test(focus)) target = `/${locale}/focus/${focus}${path === "/" ? "" : path}`;
+  else return response;
+
+  const url = request.nextUrl.clone();
+  url.pathname = target;
+  const rewritten = NextResponse.rewrite(url);
+  // Keep what next-intl added, except its own routing decision.
+  response.headers.forEach((value, name) => {
+    if (name !== "x-middleware-rewrite" && name !== "x-middleware-next") rewritten.headers.set(name, value);
+  });
+  return rewritten;
+}
+
 /**
  * Admin gate. This is an OPTIMISTIC check only: it looks for the presence of
  * the session cookie so signed-out visitors are redirected early. It does NOT
@@ -31,7 +61,7 @@ export default function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
-  return intl(request);
+  return publicSite(request);
 }
 
 export const config = {

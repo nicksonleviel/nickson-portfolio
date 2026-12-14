@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Smartphone } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
@@ -6,9 +5,12 @@ import { socialName } from "@/lib/i18n/labels";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/shared/reveal";
+import { Reveal, RisingWords } from "@/components/shared/reveal";
 import { MediaImage } from "@/components/shared/media-image";
+import { HeroPhone } from "./hero-phone";
 import { HeroVisual } from "./hero-visual";
+import { publicProjects } from "./public-projects";
+import { SiteLink } from "./site-link";
 
 /** Status badge dot color. Semantic tokens only. */
 const BADGE_DOT = { accent: "bg-accent", cool: "bg-cool", muted: "bg-muted" } as const;
@@ -71,6 +73,60 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
   );
 }
 
+/** Two full rows of icons, so the phone never looks crowded. */
+const PHONE_APPS = 8;
+
+/** Passes the phone only what it shows. Projects and skills are already in focus order here. */
+function HeroPhonePanel({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
+  const t = getT(locale, "phone");
+  const { profile, siteConfig } = content;
+  const { appearance } = siteConfig;
+  return (
+    <HeroPhone
+      locale={locale}
+      name={profile.fullName.trim() || siteConfig.siteName}
+      title={loc(profile.title, locale)}
+      portrait={profile.showPortrait ? profile.portrait : null}
+      projects={publicProjects(content)
+        .slice(0, PHONE_APPS)
+        .map((p) => ({
+          id: p.id,
+          href: buildHref(base, locale, `/projects/${p.slug}`),
+          title: loc(p.title, locale),
+          summary: loc(p.summary, locale),
+          technologies: p.technologies,
+          icon: p.app.icon,
+          screens: p.app.screenshots.slice(0, 5),
+          device: p.app.device,
+          thumbnail: p.thumbnail,
+        }))}
+      stack={[...content.skills]
+        .sort((a, b) => a.order - b.order)
+        .filter((c) => c.skills.length > 0)
+        .map((c) => ({ id: c.id, name: loc(c.name, locale), skills: c.skills.map((s) => s.name) }))}
+      contact={{ email: profile.contact.email, links: profile.social.map((s) => ({ id: s.id, name: socialName(s), url: s.url })) }}
+      defaultMode={appearance.allowVisitorToggle && base === "public" ? appearance.mode : null}
+      labels={{
+        phone: t("label"),
+        hint: t("hint"),
+        stack: t("stack"),
+        contact: t("contact"),
+        close: t("close"),
+        caseStudy: t("caseStudy"),
+        nextScreen: t("nextScreen"),
+        writeEmail: t("writeEmail"),
+        copyEmail: t("copyEmail"),
+        copied: t("copied"),
+        copyFailed: t("copyFailed"),
+        toLight: t("toLight"),
+        toDark: t("toDark"),
+        lightOn: t("lightOn"),
+        darkOn: t("darkOn"),
+      }}
+    />
+  );
+}
+
 export function Hero({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "hero");
   const { profile, siteConfig } = content;
@@ -100,11 +156,9 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
               </div>
             </Reveal>
           )}
-          <Reveal immediate delay={0.05}>
-            <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
-              {name || title}
-            </h1>
-          </Reveal>
+          <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
+            <RisingWords text={name || title} delay={0.05} />
+          </h1>
           {(hasText(profile.subtitle) || hasText(profile.intro)) && (
             <Reveal immediate delay={0.1}>
               <div className="prose-measure mt-6 space-y-3 text-[0.9375rem] leading-relaxed text-muted sm:text-base">
@@ -115,17 +169,17 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
           )}
           <Reveal immediate delay={0.15}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild size="md" className="rounded-full">
-                <Link href={buildHref(base, locale, "/projects")}>
+              <Button asChild size="md" className="group rounded-full">
+                <SiteLink href={buildHref(base, locale, "/projects")}>
                   {t("viewProjects")}
-                  <ArrowDown />
-                </Link>
+                  <ArrowDown className="transition-transform duration-[var(--duration-base)] group-hover:translate-y-0.5" />
+                </SiteLink>
               </Button>
-              <Button asChild size="md" variant="secondary" className="rounded-full">
-                <Link href={buildHref(base, locale, "/about")}>
+              <Button asChild size="md" variant="secondary" className="group rounded-full">
+                <SiteLink href={buildHref(base, locale, "/about")}>
                   {t("aboutMe")}
-                  <ArrowRight />
-                </Link>
+                  <ArrowRight className="transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" />
+                </SiteLink>
               </Button>
             </div>
             {profile.social.length > 0 && (
@@ -149,7 +203,11 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
         </div>
         {showVisual && (
           <Reveal immediate delay={0.1} className="h-full">
-            <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[24rem]" />
+            {appearance.heroVisual === "phone" ? (
+              <HeroPhonePanel content={content} locale={locale} base={base} />
+            ) : (
+              <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[24rem]" />
+            )}
           </Reveal>
         )}
       </div>

@@ -18,7 +18,8 @@ export function stripLocale(base: RouteBase, pathname: string): string {
   let p = pathname;
   if (base === "preview") p = p.replace(/^\/admin\/preview\/(en|id)/, "");
   // English is served without a prefix, but prerendered pages see their internal "/en" path.
-  else p = p.replace(/^\/(en|id)(?=\/|$)/, "");
+  // The same goes for "/?focus=ios", which is prerendered as "/en/focus/ios" (see src/proxy.ts).
+  else p = p.replace(/^\/(en|id)(?=\/|$)/, "").replace(/^\/focus\/[^/]+/, "");
   return p === "" ? "/" : p;
 }
 

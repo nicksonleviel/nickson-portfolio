@@ -4,8 +4,9 @@ import { createFixtureSnapshot } from "@/dev/fixtures";
 import type { PublishedContent } from "@/lib/validation/content";
 
 const recordView = vi.fn();
+const recordLinkView = vi.fn();
 const getPublishedContent = vi.fn<() => Promise<PublishedContent | null>>();
-vi.mock("@/repositories", () => ({ getAnalyticsWriter: async () => ({ recordView }) }));
+vi.mock("@/repositories", () => ({ getAnalyticsWriter: async () => ({ recordView, recordLinkView }) }));
 vi.mock("@/services/published", () => ({ getPublishedContent: () => getPublishedContent() }));
 
 import { POST } from "@/app/api/analytics/collect/route";
@@ -34,6 +35,7 @@ function published(change: (c: PublishedContent["content"]) => void = () => {}):
 
 beforeEach(() => {
   recordView.mockReset();
+  recordLinkView.mockReset();
   getPublishedContent.mockReset().mockResolvedValue(published());
 });
 
@@ -43,6 +45,29 @@ describe("POST /api/analytics/collect", () => {
     expect(recordView).toHaveBeenLastCalledWith({ page: "about" });
     await view({ path: "/projects/sample-ios-app" });
     expect(recordView).toHaveBeenLastCalledWith({ page: "projects", slug: "sample-ios-app" });
+  });
+
+  it("adds to an application link only when the visitor came through one", async () => {
+    await view({ path: "/" });
+    expect(recordLinkView).not.toHaveBeenCalled();
+    await view({ path: "/", ref: "k7f3qd", visit: true });
+    expect(recordLinkView).toHaveBeenLastCalledWith("k7f3qd", { visit: true, slug: undefined });
+    await view({ path: "/projects/sample-ios-app", ref: "k7f3qd" });
+    expect(recordLinkView).toHaveBeenLastCalledWith("k7f3qd", { visit: false, slug: "sample-ios-app" });
+  });
+
+  it.each(["../x", "a b", "A".repeat(60), "x", 5, { a: 1 }])("still counts the page when the code is %j", async (ref) => {
+    expect((await view({ path: "/about", ref, visit: "yes" })).status).toBe(204);
+    expect(recordView).toHaveBeenCalledWith({ page: "about" });
+    expect(recordLinkView).not.toHaveBeenCalled();
+  });
+
+  it("does not count a link for visitors who opted out, or for pages that do not exist", async () => {
+    await view({ path: "/", ref: "k7f3qd", visit: true }, { dnt: "1" });
+    await view({ path: "/projects/does-not-exist", ref: "k7f3qd", visit: true });
+    getPublishedContent.mockResolvedValue(published((c) => (c.siteConfig.analyticsEnabled = false)));
+    await view({ path: "/", ref: "k7f3qd", visit: true });
+    expect(recordLinkView).not.toHaveBeenCalled();
   });
 
   it("rejects another origin", async () => {

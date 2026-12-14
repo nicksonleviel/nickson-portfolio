@@ -201,6 +201,60 @@ export const categorySchema = z.object({
 });
 export type Category = z.infer<typeof categorySchema>;
 
+/**
+ * Role-focused views (/?focus=ios). The id is the code used in links, so it never
+ * changes once saved. Empty hero texts fall back to the profile.
+ */
+export const focusSchema = z.object({
+  id: slugSchema,
+  name: localizedText,
+  title: localizedText,
+  subtitle: localizedText,
+  intro: localizedText,
+  order: z.number().int().nonnegative(),
+});
+export type Focus = z.infer<typeof focusSchema>;
+
+/** The focuses a site starts with. Content saved before focuses existed gets them too. */
+export function startingFocuses(): Focus[] {
+  const empty = () => ({ en: "", id: "" });
+  return [
+    { id: "ios", name: { en: "iOS Developer", id: "Pengembang iOS" }, title: empty(), subtitle: empty(), intro: empty(), order: 0 },
+    { id: "software", name: { en: "Software Engineer", id: "Insinyur Perangkat Lunak" }, title: empty(), subtitle: empty(), intro: empty(), order: 1 },
+  ];
+}
+
+/** Focus ids a project or skill is tagged with. Ids of deleted focuses are ignored. */
+const focusTags = z.array(slugSchema).max(12);
+
+export const APP_DEVICES = ["iphone", "ipad"] as const;
+export type AppDevice = (typeof APP_DEVICES)[number];
+
+/** Everything is optional: an empty showcase shows nothing on the project page. */
+export const appShowcaseSchema = z.object({
+  device: z.enum(APP_DEVICES),
+  // Added later: the default keeps content saved before this field loading.
+  icon: mediaRef.refine((m) => m.type === "image", "The icon must be an image").nullable().default(null),
+  screenshots: z.array(mediaRef.refine((m) => m.type === "image", "Screenshots must be images")).max(12),
+  demoVideo: mediaRef.refine((m) => m.type === "video", "The demo must be a video").nullable(),
+  appStoreUrl: z.union([
+    z.literal(""),
+    z.string().max(2048).regex(/^https:\/\/apps\.apple\.com\/\S*\/id\d+([/?#]\S*)?$/, "Use the App Store link, such as https://apps.apple.com/app/name/id123456789"),
+  ]),
+  testFlightUrl: z.union([
+    z.literal(""),
+    z.string().max(2048).regex(/^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]+\/?$/, "Use the public TestFlight link, such as https://testflight.apple.com/join/AbCd1234"),
+  ]),
+});
+export type AppShowcase = z.infer<typeof appShowcaseSchema>;
+
+export const emptyAppShowcase = (): AppShowcase => ({ device: "iphone", icon: null, screenshots: [], demoVideo: null, appStoreUrl: "", testFlightUrl: "" });
+
+/** The numeric App Store id in a link such as https://apps.apple.com/app/name/id123456789. */
+export function appStoreId(url: string): string | null {
+  return /\/id(\d+)(?:[/?#]|$)/.exec(url)?.[1] ?? null;
+}
+
 export const PROJECT_TYPES = ["project", "side"] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
@@ -273,6 +327,9 @@ export const projectSchema = z.object({
   seo: seoEntrySchema,
   thumbnail: mediaRef.nullable(),
   sections: z.array(sectionSchema).max(24),
+  // Added later: the defaults keep content saved before these fields loading.
+  focuses: focusTags.default(() => []),
+  app: appShowcaseSchema.default(emptyAppShowcase),
 });
 export type Project = z.infer<typeof projectSchema>;
 
@@ -320,7 +377,7 @@ export const skillCategorySchema = z.object({
   showOnHome: z.boolean(),
   order: z.number().int().nonnegative(),
   skills: z
-    .array(z.object({ id: z.string(), name: z.string().min(1).max(60), level: localizedText }))
+    .array(z.object({ id: z.string(), name: z.string().min(1).max(60), level: localizedText, focuses: focusTags.default(() => []) }))
     .max(60),
 });
 export type SkillCategory = z.infer<typeof skillCategorySchema>;
@@ -346,7 +403,7 @@ export const appearanceSchema = z.object({
   motion: z.enum(["off", "subtle", "normal"]),
   allowVisitorToggle: z.boolean(),
   /** "grid" looked the same as "nodes" and is no longer offered. Kept so saved versions that use it still load. */
-  heroVisual: z.enum(["nodes", "grid", "none"]),
+  heroVisual: z.enum(["nodes", "grid", "phone", "none"]),
 });
 export type Appearance = z.infer<typeof appearanceSchema>;
 
@@ -362,6 +419,7 @@ export const siteConfigSchema = z.object({
   siteName: z.string().max(120),
   appearance: appearanceSchema,
   categories: z.array(categorySchema).max(30),
+  focuses: z.array(focusSchema).max(12).default(startingFocuses),
   seo: z.object({
     titleTemplate: z.string().max(120),
     description: localizedText,

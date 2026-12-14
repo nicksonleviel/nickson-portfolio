@@ -41,7 +41,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const year = published ? new Date(published.version.createdAt).getUTCFullYear() : 0;
 
   return (
-    <html lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
+    <html data-scroll-behavior="smooth" lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
       <head>
         {appearance.allowVisitorToggle && <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />}
         {/* Scroll reveals need JavaScript. Without it, show everything. */}

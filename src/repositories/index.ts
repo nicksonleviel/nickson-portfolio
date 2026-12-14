@@ -1,6 +1,6 @@
 import "server-only";
 import { getContentSource } from "@/lib/env";
-import type { AnalyticsStore, PublishedReader, Repositories } from "./types";
+import type { AnalyticsStore, LinkStore, PublishedReader, Repositories } from "./types";
 export type { Repositories } from "./types";
 
 /** Used when no backend is configured: nothing is published, writes are refused. */
@@ -27,9 +27,9 @@ export async function getRepositories(): Promise<Repositories> {
 }
 
 /** The only repository the public analytics endpoint may use: it can add to counters and nothing else. */
-export async function getAnalyticsWriter(): Promise<Pick<AnalyticsStore, "recordView">> {
+export async function getAnalyticsWriter(): Promise<Pick<AnalyticsStore, "recordView"> & Pick<LinkStore, "recordLinkView">> {
   const source = getContentSource();
   if (source === "mock") return (await import("./mock/mock-repository")).getMockRepository();
   if (source === "firestore") return (await import("./firestore/firestore-repository")).getFirestoreRepository();
-  return { async recordView() {} };
+  return { async recordView() {}, async recordLinkView() {} };
 }

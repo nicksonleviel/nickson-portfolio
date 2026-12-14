@@ -7,6 +7,8 @@ import { MotionLevelProvider } from "@/components/shared/reveal";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
+import { PointerEffects } from "./pointer-effects";
+import { FocusTracker } from "./site-link";
 
 /**
  * Page chrome shared by the public site and the admin draft preview.
@@ -32,53 +34,60 @@ export function PublicShell({
   const appearance = siteConfig.appearance;
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col text-foreground">
-      <div aria-hidden className="bg-technical bg-technical-grid" />
-      <div aria-hidden className="bg-technical bg-technical-grain !h-full" />
+    <MotionLevelProvider level={appearance.motion}>
+      <div className="relative isolate flex min-h-dvh flex-col text-foreground">
+        <div aria-hidden className="bg-technical bg-technical-grid" />
+        <div aria-hidden className="bg-technical bg-technical-grain !h-full" />
+        {appearance.motion !== "off" && <PointerEffects />}
 
-      <a
-        href="#content"
-        className="sr-only z-50 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-      >
-        {t("skip")}
-      </a>
+        <a
+          href="#content"
+          className="sr-only z-50 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          {t("skip")}
+        </a>
 
-      {/* usePathname() is runtime data on routes that are not prerendered, so it streams in behind a same-height placeholder. */}
-      <Suspense fallback={<div aria-hidden className="h-[var(--nav-height)]" />}>
-      <Navbar
-        locale={locale}
-        base={base}
-        brandName={name}
-        monogram={monogram(name)}
-        items={visibleNav(content, locale)}
-        showThemeToggle={appearance.allowVisitorToggle && base === "public"}
-        defaultMode={appearance.mode}
-        labels={{
-          primary: t("primary"),
-          menu: t("menu"),
-          closeMenu: t("closeMenu"),
-          home: t("home"),
-          language: t("language"),
-          // Keeps the {language} placeholder: the client fills it per target language.
-          switchTo: t("switchTo", { language: "{language}" }),
-          theme: t("theme"),
-          themeLight: t("themeLight"),
-          themeDark: t("themeDark"),
-        }}
-      />
-      </Suspense>
-
-      {/* Counted only on the live site, never in the admin preview, and only when analytics is switched on. */}
-      {base === "public" && siteConfig.analyticsEnabled && (
-        <Suspense fallback={null}>
-          <PageViewBeacon />
+        {/* usePathname() is runtime data on routes that are not prerendered, so it streams in behind a same-height placeholder. */}
+        <Suspense fallback={<div aria-hidden className="h-[var(--nav-height)]" />}>
+        <Navbar
+          locale={locale}
+          base={base}
+          brandName={name}
+          monogram={monogram(name)}
+          items={visibleNav(content, locale)}
+          showThemeToggle={appearance.allowVisitorToggle && base === "public"}
+          defaultMode={appearance.mode}
+          labels={{
+            primary: t("primary"),
+            menu: t("menu"),
+            closeMenu: t("closeMenu"),
+            home: t("home"),
+            language: t("language"),
+            // Keeps the {language} placeholder: the client fills it per target language.
+            switchTo: t("switchTo", { language: "{language}" }),
+            theme: t("theme"),
+            themeLight: t("themeLight"),
+            themeDark: t("themeDark"),
+          }}
+        />
         </Suspense>
-      )}
-      <main id="content" className="flex-1 outline-none" tabIndex={-1}>
-        <MotionLevelProvider level={appearance.motion}>{children}</MotionLevelProvider>
-      </main>
 
-      <Footer content={content} locale={locale} base={base} year={year} />
-    </div>
+        <Suspense fallback={null}>
+          <FocusTracker />
+        </Suspense>
+
+        {/* Counted only on the live site, never in the admin preview, and only when analytics is switched on. */}
+        {base === "public" && siteConfig.analyticsEnabled && (
+          <Suspense fallback={null}>
+            <PageViewBeacon />
+          </Suspense>
+        )}
+        <main id="content" className="flex-1 outline-none" tabIndex={-1}>
+          {children}
+        </main>
+
+        <Footer content={content} locale={locale} base={base} year={year} />
+      </div>
+    </MotionLevelProvider>
   );
 }

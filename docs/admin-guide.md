@@ -42,6 +42,12 @@ Warnings, such as missing Indonesian text, do not block publishing.
 - **New project** starts hidden. Switch on **Visible to visitors** and publish when ready.
 - **Details tab:** title, URL slug, category, year, description, role, links, technologies, thumbnail, featured on home.
 - **Case study tab:** add, reorder, hide and delete sections. Each section holds blocks: rich text, code, metrics, links, image, gallery and video. Only sections with content are shown publicly.
+- **Focus** (Details tab): the roles this project is most relevant for. See Focus views below.
+- **App showcase tab:** for iPhone and iPad apps. App Store link, TestFlight link, app icon, screenshots, device frame and demo video, all optional. Upload the screenshots and the video in the **Media library** first, and write their alt text there before choosing them. Use plain screenshots with no device around them.
+  - The project page shows the demo video first, then the screenshots in your order, each in a device frame with its own shape. Nothing is cropped.
+  - The store buttons appear under the project summary.
+  - With an **App Store link**, Safari on iPhone and iPad also shows Apple's Smart App Banner at the top of that project page. TestFlight apps cannot have one.
+  - Anything left empty is simply not shown. A project with screenshots but no thumbnail skips the placeholder image.
 - **SEO tab:** optional search title, description and canonical URL for this project.
 - Drag the handle (or focus it and press Space, then the arrow keys) to reorder. Order applies to the public gallery.
 - **Duplicate** creates a hidden copy. **Delete** removes it from the draft only. If it was published it stays live until you publish again, and a rollback restores it.
@@ -50,6 +56,18 @@ Warnings, such as missing Indonesian text, do not block publishing.
 
 ### Experience, Education and Skills
 Add entries with the button on each page. Each entry has a **Show on homepage** switch. The About page lists all entries. Drag to reorder.
+
+On the Skills page, highlight a focus next to a skill to mark it as relevant for that role.
+
+### Focus views
+One version of the site for each kind of role you apply for. It starts with **iOS Developer** (`ios`) and **Software Engineer** (`software`), and you can add more.
+
+- **Link code:** the part after `?focus=` in a link. It cannot be changed once added, so links you already sent keep working.
+- **Hero text:** optional title, secondary description and introduction for that role. Empty fields use your profile.
+- **What visitors see:** `?focus=ios` on the home, Projects or About page uses that hero text and puts the tagged projects and skills first. Everything else stays visible below them. The focus stays on while they browse the site.
+- **Featured work** on the home page still shows only featured projects, at most three. Mark a project as featured if it should appear there for a role.
+- **Preview** (eye button): your saved draft with that focus.
+- **Deleting a focus** does not delete projects or skills. Their tag is simply ignored.
 
 ### Resume
 Upload a PDF for English and, optionally, Indonesian. Preview it, replace it or remove it. The **Resume** link and download appear on the public site only when a resume is published. Indonesian visitors get the Indonesian file when it exists, otherwise the English one.
@@ -60,13 +78,31 @@ Upload images and videos, search, open an asset to see its details and write alt
 Write meaningful alt text. It is read aloud by screen readers and used by search engines.
 
 ### Appearance
-Choose a color preset or a custom accent color, dark or light mode, whether visitors get a theme switch, and the background effects (grid, grain, motion). The admin itself always uses the default dark theme. Appearance changes follow the normal draft, preview and publish flow.
+Choose a color preset or a custom accent color, dark or light mode, whether visitors get a theme switch, and the background effects (grid, grain, motion).
+
+**Animation intensity** controls all movement on the public site. Normal has the strongest entrances and card tilt. Subtle keeps the same details but smaller. Off removes the entrances, the light behind the mouse, the card tilt, the sliding highlights and the image animation between a project card and its page. Visitors who ask their device for less motion always get the calm version.
+
+The admin itself always uses the default dark theme. Appearance changes follow the normal draft, preview and publish flow.
+
+**Hero visual > Interactive phone** shows a small working phone on the home page. Each visible project is an app on it, in your project order, up to eight. With a focus link, the matching projects come first.
+- **App icon:** add it in the project's App showcase tab. Without one, the phone shows the first letters of the title. The name under the icon is the project title, so short titles look best.
+- **Inside an app:** iPhone screenshots fill the screen (the first five). Other projects show the thumbnail, the summary and the technologies. Every app links to its case study.
+- **Dock:** your skills, your email and social links, and the light or dark switch when visitors may change it.
+- **Portrait:** it appears small at the top of the phone. The About page keeps the large one.
 
 ### SEO
 See [seo-guide.md](seo-guide.md).
 
 ### Analytics
 Page views for the last 7 or 30 days, a daily chart, the most visited pages and the five most viewed projects. See [analytics-and-privacy.md](analytics-and-privacy.md).
+
+### Application links
+One private link per job application. Enter a name only you see, choose a focus and a language, and send the link that is created. The page then shows how often it was opened, the day of the last visit, and which projects were viewed.
+
+- Links work immediately. They are not part of the draft and need no publishing.
+- The code is visible in the address, so leave it empty for a random one instead of using the company's name.
+- To open a specific page, add the query to that page's address, for example `/projects/my-app?focus=ios&ref=k7f3qd`.
+- Before you send the first link, open **Settings**, choose **Insert suggested text** for the privacy notice, save and publish. The notice then mentions these links.
 
 ### Settings
 Website name, the analytics switch and the privacy notice. Use **Insert suggested text** to fill the privacy notice with wording that matches how the analytics works.

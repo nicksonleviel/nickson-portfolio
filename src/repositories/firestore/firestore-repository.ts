@@ -1,5 +1,5 @@
 import "server-only";
-import { FieldValue, type CollectionReference, type DocumentReference, type Firestore, type WriteBatch } from "firebase-admin/firestore";
+import { FieldPath, FieldValue, type CollectionReference, type DocumentReference, type Firestore, type WriteBatch } from "firebase-admin/firestore";
 import { PAGE_PATHS } from "@/lib/analytics/paths";
 import { adminDb } from "@/lib/firebase/admin";
 import { emptySnapshot } from "@/lib/content/defaults";
@@ -17,7 +17,7 @@ import type {
 } from "@/lib/validation/content";
 import { contentSnapshotSchema } from "@/lib/validation/content";
 import { projectsKeptOnDiscard, toPublishedSnapshot } from "@/services/publishing";
-import type { AnalyticsReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
+import type { AnalyticsReport, LinkReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 import {
   assertDocId,
   decodeEducation,
@@ -43,6 +43,8 @@ import {
  *   publishedVersions/{versionId}/{projects|...}/{id}
  *   siteState/current                                   { activeVersionId }
  *   media/{id}
+ *   analyticsDaily/{YYYY-MM-DD}                         page-view totals
+ *   applicationLinks/{code}                             private links and their totals
  *
  * The Admin SDK bypasses Security Rules. Authorization happens in the callers
  * (runAdminAction and requireAdmin), never here.
@@ -172,6 +174,11 @@ async function readVersion(db: Firestore, id: string): Promise<PublishedContent 
   if (!meta.exists || meta.get("status") !== "ready") return null;
   return { version: toMeta(id, meta.data()!), content: await readSnapshot(ref) };
 }
+
+/** gRPC status codes the Admin SDK puts on its errors. */
+const NOT_FOUND = 5;
+const ALREADY_EXISTS = 6;
+const hasCode = (error: unknown, code: number) => (error as { code?: unknown } | null)?.code === code;
 
 const utcDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -394,6 +401,49 @@ function build(): Repositories {
         topProjects: rank(projects, (slug, views) => ({ slug, views }), 5),
         synthetic: false,
       } satisfies AnalyticsReport;
+    },
+
+    /* -------------------------- application links ------------------------ */
+    async listLinks() {
+      const snap = await db().collection("applicationLinks").orderBy("createdAt", "desc").limit(500).get();
+      return snap.docs.map((d): LinkReport => {
+        const data = d.data();
+        return {
+          code: d.id,
+          label: data.label as string,
+          focus: (data.focus as string) ?? "",
+          locale: data.locale === "id" ? "id" : "en",
+          createdAt: data.createdAt as string,
+          visits: (data.visits as number) ?? 0,
+          lastVisit: (data.lastVisit as string) ?? null,
+          projects: (data.projects as Record<string, number>) ?? {},
+        };
+      });
+    },
+    async createLink({ code, ...link }) {
+      try {
+        await db().collection("applicationLinks").doc(assertDocId(code)).create({ ...link, visits: 0, lastVisit: null, projects: {} });
+        return true;
+      } catch (error) {
+        if (hasCode(error, ALREADY_EXISTS)) return false;
+        throw error;
+      }
+    },
+    async deleteLink(code) {
+      await db().collection("applicationLinks").doc(assertDocId(code)).delete();
+    },
+    async recordLinkView(code, { visit, slug }) {
+      const changes: [FieldPath, unknown][] = [];
+      if (visit) changes.push([new FieldPath("visits"), FieldValue.increment(1)], [new FieldPath("lastVisit"), utcDay(new Date())]);
+      if (slug) changes.push([new FieldPath("projects", slug), FieldValue.increment(1)]);
+      const [first, ...rest] = changes;
+      if (!first) return;
+      try {
+        // update() fails for a document that does not exist, so a made-up code can never create one.
+        await db().collection("applicationLinks").doc(assertDocId(code)).update(first[0], first[1], ...rest.flat());
+      } catch (error) {
+        if (!hasCode(error, NOT_FOUND)) throw error;
+      }
     },
   };
 }

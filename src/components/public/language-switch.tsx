@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { buildHref, stripLocale, type RouteBase } from "@/lib/i18n/routes";
 import { LOCALES, type Locale } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
+import { SiteLink } from "./site-link";
 
 const NAMES: Record<Locale, string> = { en: "English", id: "Bahasa Indonesia" };
 
@@ -35,7 +35,7 @@ export function LanguageSwitch({
             {l}
           </span>
         ) : (
-          <Link
+          <SiteLink
             key={l}
             href={buildHref(base, l, path)}
             hrefLang={l}
@@ -48,7 +48,7 @@ export function LanguageSwitch({
             )}
           >
             {l}
-          </Link>
+          </SiteLink>
         );
       })}
     </div>

@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { Eye, Save } from "lucide-react";
 import { toast } from "sonner";
 import { slugify } from "@/lib/utils";
-import { projectSchema, type Category, type Project } from "@/lib/validation/content";
+import { projectSchema, type Category, type Focus, type Project } from "@/lib/validation/content";
 import type { MediaAsset } from "@/repositories/types";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { SwitchRow } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FocusTags } from "@/components/admin/focus-tags";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { SeoFields } from "@/components/admin/seo-fields";
@@ -19,6 +20,7 @@ import { TagInput } from "@/components/admin/tag-input";
 import { Panel } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveProjectAction } from "./actions";
+import { AppShowcaseEditor } from "./app-showcase-editor";
 import { LinksEditor } from "./links-editor";
 import { SectionsEditor } from "./sections-editor";
 
@@ -31,11 +33,13 @@ export function ProjectEditor({
   isNew,
   media,
   categories,
+  focuses,
 }: {
   initial: Project;
   isNew: boolean;
   media: MediaAsset[];
   categories: Category[];
+  focuses: Focus[];
 }) {
   const router = useRouter();
   const [project, setProject] = useState<Project>(initial);
@@ -93,9 +97,10 @@ export function ProjectEditor({
       </div>
 
       <Tabs defaultValue="details">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap max-sm:[&>button]:px-2.5">
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="case-study">Case study</TabsTrigger>
+          <TabsTrigger value="app">App showcase</TabsTrigger>
           <TabsTrigger value="seo">SEO</TabsTrigger>
         </TabsList>
 
@@ -160,6 +165,9 @@ export function ProjectEditor({
               <LocalizedInput idPrefix="role" label="Your role" value={project.role} onChange={(role) => patch({ role })} hint="Example: iOS developer. Shown on the project page." />
             </div>
           </Panel>
+          <Panel title="Focus" description="Which roles this project is most relevant for. In a focused view, tagged projects come first and the rest follow.">
+            <FocusTags label="Project focus" focuses={focuses} value={project.focuses} onChange={(next) => patch({ focuses: next })} />
+          </Panel>
           <Panel title="Links" description="Repository, App Store page, demo or write-up. Only the links you add are shown.">
             <LinksEditor links={project.links} onChange={(links) => patch({ links })} errors={errors} />
           </Panel>
@@ -188,6 +196,9 @@ export function ProjectEditor({
 
         <TabsContent value="case-study">
           <SectionsEditor sections={project.sections} onChange={(sections) => patch({ sections })} media={media} />
+        </TabsContent>
+        <TabsContent value="app">
+          <AppShowcaseEditor value={project.app} onChange={(app) => patch({ app })} media={media} errors={scoped(errors, "app")} />
         </TabsContent>
         <TabsContent value="seo">
           <Panel title="Search and sharing" description="Overrides for this project's search result and social preview.">

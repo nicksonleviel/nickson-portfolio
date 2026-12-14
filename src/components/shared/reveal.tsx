@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, MotionConfig } from "motion/react";
-import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from "react";
 import type { Appearance } from "@/lib/validation/content";
 
 type MotionLevel = Appearance["motion"];
@@ -19,9 +19,28 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-/** Applies the administrator's animation intensity to every Reveal below it. */
+/** Applies the administrator's animation intensity to everything below it. "off" also stops movement in Motion components. */
 export function MotionLevelProvider({ level, children }: { level: MotionLevel; children: ReactNode }) {
-  return <MotionLevelContext value={level}>{children}</MotionLevelContext>;
+  return (
+    <MotionLevelContext value={level}>
+      <MotionConfig reducedMotion={level === "off" ? "always" : "user"}>{children}</MotionConfig>
+    </MotionLevelContext>
+  );
+}
+
+export const useMotionLevel = () => useContext(MotionLevelContext);
+
+/** Heading text that rises word by word at the top of a page. CSS only, like `<Reveal immediate>`. */
+export function RisingWords({ text, delay = 0 }: { text: string; delay?: number }) {
+  if (useMotionLevel() === "off") return text;
+  return text.split(/\s+/).map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <span className="rise-in inline-block" style={{ animationDelay: `${delay + Math.min(i, 8) * 0.06}s` }}>
+        {word}
+      </span>
+    </Fragment>
+  ));
 }
 
 /**
@@ -44,7 +63,7 @@ export function Reveal({
   as?: "div" | "li" | "section";
   immediate?: boolean;
 }) {
-  const level = useContext(MotionLevelContext);
+  const level = useMotionLevel();
 
   if (level === "off") {
     const Plain = as;

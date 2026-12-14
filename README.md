@@ -11,10 +11,13 @@ A bilingual (English and Indonesian) portfolio website with a private, custom ad
 | Guide | Read it to |
 |---|---|
 | [docs/setup-firebase-cloudinary.md](docs/setup-firebase-cloudinary.md) | Create the Firebase project, the admin account and the Cloudinary account |
+| [docs/feature-summary.md](docs/feature-summary.md) | See what was added in each phase |
+| [docs/test-cases.md](docs/test-cases.md) | Test every feature by hand |
 | [docs/admin-guide.md](docs/admin-guide.md) | Use the dashboard day to day, including the draft, preview, publish and rollback workflow |
 | [docs/deployment.md](docs/deployment.md) | Push to GitHub, deploy on Vercel, add a custom domain later, fix common errors |
 | [docs/seo-guide.md](docs/seo-guide.md) | Understand SEO in plain language and know what to fill in |
 | [docs/analytics-and-privacy.md](docs/analytics-and-privacy.md) | See exactly what the analytics counts and what it never stores |
+| [docs/api.md](docs/api.md) | Read your published content as JSON, for example from an iOS app |
 | [docs/architecture.md](docs/architecture.md) | Understand the code structure, data model and security design |
 
 ## Technology
@@ -61,6 +64,7 @@ Put these in `.env.local` for local work and in Vercel for deployment. `.env.loc
 | `CLOUDINARY_API_KEY` | no | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | no | Cloudinary API secret. Never sent to the browser |
 | `NEXT_PUBLIC_SITE_URL` | yes | The public address with no trailing slash. Used for canonical links and the sitemap |
+| `CONTENT_API_KEY` | no | Optional. Secret key for the private JSON API, at least 32 characters. Without it the API is off. See [docs/api.md](docs/api.md) |
 | `CONTENT_SOURCE` | no | Set to `mock` only for local design work. Never set on Vercel |
 
 If the Firebase server variables are missing, the admin answers 404 in production. In development the sign-in page lists which variables are missing (names only).

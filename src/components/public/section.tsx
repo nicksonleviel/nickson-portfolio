@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/shared/reveal";
 import { cn } from "@/lib/utils";
+import { SiteLink } from "./site-link";
 
 /** Shared mono eyebrow: small, uppercase, accent colored. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -39,13 +39,13 @@ export function Section({
           <div className={cn("flex items-center justify-between gap-4", hideTitle ? "mb-5" : "mb-3")}>
             <Eyebrow>{eyebrow}</Eyebrow>
             {action && (
-              <Link
+              <SiteLink
                 href={action.href}
                 className="group inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted transition-colors hover:text-foreground"
               >
-                {action.label}
+                <span className="link-underline">{action.label}</span>
                 <ArrowRight className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+              </SiteLink>
             )}
           </div>
           <h2 id={headingId} className={hideTitle ? "sr-only" : "heading-lg mb-8 max-w-2xl"}>

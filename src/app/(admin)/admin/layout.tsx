@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
+      data-scroll-behavior="smooth"
       lang="en"
       data-preset="emerald"
       data-mode="dark"

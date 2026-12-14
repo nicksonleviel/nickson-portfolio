@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Eyebrow } from "./section";
+import { SlidingPill } from "./sliding-pill";
 import { ProjectCard, type ProjectCardData } from "./project-card";
 
 type Filter = { id: string; label: string };
@@ -26,6 +27,7 @@ export function ProjectsExplorer({
   labels: { filter: string; all: string; emptyFiltered: string };
 }) {
   const [active, setActive] = useState("all");
+  const pill = useId();
   const visible = active === "all" ? projects : projects.filter((p) => p.category === active);
   const showFilters = filters.length > 1;
 
@@ -47,13 +49,14 @@ export function ProjectsExplorer({
                   aria-pressed={on}
                   onClick={() => setActive(f.id)}
                   className={cn(
-                    "h-8 rounded-full border px-4 font-mono text-[0.6875rem] font-medium tracking-wide transition-colors duration-[var(--duration-fast)]",
+                    "press relative h-8 rounded-full border px-4 font-mono text-[0.6875rem] font-medium tracking-wide",
                     on
-                      ? "border-accent bg-accent text-accent-foreground"
+                      ? "border-transparent text-accent-foreground"
                       : "border-[var(--glass-border)] text-muted hover:border-border-strong hover:text-foreground",
                   )}
                 >
-                  {f.label}
+                  {on && <SlidingPill id={pill} className="-inset-px bg-accent" />}
+                  <span className="relative">{f.label}</span>
                 </button>
               );
             })}

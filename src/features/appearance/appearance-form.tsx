@@ -206,8 +206,9 @@ export function AppearanceForm({ initial }: { initial: Appearance }) {
                   <option value="normal">Normal (longer, more visible)</option>
                 </Select>
               </Field>
-              <Field label="Hero visual" htmlFor="hero-visual">
-                <Select id="hero-visual" value={value.heroVisual === "none" ? "none" : "nodes"} onChange={(e) => set({ heroVisual: e.target.value as Appearance["heroVisual"] })}>
+              <Field label="Hero visual" htmlFor="hero-visual" hint="The phone is for the home page. The About page keeps the illustration and your portrait.">
+                <Select id="hero-visual" value={value.heroVisual === "grid" ? "nodes" : value.heroVisual} onChange={(e) => set({ heroVisual: e.target.value as Appearance["heroVisual"] })}>
+                  <option value="phone">Interactive phone (your projects as apps)</option>
                   <option value="nodes">Technical illustration</option>
                   <option value="none">None</option>
                 </Select>

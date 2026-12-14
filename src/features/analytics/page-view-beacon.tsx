@@ -2,10 +2,13 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { createViewReporter } from "@/lib/analytics/ref";
+
+const describeView = createViewReporter();
 
 /**
- * Reports one page view per page the visitor opens. Sends only the path. No
- * cookies are included, nothing is stored in the browser, and visitors whose
+ * Reports one page view per page the visitor opens. Sends only the path
+ * and, when the visitor arrived through an application link, its code. No cookies are included, nothing is stored in the browser, and visitors whose
  * browser asks not to be tracked are skipped. It does nothing in development.
  */
 export function PageViewBeacon() {
@@ -18,7 +21,7 @@ export function PageViewBeacon() {
     fetch("/api/analytics/collect", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: pathname }),
+      body: JSON.stringify(describeView(pathname, window.location.search)),
       keepalive: true,
       credentials: "omit",
     }).catch(() => undefined);

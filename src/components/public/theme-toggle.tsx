@@ -11,25 +11,16 @@ function subscribe(cb: () => void) {
   return () => obs.disconnect();
 }
 
-/**
- * Visitor light/dark switch. Only rendered when the administrator allows it.
- * The choice lives in the visitor's own localStorage (no cookie, nothing sent to the server).
- */
-export function ThemeToggle({
-  defaultMode,
-  labels,
-}: {
-  defaultMode: "dark" | "light";
-  labels: { light: string; dark: string };
-}) {
+/** The current mode, and a switch for it. The choice is remembered in the visitor's own localStorage. */
+export function useColorMode(defaultMode: "dark" | "light") {
   const mode = useSyncExternalStore(
     subscribe,
     () => (document.documentElement.getAttribute("data-mode") as "dark" | "light") ?? defaultMode,
     () => defaultMode,
   );
-  const next = mode === "dark" ? "light" : "dark";
 
   function toggle() {
+    const next = mode === "dark" ? "light" : "dark";
     const root = document.documentElement;
     root.classList.add("theme-switching");
     root.setAttribute("data-mode", next);
@@ -41,12 +32,28 @@ export function ThemeToggle({
     window.setTimeout(() => root.classList.remove("theme-switching"), 350);
   }
 
+  return { mode, toggle };
+}
+
+/**
+ * Visitor light/dark switch. Only rendered when the administrator allows it.
+ * The choice lives in the visitor's own localStorage (no cookie, nothing sent to the server).
+ */
+export function ThemeToggle({
+  defaultMode,
+  labels,
+}: {
+  defaultMode: "dark" | "light";
+  labels: { light: string; dark: string };
+}) {
+  const { mode, toggle } = useColorMode(defaultMode);
+
   return (
     <button
       type="button"
       onClick={toggle}
       aria-label={mode === "dark" ? labels.light : labels.dark}
-      className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-foreground"
+      className="press grid size-9 place-items-center rounded-full text-muted hover:bg-elevated hover:text-foreground"
     >
       <Contrast className="size-4" aria-hidden />
     </button>
