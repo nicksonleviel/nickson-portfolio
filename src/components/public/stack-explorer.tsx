@@ -42,6 +42,7 @@ export function StackExplorer({
           </div>
           {showFilters && (
             <div
+              data-pill-group
               role="group"
               aria-label={filterLabel}
               className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-[1.25rem] border border-[var(--glass-border)] bg-[var(--glass-fill)] p-1 sm:self-auto"

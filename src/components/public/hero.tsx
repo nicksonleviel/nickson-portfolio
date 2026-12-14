@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Smartphone } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
+import { accentStyle } from "@/lib/theme/derive";
 import { socialName } from "@/lib/i18n/labels";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
@@ -104,7 +105,9 @@ function HeroPhonePanel({ content, locale, base }: { content: ContentSnapshot; l
         .sort((a, b) => a.order - b.order)
         .filter((c) => c.skills.length > 0)
         .map((c) => ({ id: c.id, name: loc(c.name, locale), skills: c.skills.map((s) => s.name) }))}
-      contact={{ email: profile.contact.email, links: profile.social.map((s) => ({ id: s.id, name: socialName(s), url: s.url })) }}
+      contact={{ email: profile.contact.email, phone: profile.contact.phone, links: profile.social.map((s) => ({ id: s.id, name: socialName(s), url: s.url })) }}
+      preset={appearance.preset}
+      accents={{ dark: accentStyle({ ...appearance, mode: "dark" }), light: accentStyle({ ...appearance, mode: "light" }) }}
       defaultMode={appearance.allowVisitorToggle && base === "public" ? appearance.mode : null}
       labels={{
         phone: t("label"),
@@ -113,10 +116,14 @@ function HeroPhonePanel({ content, locale, base }: { content: ContentSnapshot; l
         contact: t("contact"),
         close: t("close"),
         caseStudy: t("caseStudy"),
+        previousScreen: t("previousScreen"),
         nextScreen: t("nextScreen"),
         writeEmail: t("writeEmail"),
         copyEmail: t("copyEmail"),
         copied: t("copied"),
+        call: t("call"),
+        copyPhone: t("copyPhone"),
+        phoneCopied: t("phoneCopied"),
         copyFailed: t("copyFailed"),
         toLight: t("toLight"),
         toDark: t("toDark"),

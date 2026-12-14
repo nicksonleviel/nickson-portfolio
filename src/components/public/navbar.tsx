@@ -24,16 +24,7 @@ export type NavbarLabels = {
   themeDark: string;
 };
 
-export function Navbar({
-  locale,
-  base,
-  brandName,
-  monogram,
-  items,
-  labels,
-  showThemeToggle,
-  defaultMode,
-}: {
+type NavbarProps = {
   locale: Locale;
   base: RouteBase;
   brandName: string;
@@ -42,12 +33,29 @@ export function Navbar({
   labels: NavbarLabels;
   showThemeToggle: boolean;
   defaultMode: "dark" | "light";
-}) {
-  const pathname = usePathname();
-  const current = stripLocale(base, pathname);
+};
+
+/** Reads the current page. Render it inside Suspense, with a `NavbarView` without a pathname as the fallback. */
+export function Navbar(props: NavbarProps) {
+  return <NavbarView {...props} pathname={usePathname()} />;
+}
+
+/** Without a pathname nothing is marked as current. Visitors without JavaScript keep that version. */
+export function NavbarView({
+  pathname = null,
+  locale,
+  base,
+  brandName,
+  monogram,
+  items,
+  labels,
+  showThemeToggle,
+  defaultMode,
+}: NavbarProps & { pathname?: string | null }) {
+  const current = pathname === null ? null : stripLocale(base, pathname);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [hovered, setHovered] = useState<NavKey | null>(null);
-  const open = openPath === pathname;
+  const open = openPath !== null && openPath === pathname;
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,11 +65,10 @@ export function Navbar({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isActive = (path: string) => (path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`));
+  const isActive = (path: string) => current === path || (path !== "/" && !!current?.startsWith(`${path}/`));
 
   return (
-    // layoutRoot: the header does not scroll with the page, so its pill is measured inside the header.
-    <motion.header layoutRoot className="site-header sticky top-0 z-40 px-3 pt-3 sm:px-4">
+    <header className="site-header sticky top-0 z-40 px-3 pt-3 sm:px-4">
       <div className="glass relative mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-3 rounded-full pl-2 pr-2.5">
         <SiteLink
           href={buildHref(base, locale, "/")}
@@ -78,7 +85,7 @@ export function Navbar({
         </SiteLink>
 
         <nav aria-label={labels.primary} className="hidden md:block">
-          <ul className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
+          <ul data-pill-group className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
             {items.map((item) => {
               const active = isActive(item.path);
               return (
@@ -102,7 +109,7 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-1">
-          <LanguageSwitch locale={locale} base={base} labels={{ language: labels.language, switchTo: labels.switchTo }} />
+          <LanguageSwitch locale={locale} base={base} path={current ?? "/"} labels={{ language: labels.language, switchTo: labels.switchTo }} />
           {showThemeToggle && (
             <ThemeToggle defaultMode={defaultMode} labels={{ light: labels.themeLight, dark: labels.themeDark }} />
           )}
@@ -157,6 +164,6 @@ export function Navbar({
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

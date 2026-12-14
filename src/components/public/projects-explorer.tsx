@@ -39,7 +39,7 @@ export function ProjectsExplorer({
           <h1 className="heading-xl text-[clamp(1.875rem,3vw+0.5rem,2.5rem)]">{title}</h1>
         </div>
         {showFilters && (
-          <div role="group" aria-label={labels.filter} className="flex flex-wrap gap-2">
+          <div data-pill-group role="group" aria-label={labels.filter} className="flex flex-wrap gap-2">
             {[{ id: "all", label: `${labels.all} (${projects.length})` }, ...filters].map((f) => {
               const on = f.id === active;
               return (

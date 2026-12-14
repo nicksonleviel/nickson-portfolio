@@ -30,7 +30,7 @@ $env:CLOUDINARY_CLOUD_NAME=" "; $env:CONTENT_SOURCE="mock"; npm run dev
 ## 1. Basics and bug fixes
 
 - [ ] **1.1 Language switch (key).** Open http://localhost:3000/projects directly and click **ID**.
-  **Expect:** `/id/projects` opens in Indonesian, not a 404. **EN** brings you back.
+  **Expect:** `/id/projects` opens in Indonesian, not a 404, and no error message. **EN** brings you back. If you chose light mode first, it stays on.
 - [ ] **1.2 Hidden projects survive a discard (key).**
   1. Projects > **New project**. Enter a title and a short description, and **Save draft**. It starts hidden.
   2. Open **Sample iOS App**, change its title and save.
@@ -38,7 +38,7 @@ $env:CLOUDINARY_CLOUD_NAME=" "; $env:CONTENT_SOURCE="mock"; npm run dev
 
   **Expect:** your hidden project is still in the list, and Sample iOS App has its old title.
 - [ ] **1.3 Without JavaScript.** In Chrome, press F12, then Ctrl+Shift+P, choose **Disable JavaScript** and reload the home page.
-  **Expect:** all text is visible. Switch JavaScript back on afterwards.
+  **Expect:** all text and the navigation bar are visible, and the links work. The light behind the mouse, the light/dark switch and the phone need JavaScript, so they do nothing. Switch JavaScript back on afterwards.
 - [ ] **1.4 Small screen.** Press F12, then Ctrl+Shift+M, set the width to 375 and look at the home, Projects, About and a project page.
   **Expect:** nothing is cut off and the page does not scroll sideways.
 - [ ] **1.5 Unknown page.** Open `/projects/does-not-exist`.
@@ -103,9 +103,9 @@ The counting itself only works on the live site. See B2.
   1. Media library: upload two small PNG or JPG screenshots (up to 3 MB each in sample mode).
   2. Sample Backend Service > App showcase: add both and choose the **iPad** frame. Save and publish.
 
-  **Expect:** its project page shows them in iPad frames, without cropping.
+  **Expect:** its project page shows them in frames with the shape of a real iPad. An image with another shape is shown whole, in the centre, with black around it. An image that is wider than tall turns the frame on its side by itself.
 - [ ] **4.6 Smart App Banner code.** Open `/projects/sample-ios-app`, press Ctrl+U and search for `apple-itunes-app`.
-  **Expect:** found, with `app-id=123456789`. It is not in the source of `/projects/sample-web-service`.
+  **Expect:** found, with `app-id=123456789`. It is not in the source of `/projects/sample-web-service`. You cannot see the banner itself on a computer: only Safari on an iPhone or iPad shows it. See B3.4.
 
 ## 5. JSON API
 
@@ -146,12 +146,12 @@ The sample site uses green. Your live site keeps its own colours.
   **Expect:** it shrinks a little and springs back.
 - [ ] **6.2 Mouse light and cards (key).** Move the mouse over the home page and a project card.
   **Expect:** a soft light follows behind the page. The card leans towards the mouse and returns when you leave.
-- [ ] **6.3 Navigation.** Click through Home, Projects and About.
-  **Expect:** the highlight slides to the new item.
+- [ ] **6.3 Navigation.** Click through Home, Projects and About. Scroll down before some of the clicks.
+  **Expect:** the highlight always slides sideways to the new item.
 - [ ] **6.4 Filters.** Use the categories on `/projects` and in **Core stack** on the home page.
   **Expect:** the highlight slides, and the items rearrange smoothly.
-- [ ] **6.5 Card to page (key).** On `/projects`, open Sample Backend Service, then click **Back to projects**.
-  **Expect:** the image grows into the page and shrinks back. Sample iOS App does not do this, because it has no large image. The browser's own Back button does not either.
+- [ ] **6.5 Card to page (key).** On `/projects`, click the card of Sample Backend Service and keep your eyes on its picture. Then click **Back to projects** at the top of the page.
+  **Expect:** the picture on the card moves and grows until it is the large picture of the project page, instead of the page simply changing. It takes about half a second. Going back, it shrinks into the card again. Sample iOS App does not do this, because it has no large image. The browser's own Back button does not either.
 - [ ] **6.6 Case study index.** Open Sample iOS App in a wide window and scroll down.
   **Expect:** the index on the left marks the section you are reading. Clicking an entry goes there.
 - [ ] **6.7 Copy buttons (key).** On `/contact`, click the copy icon next to the email, then paste somewhere.
@@ -167,16 +167,16 @@ The sample site uses green. Your live site keeps its own colours.
   **Expect:** a phone with your current time and one icon for each published project. The pill opens with "Tap an app" and closes again.
 - [ ] **7.2 Open and close (key).** Click **Sample iOS App**. Close it with the bar at the bottom, open it again and press Escape, then open it and drag the bar up.
   **Expect:** the app grows out of its icon and shrinks back into it, all three times.
-- [ ] **7.3 Screens.** In Sample iOS App, click the arrow on the right several times.
-  **Expect:** the screens move one by one, the dots follow, and it starts again after the last one.
+- [ ] **7.3 Screens.** In Sample iOS App, click the arrows on the right and left, then drag the screen sideways with the mouse.
+  **Expect:** the screens move one by one and the dots follow. The arrows continue from the last screen to the first, and back.
 - [ ] **7.4 Case study.** Click **View case study**.
   **Expect:** the project page opens.
 - [ ] **7.5 Project without screenshots.** Open Sample On-Device ML Project.
   **Expect:** its icon, summary and technologies.
-- [ ] **7.6 Dock (key).** Open the skills app and the contact app, and click **Copy address**.
-  **Expect:** your skills in groups, then your email and links. The pill says "Email copied".
-- [ ] **7.7 Light and dark.** Click the half circle in the dock.
-  **Expect:** the whole site changes, and the pill says which mode is on. After a reload the choice is remembered.
+- [ ] **7.6 Dock (key).** Open the skills app and the contact app, click **Copy address**, then **Copy number**.
+  **Expect:** your skills in groups, then your email, phone number and links. The pill says "Email copied", then "Number copied".
+- [ ] **7.7 Light and dark.** Click the half circle in the dock, then the one in the navigation bar.
+  **Expect:** the first changes only the phone, and the pill says which mode is on. The second changes the whole site, and the phone takes the same mode. After a reload the site's mode is remembered, and the phone follows it.
 - [ ] **7.8 With a focus.** Open `/?focus=ios`, then `/?focus=software`. Restart the server first if you did 2.9.
   **Expect:** the icons are in a different order.
 - [ ] **7.9 App icon (key).** Upload a square image in the Media library. Choose it in Sample On-Device ML Project > App showcase > **App icon**, save and publish.
@@ -202,7 +202,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run lint
   ```
 
-- [ ] **8.2** Unit tests. **Expect:** 184 passed.
+- [ ] **8.2** Unit tests. **Expect:** 186 passed.
 
   ```powershell
   npm test
@@ -214,7 +214,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run test:firestore
   ```
 
-- [ ] **8.4** Browser tests. **Expect:** 16 passed.
+- [ ] **8.4** Browser tests. **Expect:** 19 passed.
 
   ```powershell
   npm run test:e2e
@@ -254,7 +254,7 @@ Do these after you deploy. They use your real content, so check the preview befo
 ## B3. Your apps
 
 - [ ] **B3.1 Screenshots.** Add real screenshots to one app, check the preview, then publish.
-  **Expect:** sharp and not cropped, on the project page and in the phone.
+  **Expect:** sharp and in the shape of a real device, on the project page and in the phone.
 - [ ] **B3.2 Demo video (key).** Add a screen recording and play it in Chrome and on an iPhone.
   **Expect:** it plays in both.
 - [ ] **B3.3 Store buttons.** Click both store buttons.

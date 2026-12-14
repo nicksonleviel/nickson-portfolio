@@ -87,6 +87,6 @@ Every color is a CSS variable in `src/styles/tokens.css`. Components use semanti
 Public motion follows the administrator's animation intensity (`data-motion` on `<html>`, `useMotionLevel()` in components) and the visitor's reduced-motion setting. Nothing needs JavaScript to be readable.
 - `.press` in `globals.css` is the springy press for buttons and pills. It owns the whole CSS transition of the control, so do not add `transition-*` classes next to it.
 - `pointer-effects.tsx` moves the light behind the page and tilts every element marked `data-tilt`. Mouse only.
-- `sliding-pill.tsx` is the moving background of the selected item in the navigation, the filters and the case study index.
+- `sliding-pill.tsx` is the moving background of the selected item in the navigation, the filters and the case study index. It is measured inside its group (`data-pill-group`), not on the page, so scrolling during a navigation cannot move it.
 - `project-image-transition.tsx` grows a card image into the project page with React's `ViewTransition`. Links opt in with `transitionTypes={["project"]}`. The browser's own Back button does not animate.
 - `hero-phone.tsx` is the interactive phone in the home hero. Icons and opened apps share a Motion `layoutId`. No parent of the icons may be scaled or rotated, or the app opens from the wrong place.

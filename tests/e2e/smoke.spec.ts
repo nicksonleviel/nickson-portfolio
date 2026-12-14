@@ -34,6 +34,50 @@ test("Indonesian pages are served under /id", async ({ page }) => {
   await expect(page.getByText("Pengembang iOS", { exact: true }).first()).toBeVisible();
 });
 
+test("switching language keeps the chosen mode and reports no errors", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  await page.goto("/projects");
+  const html = page.locator("html");
+  await expect(async () => {
+    await page.getByRole("banner").getByRole("button", { name: "Switch to light mode" }).click({ timeout: 1000 });
+    await expect(html).toHaveAttribute("data-mode", "light", { timeout: 1000 });
+  }).toPass();
+  await page.getByRole("link", { name: "Switch language to Bahasa Indonesia" }).click();
+  await expect(html).toHaveAttribute("lang", "id");
+  await expect(html).toHaveAttribute("data-mode", "light");
+  expect(problems).toEqual([]);
+});
+
+test("the menu highlight slides sideways, also when the page was scrolled", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  await nav.getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.scrollTo({ top: 600, behavior: "instant" });
+    const seen: { left: number; top: number }[] = [];
+    Object.assign(window, { seen });
+    const watch = () => {
+      const pill = document.querySelector("header [aria-current=page] [data-pill]");
+      const group = pill?.closest("[data-pill-group]")?.getBoundingClientRect();
+      const box = pill?.getBoundingClientRect();
+      if (box && group) seen.push({ left: Math.round(box.left - group.left), top: Math.round(box.top - group.top) });
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  await nav.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await page.waitForTimeout(800);
+  const seen = await page.evaluate(() => (window as unknown as { seen: { left: number; top: number }[] }).seen);
+  expect(new Set(seen.map((s) => s.left)).size).toBeGreaterThan(3);
+  expect(Math.max(...seen.map((s) => Math.abs(s.top)))).toBeLessThanOrEqual(3);
+});
+
 test("unknown projects answer 404", async ({ page }) => {
   expect((await page.goto("/projects/does-not-exist"))?.status()).toBe(404);
 });
@@ -52,6 +96,12 @@ test.describe("without JavaScript", () => {
     const faded = page.locator("main .rise-in, main [data-reveal]");
     expect(await faded.count()).toBeGreaterThan(5);
     for (const element of await faded.all()) await expect(element).toHaveCSS("opacity", "1");
+  });
+
+  test("the navigation works", async ({ page }) => {
+    await page.goto("/projects/sample-ios-app");
+    await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL(/\/about$/);
   });
 });
 
@@ -241,6 +291,17 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(app).toBeFocused();
     await app.getByRole("button", { name: "Next screen" }).click();
     await expect(app.getByRole("img", { name: "Sample screen 3" })).not.toBeInViewport();
+    const strip = app.getByRole("list").first();
+    const screen = () => strip.evaluate((el) => el.scrollLeft / el.clientWidth);
+    await expect.poll(screen).toBe(1);
+    await app.getByRole("button", { name: "Previous screen" }).click();
+    await expect.poll(screen).toBe(0);
+    const box = (await strip.boundingBox())!;
+    await page.mouse.move(box.x + 180, box.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 80, box.y + 150, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(screen).toBe(1);
 
     await page.keyboard.press("Escape");
     await expect(close).toHaveCount(0);
@@ -250,10 +311,26 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await phone.getByRole("button", { name: "Copy address" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Email copied" })).toHaveCount(1);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@example.com");
+    await expect(phone.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+6280000000000");
+    await phone.getByRole("button", { name: "Copy number" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Number copied" })).toHaveCount(1);
     await close.click();
 
-    await phone.getByRole("button", { name: "Switch to light mode" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+    // The phone's switch changes only the phone. The one in the navigation bar changes both.
+    const html = page.locator("html");
+    const toDark = phone.getByRole("button", { name: "Switch the phone to dark mode" });
+    const toLight = phone.getByRole("button", { name: "Switch the phone to light mode" });
+    const site = page.getByRole("banner");
+    await toLight.click();
+    await expect(toDark).toBeVisible();
+    await expect(html).toHaveAttribute("data-mode", "dark");
+    await expect(phone.locator(".phone-wallpaper")).toHaveCSS("color-scheme", "light");
+    await site.getByRole("button", { name: "Switch to light mode" }).click();
+    await expect(html).toHaveAttribute("data-mode", "light");
+    await expect(toDark).toBeVisible();
+    await site.getByRole("button", { name: "Switch to dark mode" }).click();
+    await expect(toLight).toBeVisible();
+    await expect(phone.locator(".phone-wallpaper")).toHaveCSS("color-scheme", "dark");
 
     await icon.click();
     await app.getByRole("link", { name: "View case study" }).click();

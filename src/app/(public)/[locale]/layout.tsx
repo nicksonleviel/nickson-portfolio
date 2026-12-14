@@ -10,7 +10,7 @@ import { getSiteUrl } from "@/lib/seo/site";
 import { getPublishedContent } from "@/services/published";
 import { MotionProvider } from "@/components/shared/reveal";
 import { PublicShell } from "@/components/public/public-shell";
-import { MODE_INIT_SCRIPT } from "@/components/public/theme-toggle";
+import { SavedMode } from "@/components/public/theme-toggle";
 import "../../globals.css";
 
 export function generateStaticParams() {
@@ -43,7 +43,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   return (
     <html data-scroll-behavior="smooth" lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
       <head>
-        {appearance.allowVisitorToggle && <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />}
+        {appearance.allowVisitorToggle && <SavedMode />}
         {/* Scroll reveals need JavaScript. Without it, show everything. */}
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>

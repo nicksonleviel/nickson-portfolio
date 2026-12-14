@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig, type Transition } from "motion/react";
-import { ArrowRight, Check, ChevronRight, Contrast, Copy, Layers, Mail, MousePointerClick, UserRound, X } from "lucide-react";
-import type { AppDevice, Locale, MediaRef } from "@/lib/validation/content";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Contrast, Copy, Layers, Mail, MousePointerClick, Phone, UserRound, X } from "lucide-react";
+import type { AppDevice, Appearance, Locale, MediaRef } from "@/lib/validation/content";
 import { MediaImage } from "@/components/shared/media-image";
 import { useMotionLevel } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { screenFit } from "./screen-fit";
 import { SiteLink } from "./site-link";
 import { useColorMode } from "./theme-toggle";
 
@@ -32,11 +33,14 @@ export type HeroPhoneProps = {
   portrait: MediaRef | null;
   projects: PhoneProject[];
   stack: { id: string; name: string; skills: string[] }[];
-  contact: { email: string; links: { id: string; name: string; url: string }[] };
+  contact: { email: string; phone: string; links: { id: string; name: string; url: string }[] };
+  /** The site's colors, for when the phone is in the other mode. `accents` is only filled for a custom accent. */
+  preset: Appearance["preset"];
+  accents: Record<"dark" | "light", CSSProperties | undefined>;
   /** Offers the light and dark switch. Null when visitors may not change the mode. */
   defaultMode: "dark" | "light" | null;
   labels: Record<
-    "phone" | "hint" | "stack" | "contact" | "close" | "caseStudy" | "nextScreen" | "writeEmail" | "copyEmail" | "copied" | "copyFailed" | "toLight" | "toDark" | "lightOn" | "darkOn",
+    "phone" | "hint" | "stack" | "contact" | "close" | "caseStudy" | "previousScreen" | "nextScreen" | "writeEmail" | "copyEmail" | "copied" | "call" | "copyPhone" | "phoneCopied" | "copyFailed" | "toLight" | "toDark" | "lightOn" | "darkOn",
     string
   >;
 };
@@ -59,7 +63,7 @@ function Clock() {
     },
     () => "9:41",
   );
-  return <span>{time}</span>;
+  return <span className="tabular-nums tracking-[0.06em]">{time}</span>;
 }
 
 const initials = (title: string) =>
@@ -87,11 +91,20 @@ function ProjectIcon({ project, index, locale, className = "text-lg" }: { projec
  * springs open into the app, the bar at the bottom (or Escape, or a swipe up) closes it, and
  * the pill at the top answers what the visitor does. Everything in it also exists elsewhere on the page.
  */
-export function HeroPhone({ locale, name, title, portrait, projects, stack, contact, defaultMode, labels }: HeroPhoneProps) {
+export function HeroPhone({ locale, name, title, portrait, projects, stack, contact, preset, accents, defaultMode, labels }: HeroPhoneProps) {
   const uid = useId();
   const still = useReducedMotionConfig() ?? false;
   const level = useMotionLevel();
-  const { mode, toggle } = useColorMode(defaultMode ?? "dark");
+  const { mode: siteMode } = useColorMode(defaultMode ?? "dark");
+  // The phone follows the site until its own switch is used. The site's switch brings it back in line.
+  const [flipped, setFlipped] = useState(false);
+  const [followed, setFollowed] = useState(siteMode);
+  if (followed !== siteMode) {
+    setFollowed(siteMode);
+    setFlipped(false);
+  }
+  const other = siteMode === "dark" ? "light" : "dark";
+  const mode = flipped ? other : siteMode;
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [said, setSaid] = useState("");
@@ -99,6 +112,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const timer = useRef(0);
+  const fade = useRef(0);
 
   const show = useCallback((text: string, icon: ReactNode, duration = 2200) => {
     window.clearTimeout(timer.current);
@@ -127,7 +141,13 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
       window.clearTimeout(wait);
     };
   }, [labels.hint, projects.length, show]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(fade.current);
+    },
+    [],
+  );
 
   const open = (id: string, text: string, icon: ReactNode) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -151,24 +171,28 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
     show(text, icon);
     setSaid(text);
   };
-  const copyEmail = async () => {
+  const copy = async (value: string, done: string) => {
     // Without a clipboard (an old browser, or a page without https) this fails like a refused one.
     const copied = await Promise.resolve()
-      .then(() => navigator.clipboard.writeText(contact.email))
+      .then(() => navigator.clipboard.writeText(value))
       .then(() => true, () => false);
-    if (copied) announce(labels.copied, <Check className="size-3.5" />);
+    if (copied) announce(done, <Check className="size-3.5" />);
     else announce(labels.copyFailed, <X className="size-3.5" />);
   };
   const switchMode = () => {
     announce(mode === "dark" ? labels.lightOn : labels.darkOn, <Contrast className="size-3.5" />);
-    toggle();
+    const element = screen.current;
+    element?.classList.add("theme-switching");
+    window.clearTimeout(fade.current);
+    fade.current = window.setTimeout(() => element?.classList.remove("theme-switching"), 350);
+    setFlipped(!flipped);
   };
 
   const openProject = projects.find((p) => p.id === openId);
   const few = projects.length <= 6;
   // A screenshot brings its own clock and battery.
   const ownStatusBar = !!openProject && showsScreens(openProject);
-  const hasContact = !!contact.email || contact.links.length > 0;
+  const hasContact = !!contact.email || !!contact.phone || contact.links.length > 0;
   const dock = [
     stack.length > 0 && { id: "stack", label: labels.stack, icon: Layers },
     hasContact && { id: "contact", label: labels.contact, icon: Mail },
@@ -192,7 +216,11 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
           }
         }}
       >
-        <div ref={screen} className="phone-wallpaper relative isolate size-full overflow-hidden rounded-[2.5rem] text-foreground">
+        <div
+          ref={screen}
+          {...(flipped && { "data-preset": preset, "data-mode": mode, style: accents[mode] })}
+          className="phone-wallpaper relative isolate size-full overflow-hidden rounded-[2.5rem] text-foreground"
+        >
           {/* Home screen. It cannot be reached while an app covers it. */}
           <div inert={!!openId} className={cn("flex h-full flex-col px-4 pb-3 pt-14 transition-[filter,opacity] duration-300", openId && "opacity-50 blur-[6px]")}>
             <div className="flex items-center gap-3 rounded-[1.375rem] border border-[var(--glass-border)] bg-[var(--glass-fill-strong)] p-3">
@@ -284,7 +312,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
                   className="h-[34rem] w-[16.25rem]"
                 >
                   {openProject && (
-                    <ProjectApp project={openProject} index={projects.indexOf(openProject)} locale={locale} cta={labels.caseStudy} nextLabel={labels.nextScreen} still={still} />
+                    <ProjectApp project={openProject} index={projects.indexOf(openProject)} locale={locale} cta={labels.caseStudy} labels={{ previous: labels.previousScreen, next: labels.nextScreen }} still={still} />
                   )}
                   {openId === "stack" && (
                     <AppPage title={labels.stack}>
@@ -304,23 +332,28 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
                   )}
                   {openId === "contact" && (
                     <AppPage title={labels.contact}>
-                      {contact.email && (
-                        <div className="mb-3 rounded-lg bg-surface p-3.5">
-                          <p className="break-words text-[0.8125rem] font-medium">{contact.email}</p>
-                          <div className="mt-3 grid gap-2">
-                            <Button asChild size="sm" className="rounded-full">
-                              <a href={`mailto:${contact.email}`}>
-                                <Mail aria-hidden />
-                                {labels.writeEmail}
-                              </a>
-                            </Button>
-                            <Button size="sm" variant="subtle" className="rounded-full bg-elevated" onClick={copyEmail}>
-                              <Copy aria-hidden />
-                              {labels.copyEmail}
-                            </Button>
+                      {[
+                        { value: contact.email, href: `mailto:${contact.email}`, icon: Mail, action: labels.writeEmail, copy: labels.copyEmail, done: labels.copied },
+                        { value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: Phone, action: labels.call, copy: labels.copyPhone, done: labels.phoneCopied },
+                      ]
+                        .filter((c) => c.value)
+                        .map((c) => (
+                          <div key={c.action} className="mb-3 rounded-lg bg-surface p-3.5">
+                            <p className="break-words text-[0.8125rem] font-medium">{c.value}</p>
+                            <div className="mt-3 grid gap-2">
+                              <Button asChild size="sm" className="rounded-full">
+                                <a href={c.href}>
+                                  <c.icon aria-hidden />
+                                  {c.action}
+                                </a>
+                              </Button>
+                              <Button size="sm" variant="subtle" className="rounded-full bg-elevated" onClick={() => copy(c.value, c.done)}>
+                                <Copy aria-hidden />
+                                {c.copy}
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        ))}
                       {contact.links.length > 0 && (
                         <ul className="divide-y divide-border rounded-lg bg-surface">
                           {contact.links.map((l) => (
@@ -411,6 +444,9 @@ function AppPage({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Shape of the phone's own screen. */
+const SCREEN_RATIO = 260 / 544;
+
 const showsScreens = (p: PhoneProject) => p.device === "iphone" && p.screens.length > 0;
 
 function ProjectApp({
@@ -418,20 +454,51 @@ function ProjectApp({
   index,
   locale,
   cta,
-  nextLabel,
+  labels,
   still,
 }: {
   project: PhoneProject;
   index: number;
   locale: Locale;
   cta: string;
-  nextLabel: string;
+  labels: { previous: string; next: string };
   still: boolean;
 }) {
   const strip = useRef<HTMLUListElement>(null);
+  const drag = useRef<{ x: number; left: number; screen: number } | null>(null);
+  const settle = useRef(0);
   const [shown, setShown] = useState(0);
   const { screens, thumbnail } = project;
   const full = showsScreens(project);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+
+  const goTo = (screen: number) => {
+    const list = strip.current;
+    list?.scrollTo({ left: ((screen + screens.length) % screens.length) * list.clientWidth, behavior: still ? "instant" : "smooth" });
+  };
+  // Fingers scroll the screens by themselves. A mouse has to be followed by hand.
+  const grab = (e: PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || screens.length < 2) return;
+    window.clearTimeout(settle.current);
+    const list = e.currentTarget;
+    list.setPointerCapture(e.pointerId);
+    list.style.scrollSnapType = "none";
+    drag.current = { x: e.clientX, left: list.scrollLeft, screen: Math.round(list.scrollLeft / list.clientWidth) };
+  };
+  const pull = (e: PointerEvent<HTMLUListElement>) => {
+    if (drag.current) e.currentTarget.scrollTo({ left: drag.current.left + drag.current.x - e.clientX, behavior: "instant" });
+  };
+  const release = (e: PointerEvent<HTMLUListElement>) => {
+    if (!drag.current) return;
+    const { x, screen } = drag.current;
+    drag.current = null;
+    const moved = x - e.clientX;
+    const step = Math.abs(moved) > 36 ? Math.sign(moved) : 0;
+    goTo(Math.min(Math.max(screen + step, 0), screens.length - 1));
+    // Snapping stays off until the screen has arrived, or it would jump there.
+    const list = e.currentTarget;
+    settle.current = window.setTimeout(() => list.style.removeProperty("scroll-snap-type"), 700);
+  };
   const image = full ? null : (thumbnail ?? screens[0] ?? null);
 
   const details = (
@@ -463,28 +530,35 @@ function ProjectApp({
           ref={strip}
           tabIndex={-1}
           onScroll={(e) => setShown(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-          className="flex h-full snap-x snap-mandatory overflow-x-auto outline-none [scrollbar-width:none]"
+          onPointerDown={grab}
+          onPointerMove={pull}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onDragStart={(e) => e.preventDefault()}
+          className={cn("flex h-full snap-x snap-mandatory select-none overflow-x-auto bg-black outline-none [scrollbar-width:none]", screens.length > 1 && "cursor-grab active:cursor-grabbing")}
         >
           {screens.map((shot) => (
             <li key={shot.id} className="h-full w-full shrink-0 snap-center">
-              <MediaImage media={shot} locale={locale} sizes="260px" priority className="object-top" />
+              <MediaImage media={shot} locale={locale} sizes="260px" priority className={cn("object-top", screenFit(shot, SCREEN_RATIO, 0.05) === "object-contain" && "object-contain object-center")} />
             </li>
           ))}
         </ul>
-        {screens.length > 1 && (
-          <button
-            type="button"
-            aria-label={nextLabel}
-            title={nextLabel}
-            onClick={() => {
-              const list = strip.current;
-              list?.scrollTo({ left: ((shown + 1) % screens.length) * list.clientWidth, behavior: still ? "instant" : "smooth" });
-            }}
-            className="press absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill-solid)] text-foreground"
-          >
-            <ChevronRight aria-hidden className="size-4" />
-          </button>
-        )}
+        {screens.length > 1 &&
+          [
+            { label: labels.previous, step: -1, side: "left-3", Icon: ChevronLeft },
+            { label: labels.next, step: 1, side: "right-3", Icon: ChevronRight },
+          ].map(({ label, step, side, Icon }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              title={label}
+              onClick={() => goTo(shown + step)}
+              className={cn("press absolute top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill-solid)] text-foreground", side)}
+            >
+              <Icon aria-hidden className="size-4" />
+            </button>
+          ))}
         <div className="absolute inset-x-2.5 bottom-9 rounded-[1.375rem] border border-[var(--glass-border)] bg-[var(--glass-fill-solid)] p-3.5 backdrop-blur-xl">
           {screens.length > 1 && (
             <div aria-hidden className="mb-2.5 flex justify-center gap-1.5">
