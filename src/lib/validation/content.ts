@@ -345,6 +345,7 @@ export const appearanceSchema = z.object({
   texture: z.boolean(),
   motion: z.enum(["off", "subtle", "normal"]),
   allowVisitorToggle: z.boolean(),
+  /** "grid" looked the same as "nodes" and is no longer offered. Kept so saved versions that use it still load. */
   heroVisual: z.enum(["nodes", "grid", "none"]),
 });
 export type Appearance = z.infer<typeof appearanceSchema>;

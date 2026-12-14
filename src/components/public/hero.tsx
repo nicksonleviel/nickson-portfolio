@@ -54,13 +54,13 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
       )}
 
       {(primary || domain) && (
-        <dl className="glass-strong absolute bottom-3 right-3 flex divide-x divide-border rounded-lg border border-[var(--glass-border)] font-mono">
-          <div className="max-w-44 px-4 py-2.5">
+        <dl className="glass-strong absolute bottom-3 right-3 flex max-w-[calc(100%-1.5rem)] divide-x divide-border rounded-lg border border-[var(--glass-border)] font-mono">
+          <div className="max-w-44 shrink-0 px-4 py-2.5">
             <dt className="text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("primary")}</dt>
             <dd className="mt-1 truncate font-sans text-[0.8125rem] font-medium text-foreground">{primary}</dd>
           </div>
           {domain && (
-            <div className="max-w-52 px-4 py-2.5">
+            <div className="min-w-0 max-w-52 px-4 py-2.5">
               <dt className="text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("domain")}</dt>
               <dd className="mt-1 truncate font-sans text-[0.8125rem] font-medium text-accent-text">{domain}</dd>
             </div>
@@ -85,7 +85,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
       <div className="container-page grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-8 lg:pb-16 lg:pt-16">
         <div className="flex flex-col justify-center">
           {(badge || (name && title)) && (
-            <Reveal>
+            <Reveal immediate>
               <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {badge && (
                   <p className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] px-3 py-1 font-mono text-[0.6875rem] text-foreground">
@@ -100,20 +100,20 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
               </div>
             </Reveal>
           )}
-          <Reveal delay={0.05}>
+          <Reveal immediate delay={0.05}>
             <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
               {name || title}
             </h1>
           </Reveal>
           {(hasText(profile.subtitle) || hasText(profile.intro)) && (
-            <Reveal delay={0.1}>
+            <Reveal immediate delay={0.1}>
               <div className="prose-measure mt-6 space-y-3 text-[0.9375rem] leading-relaxed text-muted sm:text-base">
                 {hasText(profile.subtitle) && <p>{loc(profile.subtitle, locale)}</p>}
                 {hasText(profile.intro) && <p>{loc(profile.intro, locale)}</p>}
               </div>
             </Reveal>
           )}
-          <Reveal delay={0.15}>
+          <Reveal immediate delay={0.15}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="md" className="rounded-full">
                 <Link href={buildHref(base, locale, "/projects")}>
@@ -148,7 +148,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
           </Reveal>
         </div>
         {showVisual && (
-          <Reveal delay={0.1} className="h-full">
+          <Reveal immediate delay={0.1} className="h-full">
             <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[24rem]" />
           </Reveal>
         )}

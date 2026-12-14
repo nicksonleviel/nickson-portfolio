@@ -99,6 +99,16 @@ export function toPublishedSnapshot(draft: ContentSnapshot): ContentSnapshot {
   };
 }
 
+/**
+ * Draft projects that survive "Discard draft". Hidden projects are never part of
+ * a published version, so resetting to that version would destroy the only copy.
+ * A hidden project that is live is not kept: it goes back to its live content.
+ */
+export function projectsKeptOnDiscard<T extends { id: string; visibility: unknown }>(draft: T[], published: { id: string }[]): T[] {
+  const live = new Set(published.map((p) => p.id));
+  return draft.filter((p) => p.visibility === "hidden" && !live.has(p.id));
+}
+
 export function summarizeChanges(fullDraft: ContentSnapshot, published: ContentSnapshot | null): ChangeSummary {
   // Compare what would be published, so hidden projects never count as pending changes.
   const draft = toPublishedSnapshot(fullDraft);

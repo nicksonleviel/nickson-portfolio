@@ -12,7 +12,7 @@ import type {
   SkillCategory,
   VersionMeta,
 } from "@/lib/validation/content";
-import { toPublishedSnapshot } from "@/services/publishing";
+import { projectsKeptOnDiscard, toPublishedSnapshot } from "@/services/publishing";
 import type { AnalyticsReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 
 /**
@@ -150,7 +150,10 @@ function buildRepository(): Repositories {
     async discardDraft() {
       const s = store();
       const active = s.versions.find((v) => v.meta.id === s.activeId);
-      if (active) s.draft = clone(active.content);
+      if (!active) return;
+      const kept = projectsKeptOnDiscard(s.draft.projects, active.content.projects);
+      s.draft = clone(active.content);
+      s.draft.projects.push(...kept);
     },
 
     async createAndActivateVersion(note: string) {

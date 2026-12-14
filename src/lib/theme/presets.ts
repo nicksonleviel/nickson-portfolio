@@ -4,7 +4,7 @@ import type { Appearance, ModeId, PresetId } from "@/lib/validation/content";
  * Mirror of the preset tokens in src/styles/tokens.css. The CSS file is what
  * the site renders from. This module exists so the admin can compute contrast
  * warnings and preview swatches without reading computed styles.
- * Keep both in sync (covered by a unit test in Phase 5).
+ * Keep both in sync (checked by tests/unit/content-compatibility.test.ts).
  */
 export type TokenSet = {
   background: string;

@@ -44,6 +44,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
       <head>
         {appearance.allowVisitorToggle && <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />}
+        {/* Scroll reveals need JavaScript. Without it, show everything. */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
       </head>
       <body className="min-h-full">
         <MotionProvider>

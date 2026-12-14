@@ -3,6 +3,7 @@ import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { getT } from "@/i18n/messages";
 import type { RouteBase } from "@/lib/i18n/routes";
 import { PageViewBeacon } from "@/features/analytics/page-view-beacon";
+import { MotionLevelProvider } from "@/components/shared/reveal";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
@@ -74,7 +75,7 @@ export function PublicShell({
         </Suspense>
       )}
       <main id="content" className="flex-1 outline-none" tabIndex={-1}>
-        {children}
+        <MotionLevelProvider level={appearance.motion}>{children}</MotionLevelProvider>
       </main>
 
       <Footer content={content} locale={locale} base={base} year={year} />
