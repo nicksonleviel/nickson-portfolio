@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { uid } from "@/lib/utils";
-import type { SkillCategory } from "@/lib/validation/content";
+import type { Focus, SkillCategory } from "@/lib/validation/content";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { SwitchRow } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { FocusTags } from "@/components/admin/focus-tags";
 import { FormFooter } from "@/components/admin/form-footer";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { SortableList } from "@/components/admin/sortable-list";
@@ -24,7 +25,7 @@ const SUGGESTED = [
   "Development Tools",
 ];
 
-export function SkillsEditor({ initial }: { initial: SkillCategory[] }) {
+export function SkillsEditor({ initial, focuses }: { initial: SkillCategory[]; focuses: Focus[] }) {
   const [cats, setCats] = useState(initial);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -41,7 +42,7 @@ export function SkillsEditor({ initial }: { initial: SkillCategory[] }) {
   function addSkill(cat: SkillCategory) {
     const name = (drafts[cat.id] ?? "").trim();
     if (!name || cat.skills.some((s) => s.name.toLowerCase() === name.toLowerCase())) return;
-    update(cat.id, { skills: [...cat.skills, { id: uid("sk"), name: name.slice(0, 60), level: { en: "", id: "" } }] });
+    update(cat.id, { skills: [...cat.skills, { id: uid("sk"), name: name.slice(0, 60), level: { en: "", id: "" }, focuses: [] }] });
     setDrafts((d) => ({ ...d, [cat.id]: "" }));
   }
 
@@ -70,10 +71,19 @@ export function SkillsEditor({ initial }: { initial: SkillCategory[] }) {
                   <LocalizedInput idPrefix={`cat-${cat.id}`} label="Category name" value={cat.name} onChange={(name) => update(cat.id, { name })} />
                   <LocalizedInput idPrefix={`catd-${cat.id}`} label="Description" hint="Optional" value={cat.description} onChange={(description) => update(cat.id, { description })} />
 
-                  <div className="mb-3 flex flex-wrap gap-2">
+                  {cat.skills.length > 0 && <p className="mb-2 mt-3 text-xs text-muted">Highlight a focus to show that skill first in that view.</p>}
+                  <ul className="mb-4 divide-y divide-border rounded-md border border-border empty:hidden">
                     {cat.skills.map((s) => (
-                      <span key={s.id} className="inline-flex h-9 items-center gap-1 rounded-sm bg-elevated pl-3 pr-1 text-sm">
-                        {s.name}
+                      <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-1.5 pl-3 pr-1.5 text-sm">
+                        <span className="min-w-32 flex-1 break-words">{s.name}</span>
+                        <FocusTags
+                          label={`Focus for ${s.name}`}
+                          focuses={focuses}
+                          value={s.focuses}
+                          onChange={(next) => update(cat.id, { skills: cat.skills.map((x) => (x.id === s.id ? { ...x, focuses: next } : x)) })}
+                          compact
+                          className="order-last w-full sm:order-none sm:w-auto"
+                        />
                         <button
                           type="button"
                           aria-label={`Remove ${s.name}`}
@@ -82,9 +92,9 @@ export function SkillsEditor({ initial }: { initial: SkillCategory[] }) {
                         >
                           <X className="size-3.5" />
                         </button>
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
 
                   <div className="flex gap-2">
                     <Field label="Add skill" htmlFor={`add-${cat.id}`} className="flex-1">

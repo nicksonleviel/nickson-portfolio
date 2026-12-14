@@ -1,19 +1,25 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contentSnapshotSchema } from "@/lib/validation/content";
 import { PRESET_TOKENS } from "@/lib/theme/presets";
 
 describe("saved content", () => {
   /*
-   * A copy of the content shape that is already stored in Firestore. Stored content
-   * is validated on every read, so if this fails, the live site and every old
-   * version would fail too. Do not edit the file to make it pass: give the new
-   * field a default in src/lib/validation/content.ts instead.
+   * Copies of every content shape that is already stored in Firestore. Stored content
+   * is validated on every read, so if this fails, the live site and old versions would
+   * fail too. Do not edit the files to make it pass: give the new field a default in
+   * src/lib/validation/content.ts, and add a file with the new shape.
    */
-  it("from before any schema change still loads", () => {
-    const stored = JSON.parse(readFileSync("tests/fixtures/published-content-v1.json", "utf8"));
-    const result = contentSnapshotSchema.safeParse(stored);
+  it.each(readdirSync("tests/fixtures").filter((f) => f.startsWith("published-content-")))("%s still loads", (file) => {
+    const result = contentSnapshotSchema.safeParse(JSON.parse(readFileSync(`tests/fixtures/${file}`, "utf8")));
     expect(result.error?.issues ?? []).toEqual([]);
+  });
+
+  it("from before focuses and app details gets the starting focuses and an empty showcase", () => {
+    const content = contentSnapshotSchema.parse(JSON.parse(readFileSync("tests/fixtures/published-content-v1.json", "utf8")));
+    expect(content.siteConfig.focuses.map((f) => f.id)).toEqual(["ios", "software"]);
+    expect(content.projects[0]).toMatchObject({ focuses: [], app: { device: "iphone", icon: null, screenshots: [], demoVideo: null, appStoreUrl: "", testFlightUrl: "" } });
+    expect(content.skills[0].skills[0].focuses).toEqual([]);
   });
 });
 

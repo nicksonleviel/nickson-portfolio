@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
@@ -14,8 +13,20 @@ import { Section } from "../section";
 import { StackExplorer } from "../stack-explorer";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { publicProjects } from "../public-projects";
+import { SiteLink } from "../site-link";
 
-export function HomeView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
+export function HomeView({
+  content,
+  locale,
+  base,
+  focus,
+}: {
+  content: ContentSnapshot;
+  locale: Locale;
+  base: RouteBase;
+  /** Only needed for the skills list, where the matching skills of every category come first. */
+  focus?: string;
+}) {
   const t = getT(locale, "sections");
   const { profile } = content;
 
@@ -53,7 +64,7 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
             .map((c) => ({
               id: c.id,
               name: loc(c.name, locale),
-              skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "" })),
+              skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "", first: !!focus && s.focuses.includes(focus) })),
             }))}
         />
       )}
@@ -74,10 +85,10 @@ export function HomeView({ content, locale, base }: { content: ContentSnapshot; 
           <Reveal>
             <p className="prose-measure text-lg leading-[1.7] text-muted">{aboutText}</p>
             <Button asChild variant="secondary" className="mt-8">
-              <Link href={buildHref(base, locale, "/about")}>
+              <SiteLink href={buildHref(base, locale, "/about")}>
                 {t("readMore")}
                 <ArrowRight />
-              </Link>
+              </SiteLink>
             </Button>
           </Reveal>
         </Section>

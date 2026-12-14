@@ -13,7 +13,7 @@ import type {
   VersionMeta,
 } from "@/lib/validation/content";
 import { projectsKeptOnDiscard, toPublishedSnapshot } from "@/services/publishing";
-import type { AnalyticsReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
+import type { AnalyticsReport, LinkReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 
 /**
  * DEVELOPMENT-ONLY in-memory repository. Data lives in the Node process and
@@ -26,6 +26,7 @@ type Store = {
   versions: Version[];
   activeId: string | null;
   media: MediaAsset[];
+  links: LinkReport[];
 };
 
 const clone = <T>(v: T): T => structuredClone(v);
@@ -47,13 +48,13 @@ function seed(): Store {
     meta: { id: "v2", number: 2, createdAt: new Date(now - 2 * 86400_000).toISOString(), note: "Added sample experience and a third project", projectCount: 3 },
     content: v2Content,
   };
-  return { draft: full, versions: [v1, v2], activeId: "v2", media: [] };
+  return { draft: full, versions: [v1, v2], activeId: "v2", media: [], links: [] };
 }
 
 // Versioned key: a hot-reloaded dev server must not keep a store built for an older content shape.
-const g = globalThis as unknown as { __mockStoreV2?: Store };
+const g = globalThis as unknown as { __mockStoreV3?: Store };
 function store(): Store {
-  return (g.__mockStoreV2 ??= seed());
+  return (g.__mockStoreV3 ??= seed());
 }
 
 function upsert<T extends { id: string; order?: number }>(list: T[], item: T): T[] {
@@ -231,6 +232,29 @@ function buildRepository(): Repositories {
         { path: "/resume", views: Math.round(totalViews * 0.06) },
       ];
       return { rangeDays, totalViews, daily, topPages, topProjects, synthetic: true };
+    },
+
+    async listLinks() {
+      return clone(store().links).reverse();
+    },
+    async createLink(link) {
+      const { links } = store();
+      if (links.some((l) => l.code === link.code)) return false;
+      links.push({ ...clone(link), visits: 0, lastVisit: null, projects: {} });
+      return true;
+    },
+    async deleteLink(code) {
+      const s = store();
+      s.links = s.links.filter((l) => l.code !== code);
+    },
+    async recordLinkView(code, { visit, slug }) {
+      const link = store().links.find((l) => l.code === code);
+      if (!link) return;
+      if (visit) {
+        link.visits += 1;
+        link.lastVisit = new Date().toISOString().slice(0, 10);
+      }
+      if (slug) link.projects[slug] = (link.projects[slug] ?? 0) + 1;
     },
   };
 }

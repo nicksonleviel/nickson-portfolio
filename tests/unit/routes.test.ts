@@ -10,6 +10,9 @@ describe("language switch links", () => {
     ["/en/projects", "/id/projects", "/projects"],
     ["/projects/my-app", "/id/projects/my-app", "/projects/my-app"],
     ["/id/about", "/id/about", "/about"],
+    // Focus pages are prerendered at an address visitors never see.
+    ["/en/focus/ios", "/id", "/"],
+    ["/id/focus/ios/projects", "/id/projects", "/projects"],
   ])("from %s go to %s and %s", (pathname, indonesian, english) => {
     const path = stripLocale("public", pathname);
     expect(buildHref("public", "id", path)).toBe(indonesian);

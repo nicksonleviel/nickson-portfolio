@@ -1,6 +1,6 @@
 # Analytics and privacy
 
-The site has a small built-in page-view counter. It exists to answer two questions: which pages get read, and which projects get the most attention. It is not an analytics platform.
+The site has a small built-in page-view counter. It exists to answer three questions: which pages get read, which projects get the most attention, and whether a link sent with a job application was opened. It is not an analytics platform.
 
 ## What is counted
 
@@ -14,11 +14,26 @@ projects: { my-app: 7, other-app: 5 }
 
 English and Indonesian views are added together. A page view is **not** a unique visitor. The same person reloading counts again.
 
+## Application links
+
+A link created on the admin's **Application links** page carries a code, such as `/?focus=ios&ref=k7f3qd`. When a visitor arrives through it, the browser sends the code along with each page path until the tab is closed or reloaded. The server adds to that link's totals, at `applicationLinks/{code}`:
+
+```
+label: "Company, role"   focus: "ios"   locale: "en"   createdAt: ...
+visits: 3   lastVisit: "2026-01-31"   projects: { my-app: 2 }
+```
+
+- `label` is only shown in the admin. It is never sent to visitors.
+- Links are stored apart from the site's content, so they are never part of a published version.
+- Only codes you created are counted. Any other `?ref=` is ignored and stored nowhere.
+- These are totals, with no list of visits and no times. But a link sent to one person does tell you that someone with that link opened it. That is why the privacy notice mentions it.
+- Opening the same link twice counts as two visits. So does testing it yourself.
+
 ## What is never stored
 
 - No cookies, and nothing is stored in the visitor's browser.
 - No IP address, browser or device details, location, or referrer.
-- No account, email, name or any identifier, and no per-visitor history.
+- No account, email, name or any identifier, and no history of individual visits.
 - No third-party trackers and no advertising code.
 
 The IP address is used for a moment in server memory, hashed with a random salt that changes on every restart, to stop one client from flooding the counter. It is never written to the database or to logs.

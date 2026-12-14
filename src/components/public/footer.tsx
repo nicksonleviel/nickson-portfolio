@@ -21,7 +21,7 @@ export function Footer({ content, locale, year }: { content: ContentSnapshot; lo
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             {profile.social.map((s) => (
               <li key={s.id}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 transition-colors hover:text-foreground">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="link-underline inline-block py-1 hover:text-foreground">
                   {socialName(s)}
                 </a>
               </li>

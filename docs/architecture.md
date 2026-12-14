@@ -18,7 +18,9 @@ Zod schemas in `src/lib/validation/content.ts` are the single source of truth. T
 
 ## Rendering
 
-Public pages are Server Components. Published content is read through one cached function (`getPublishedContent`, tagged `published`). Publishing and rollback call `updateTag("published")`, which refreshes every page that used it. Admin pages and the preview read the session, so they render per request behind a loading boundary. Client Components are used only where interaction needs them.
+Public pages are Server Components. Published content is read through one cached function (`getPublishedContent`, tagged `published`). Publishing and rollback call `updateTag("published")`, which refreshes every page that used it. The home, Projects and About pages have a second version per focus, prerendered at `/[locale]/focus/[focus]`. `proxy.ts` serves them for `?focus=` addresses, and the internal address itself answers 404. `applyFocus` in `src/lib/content/focus.ts` rearranges the content, so the views are the same components. Links between public pages use `SiteLink`, which keeps the focus.
+
+Admin pages and the preview read the session, so they render per request behind a loading boundary. Client Components are used only where interaction needs them.
 
 ## Authentication and authorization
 
@@ -42,7 +44,10 @@ siteState/current                               { activeVersionId, previousVersi
 siteState/counter                               { lastNumber }
 media/{id}                                      uploaded asset records
 analyticsDaily/{YYYY-MM-DD}                     { total, pages: {...}, projects: {...} }
+applicationLinks/{code}                         { label, focus, locale, createdAt, visits, lastVisit, projects: {...} }
 ```
+
+Focuses live in `siteConfig.focuses`. Projects and skills store the ids of their focuses. App details (device, screenshots, demo video, store links) are in `project.app`. Fields added after the first release have defaults in the schema, so older documents and versions still load.
 
 Case-study content (sections and rich text) is stored as one validated JSON string per project, because Firestore limits nesting depth and forbids nested arrays.
 
@@ -64,7 +69,11 @@ The browser asks `/api/media/sign` for a signature (administrator only). The ser
 
 ## Analytics
 
-See [analytics-and-privacy.md](analytics-and-privacy.md). The public collector can only call `recordView`, through a write-only accessor (`getAnalyticsWriter`).
+See [analytics-and-privacy.md](analytics-and-privacy.md). The public collector can only call `recordView` and `recordLinkView`, through a write-only accessor (`getAnalyticsWriter`).
+
+## JSON API
+
+`GET /api/v1/content` returns the published content to a caller with `CONTENT_API_KEY`. It reads through `getPublishedContent`, like the website. `src/lib/api/content.ts` lists every field by hand, so new admin fields are never exposed by accident. See [api.md](api.md).
 
 ## SEO
 
@@ -73,3 +82,11 @@ See [analytics-and-privacy.md](analytics-and-privacy.md). The public collector c
 ## Design system
 
 Every color is a CSS variable in `src/styles/tokens.css`. Components use semantic utilities (`bg-surface`, `text-muted`) and never raw colors. Presets (emerald, arctic crimson, monochrome) and light or dark modes reuse the same tokens. `src/lib/theme/presets.ts` mirrors them for contrast checks in the admin.
+
+## Motion
+Public motion follows the administrator's animation intensity (`data-motion` on `<html>`, `useMotionLevel()` in components) and the visitor's reduced-motion setting. Nothing needs JavaScript to be readable.
+- `.press` in `globals.css` is the springy press for buttons and pills. It owns the whole CSS transition of the control, so do not add `transition-*` classes next to it.
+- `pointer-effects.tsx` moves the light behind the page and tilts every element marked `data-tilt`. Mouse only.
+- `sliding-pill.tsx` is the moving background of the selected item in the navigation, the filters and the case study index.
+- `project-image-transition.tsx` grows a card image into the project page with React's `ViewTransition`. Links opt in with `transitionTypes={["project"]}`. The browser's own Back button does not animate.
+- `hero-phone.tsx` is the interactive phone in the home hero. Icons and opened apps share a Motion `layoutId`. No parent of the icons may be scaled or rotated, or the app opens from the wrong place.

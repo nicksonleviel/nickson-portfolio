@@ -28,5 +28,9 @@ export async function reorderEducationAction(input: unknown) {
 }
 
 export async function saveSkillsAction(input: unknown) {
-  return runAdminAction(z.array(skillCategorySchema).max(30), input, (cats, repo) => repo.saveSkills(cats));
+  return runAdminAction(z.array(skillCategorySchema).max(30), input, async (cats, repo) => {
+    const draft = await repo.getDraft();
+    const known = new Set(draft.siteConfig.focuses.map((f) => f.id));
+    await repo.saveSkills(cats.map((c) => ({ ...c, skills: c.skills.map((s) => ({ ...s, focuses: s.focuses.filter((id) => known.has(id)) })) })));
+  });
 }

@@ -22,6 +22,23 @@
     "primary": "Utama",
     "domain": "Bidang"
   },
+  "phone": {
+    "label": "Ponsel interaktif berisi proyek saya",
+    "hint": "Ketuk aplikasi",
+    "stack": "Teknologi",
+    "contact": "Kontak",
+    "close": "Tutup aplikasi",
+    "caseStudy": "Lihat studi kasus",
+    "nextScreen": "Layar berikutnya",
+    "writeEmail": "Tulis email",
+    "copyEmail": "Salin alamat",
+    "copied": "Email tersalin",
+    "copyFailed": "Gagal menyalin",
+    "toLight": "Beralih ke mode terang",
+    "toDark": "Beralih ke mode gelap",
+    "lightOn": "Mode terang",
+    "darkOn": "Mode gelap"
+  },
   "sections": {
     "featured": "Karya pilihan",
     "featuredTitle": "Proyek unggulan",
@@ -42,6 +59,15 @@
     "stackTitle": "Tumpukan inti",
     "stackFilter": "Saring tumpukan berdasarkan kategori",
     "connect": "Pengalaman & kontak"
+  },
+  "app": {
+    "preview": "Pratinjau aplikasi",
+    "demo": "Video demo",
+    "appStore": "Lihat di App Store",
+    "testFlight": "Coba di TestFlight",
+    "screenshot": "Tangkapan layar {number} dari {total}",
+    "previous": "Gulir ke belakang",
+    "next": "Gulir ke depan"
   },
   "projects": {
     "eyebrow": "Arsip terbit",
@@ -105,7 +131,11 @@
     "phone": "Telepon",
     "location": "Lokasi",
     "availability": "Ketersediaan",
-    "empty": "Detail kontak akan segera ditambahkan."
+    "empty": "Detail kontak akan segera ditambahkan.",
+    "copyEmail": "Salin alamat email",
+    "copyPhone": "Salin nomor telepon",
+    "copied": "Tersalin",
+    "copyFailed": "Gagal menyalin"
   },
   "footer": {
     "rights": "Hak cipta dilindungi.",

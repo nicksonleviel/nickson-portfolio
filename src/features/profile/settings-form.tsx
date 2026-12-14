@@ -35,7 +35,7 @@ export function SettingsForm({ initial }: { initial: Values }) {
         </FormSection>
 
 
-        <FormSection title="Analytics and privacy" description="First-party, aggregate page-view counts only. No cookies and no visitor identifiers.">
+        <FormSection title="Analytics and privacy" description="First-party counts only: page views, and visits through your application links. No cookies and no visitor identifiers.">
           <Controller
             control={control}
             name="analyticsEnabled"

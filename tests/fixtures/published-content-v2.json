@@ -1,0 +1,1086 @@
+{
+  "profile": {
+    "fullName": "Sample Developer",
+    "title": {
+      "en": "iOS Developer",
+      "id": "Pengembang iOS"
+    },
+    "subtitle": {
+      "en": "Native iOS development with a background in software engineering and AI.",
+      "id": "Pengembangan iOS native dengan latar belakang rekayasa perangkat lunak dan AI."
+    },
+    "intro": {
+      "en": "This is sample introduction text used while the interface is being reviewed. Replace it from the admin dashboard.",
+      "id": "Ini adalah teks perkenalan contoh yang digunakan selama peninjauan antarmuka. Ganti melalui dasbor admin."
+    },
+    "bio": {
+      "en": "Sample biography, first paragraph. It stands in for a few sentences about development background and what the owner is currently focused on.\n\nSample biography, second paragraph. It shows how longer text wraps inside the editorial measure on the About page.",
+      "id": ""
+    },
+    "portrait": {
+      "id": "m1",
+      "type": "image",
+      "url": "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+      "publicId": "a",
+      "format": "png",
+      "width": 1200,
+      "height": 800,
+      "bytes": 1000,
+      "alt": {
+        "en": "Alt",
+        "id": ""
+      }
+    },
+    "showPortrait": false,
+    "statusBadge": {
+      "enabled": true,
+      "text": {
+        "en": "Live now",
+        "id": "Aktif sekarang"
+      },
+      "color": "accent"
+    },
+    "availability": {
+      "enabled": false,
+      "text": {
+        "en": "",
+        "id": ""
+      }
+    },
+    "contactCta": {
+      "heading": {
+        "en": "",
+        "id": ""
+      },
+      "body": {
+        "en": "",
+        "id": ""
+      }
+    },
+    "social": [
+      {
+        "id": "s1",
+        "kind": "github",
+        "label": "GitHub",
+        "url": "https://github.com/"
+      },
+      {
+        "id": "s2",
+        "kind": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/"
+      }
+    ],
+    "contact": {
+      "email": "sample@example.com",
+      "phone": "",
+      "location": {
+        "en": "",
+        "id": ""
+      }
+    }
+  },
+  "siteConfig": {
+    "siteName": "Sample Portfolio",
+    "appearance": {
+      "preset": "emerald",
+      "mode": "dark",
+      "customAccent": null,
+      "grid": true,
+      "texture": false,
+      "motion": "subtle",
+      "allowVisitorToggle": false,
+      "heroVisual": "grid"
+    },
+    "categories": [
+      {
+        "id": "ios",
+        "name": {
+          "en": "iOS Development",
+          "id": "Pengembangan iOS"
+        },
+        "order": 0
+      },
+      {
+        "id": "software",
+        "name": {
+          "en": "Software Engineering",
+          "id": "Rekayasa Perangkat Lunak"
+        },
+        "order": 1
+      },
+      {
+        "id": "ai-ml",
+        "name": {
+          "en": "AI / Machine Learning",
+          "id": "AI / Pembelajaran Mesin"
+        },
+        "order": 2
+      },
+      {
+        "id": "web",
+        "name": {
+          "en": "Web Development",
+          "id": "Pengembangan Web"
+        },
+        "order": 3
+      },
+      {
+        "id": "experiments",
+        "name": {
+          "en": "Experiments",
+          "id": "Eksperimen"
+        },
+        "order": 4
+      },
+      {
+        "id": "side-projects",
+        "name": {
+          "en": "Side Projects",
+          "id": "Proyek Sampingan"
+        },
+        "order": 5
+      }
+    ],
+    "seo": {
+      "titleTemplate": "%s | Sample Portfolio",
+      "description": {
+        "en": "Sample portfolio of an iOS developer.",
+        "id": "Contoh portofolio seorang pengembang iOS."
+      },
+      "ogImage": null,
+      "pages": {
+        "home": {
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "description": {
+            "en": "",
+            "id": ""
+          },
+          "canonicalUrl": ""
+        },
+        "projects": {
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "description": {
+            "en": "",
+            "id": ""
+          },
+          "canonicalUrl": ""
+        },
+        "about": {
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "description": {
+            "en": "",
+            "id": ""
+          },
+          "canonicalUrl": ""
+        },
+        "contact": {
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "description": {
+            "en": "",
+            "id": ""
+          },
+          "canonicalUrl": ""
+        },
+        "resume": {
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "description": {
+            "en": "",
+            "id": ""
+          },
+          "canonicalUrl": ""
+        }
+      }
+    },
+    "privacy": {
+      "noticeEnabled": true,
+      "notice": {
+        "en": "This site counts page views in aggregate to understand which pages are read. It stores no cookies and no information that identifies a visitor.",
+        "id": "Situs ini menghitung jumlah tampilan halaman secara agregat untuk memahami halaman mana yang dibaca. Situs ini tidak menyimpan cookie atau informasi yang mengidentifikasi pengunjung."
+      }
+    },
+    "analyticsEnabled": true,
+    "resume": {
+      "fileName": "cv.pdf",
+      "url": "https://res.cloudinary.com/demo/raw/upload/v1/cv.pdf",
+      "sizeBytes": 10,
+      "uploadedAt": "2026-01-01T00:00:00.000Z"
+    },
+    "resumeId": null,
+    "focuses": [
+      {
+        "id": "ios",
+        "name": {
+          "en": "iOS Developer",
+          "id": ""
+        },
+        "title": {
+          "en": "Title",
+          "id": ""
+        },
+        "subtitle": {
+          "en": "",
+          "id": ""
+        },
+        "intro": {
+          "en": "",
+          "id": ""
+        },
+        "order": 0
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "slug": "sample-ios-app",
+      "visibility": "visible",
+      "featured": true,
+      "order": 0,
+      "type": "project",
+      "category": "ios",
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "SwiftData",
+        "XCTest"
+      ],
+      "year": 2025,
+      "title": {
+        "en": "Sample iOS App",
+        "id": "Contoh Aplikasi iOS"
+      },
+      "summary": {
+        "en": "A native iOS application sample used to review project cards and case study layout.",
+        "id": "Contoh aplikasi iOS native untuk meninjau kartu proyek dan tata letak studi kasus."
+      },
+      "thumbnail": {
+        "id": "m1",
+        "type": "image",
+        "url": "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+        "publicId": "a",
+        "format": "png",
+        "width": 1200,
+        "height": 800,
+        "bytes": 1000,
+        "alt": {
+          "en": "Alt",
+          "id": ""
+        }
+      },
+      "role": {
+        "en": "",
+        "id": ""
+      },
+      "links": [
+        {
+          "id": "l",
+          "label": {
+            "en": "Repo",
+            "id": ""
+          },
+          "url": "https://example.com"
+        }
+      ],
+      "seo": {
+        "title": {
+          "en": "",
+          "id": ""
+        },
+        "description": {
+          "en": "",
+          "id": ""
+        },
+        "canonicalUrl": ""
+      },
+      "sections": [
+        {
+          "id": "p1-overview",
+          "kind": "overview",
+          "title": {
+            "en": "Project overview",
+            "id": "Gambaran proyek"
+          },
+          "blocks": [
+            {
+              "id": "p1-b1",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample content for layout review. This paragraph stands in for a short summary of what the application does, who it is for and what stage it reached."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Konten contoh untuk meninjau tata letak. Paragraf ini menggantikan ringkasan singkat tentang fungsi aplikasi, penggunanya, dan tahap pengerjaannya."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p1-problem",
+          "kind": "problem",
+          "title": {
+            "en": "Problem and objective",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p1-b2",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample content for layout review. Describe the problem the project set out to solve and the objective that guided the work."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": null
+              }
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p1-role",
+          "kind": "role",
+          "title": {
+            "en": "My role and contributions",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p1-list",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "bulletList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Sample contribution one"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Sample contribution two"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Sample contribution three"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": null
+              }
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p1-arch",
+          "kind": "architecture",
+          "title": {
+            "en": "Architecture and implementation",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p1-b3",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample content for layout review. Explain how the app is structured and which patterns were used."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": null
+              }
+            },
+            {
+              "id": "p1-code",
+              "type": "code",
+              "language": "swift",
+              "code": "struct SampleView: View {\n  @State private var count = 0\n  var body: some View {\n    Button(\"Count: \\(count)\") { count += 1 }\n  }\n}",
+              "caption": {
+                "en": "Illustrative snippet",
+                "id": ""
+              }
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p1-results",
+          "kind": "results",
+          "title": {
+            "en": "Results and learnings",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p1-metrics",
+              "type": "metrics",
+              "items": [
+                {
+                  "id": "m1",
+                  "value": "00",
+                  "label": {
+                    "en": "Sample metric",
+                    "id": ""
+                  }
+                },
+                {
+                  "id": "m2",
+                  "value": "00",
+                  "label": {
+                    "en": "Sample metric",
+                    "id": ""
+                  }
+                },
+                {
+                  "id": "m3",
+                  "value": "00",
+                  "label": {
+                    "en": "Sample metric",
+                    "id": ""
+                  }
+                }
+              ]
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p1-links",
+          "kind": "links",
+          "title": {
+            "en": "Relevant links",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p1-l",
+              "type": "links",
+              "items": [
+                {
+                  "id": "l1",
+                  "label": {
+                    "en": "Source repository",
+                    "id": ""
+                  },
+                  "url": "https://github.com/"
+                }
+              ]
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "media",
+          "kind": "media",
+          "title": {
+            "en": "",
+            "id": ""
+          },
+          "hidden": false,
+          "blocks": [
+            {
+              "id": "b1",
+              "type": "image",
+              "media": {
+                "id": "m1",
+                "type": "image",
+                "url": "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+                "publicId": "a",
+                "format": "png",
+                "width": 1200,
+                "height": 800,
+                "bytes": 1000,
+                "alt": {
+                  "en": "Alt",
+                  "id": ""
+                }
+              },
+              "caption": {
+                "en": "",
+                "id": ""
+              }
+            },
+            {
+              "id": "b2",
+              "type": "gallery",
+              "items": [
+                {
+                  "id": "m1",
+                  "type": "image",
+                  "url": "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+                  "publicId": "a",
+                  "format": "png",
+                  "width": 1200,
+                  "height": 800,
+                  "bytes": 1000,
+                  "alt": {
+                    "en": "Alt",
+                    "id": ""
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b3",
+              "type": "video",
+              "media": {
+                "id": "m2",
+                "type": "video",
+                "url": "https://res.cloudinary.com/demo/video/upload/v1/a.mp4",
+                "publicId": "a",
+                "format": "mp4",
+                "width": 1200,
+                "height": 800,
+                "bytes": 1000,
+                "alt": {
+                  "en": "Alt",
+                  "id": ""
+                },
+                "durationSec": 3
+              },
+              "caption": {
+                "en": "",
+                "id": ""
+              }
+            }
+          ]
+        }
+      ],
+      "focuses": [
+        "ios"
+      ],
+      "app": {
+        "device": "ipad",
+        "screenshots": [
+          {
+            "id": "m1",
+            "type": "image",
+            "url": "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+            "publicId": "a",
+            "format": "png",
+            "width": 1200,
+            "height": 800,
+            "bytes": 1000,
+            "alt": {
+              "en": "Alt",
+              "id": ""
+            }
+          }
+        ],
+        "demoVideo": {
+          "id": "m2",
+          "type": "video",
+          "url": "https://res.cloudinary.com/demo/video/upload/v1/a.mp4",
+          "publicId": "a",
+          "format": "mp4",
+          "width": 1200,
+          "height": 800,
+          "bytes": 1000,
+          "alt": {
+            "en": "Alt",
+            "id": ""
+          },
+          "durationSec": 3
+        },
+        "appStoreUrl": "https://apps.apple.com/id/app/sample/id123456789",
+        "testFlightUrl": "https://testflight.apple.com/join/AbCd1234"
+      }
+    },
+    {
+      "id": "p2",
+      "slug": "sample-on-device-ml",
+      "visibility": "visible",
+      "featured": true,
+      "order": 1,
+      "type": "project",
+      "category": "ai-ml",
+      "technologies": [
+        "Swift",
+        "Core ML",
+        "Python"
+      ],
+      "year": 2025,
+      "title": {
+        "en": "Sample On-Device ML Project",
+        "id": ""
+      },
+      "summary": {
+        "en": "A second sample project, showing a card with an English-only description and the fallback behavior.",
+        "id": ""
+      },
+      "thumbnail": null,
+      "role": {
+        "en": "",
+        "id": ""
+      },
+      "links": [],
+      "seo": {
+        "title": {
+          "en": "",
+          "id": ""
+        },
+        "description": {
+          "en": "",
+          "id": ""
+        },
+        "canonicalUrl": ""
+      },
+      "sections": [
+        {
+          "id": "p2-overview",
+          "kind": "overview",
+          "title": {
+            "en": "Project overview",
+            "id": "Gambaran proyek"
+          },
+          "blocks": [
+            {
+              "id": "p2-b1",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample content for layout review. This paragraph stands in for a short summary of what the application does, who it is for and what stage it reached."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Konten contoh untuk meninjau tata letak. Paragraf ini menggantikan ringkasan singkat tentang fungsi aplikasi, penggunanya, dan tahap pengerjaannya."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "hidden": false
+        },
+        {
+          "id": "p2-problem",
+          "kind": "problem",
+          "title": {
+            "en": "Problem and objective",
+            "id": ""
+          },
+          "blocks": [
+            {
+              "id": "p2-b2",
+              "type": "richText",
+              "content": {
+                "en": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample content for layout review. Describe the problem the project set out to solve and the objective that guided the work."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "id": null
+              }
+            }
+          ],
+          "hidden": false
+        }
+      ],
+      "focuses": [],
+      "app": {
+        "device": "iphone",
+        "screenshots": [],
+        "demoVideo": null,
+        "appStoreUrl": "",
+        "testFlightUrl": ""
+      }
+    }
+  ],
+  "experience": [
+    {
+      "id": "e1",
+      "organization": "Sample Organization",
+      "role": {
+        "en": "iOS Developer Intern",
+        "id": "Pengembang iOS Magang"
+      },
+      "employmentType": "internship",
+      "location": {
+        "en": "Remote",
+        "id": ""
+      },
+      "startDate": "2025-01",
+      "endDate": null,
+      "current": true,
+      "description": {
+        "en": "Sample description of responsibilities.\nSecond sample line.",
+        "id": "Contoh deskripsi tanggung jawab."
+      },
+      "technologies": [
+        "Swift",
+        "SwiftUI"
+      ],
+      "showOnHome": true,
+      "order": 0
+    },
+    {
+      "id": "e2",
+      "organization": "Sample Company",
+      "role": {
+        "en": "Software Engineering Intern",
+        "id": ""
+      },
+      "employmentType": "internship",
+      "location": {
+        "en": "",
+        "id": ""
+      },
+      "startDate": "2024-06",
+      "endDate": "2024-08",
+      "current": false,
+      "description": {
+        "en": "Sample description of a previous role.",
+        "id": ""
+      },
+      "technologies": [
+        "TypeScript"
+      ],
+      "showOnHome": true,
+      "order": 1
+    }
+  ],
+  "education": [
+    {
+      "id": "d1",
+      "institution": "Sample University",
+      "degree": {
+        "en": "Bachelor's degree",
+        "id": "Sarjana"
+      },
+      "field": {
+        "en": "Computer Science",
+        "id": "Ilmu Komputer"
+      },
+      "startDate": "2022-09",
+      "endDate": null,
+      "current": true,
+      "description": {
+        "en": "Sample description of coursework and focus.",
+        "id": ""
+      },
+      "achievements": {
+        "en": "Sample achievement one\nSample achievement two",
+        "id": ""
+      },
+      "showOnHome": true,
+      "order": 0
+    }
+  ],
+  "skills": [
+    {
+      "id": "k1",
+      "name": {
+        "en": "iOS Development",
+        "id": "Pengembangan iOS"
+      },
+      "description": {
+        "en": "",
+        "id": ""
+      },
+      "showOnHome": true,
+      "order": 0,
+      "skills": [
+        {
+          "id": "k1-0",
+          "name": "Swift",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k1-1",
+          "name": "SwiftUI",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k1-2",
+          "name": "UIKit",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k1-3",
+          "name": "SwiftData",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k1-4",
+          "name": "Xcode",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k2",
+      "name": {
+        "en": "Programming Languages",
+        "id": "Bahasa Pemrograman"
+      },
+      "description": {
+        "en": "",
+        "id": ""
+      },
+      "showOnHome": true,
+      "order": 1,
+      "skills": [
+        {
+          "id": "k2-0",
+          "name": "Swift",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k2-1",
+          "name": "Python",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k2-2",
+          "name": "TypeScript",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k3",
+      "name": {
+        "en": "AI / Machine Learning",
+        "id": ""
+      },
+      "description": {
+        "en": "",
+        "id": ""
+      },
+      "showOnHome": true,
+      "order": 2,
+      "skills": [
+        {
+          "id": "k3-0",
+          "name": "Core ML",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k3-1",
+          "name": "PyTorch",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k4",
+      "name": {
+        "en": "Development Tools",
+        "id": ""
+      },
+      "description": {
+        "en": "",
+        "id": ""
+      },
+      "showOnHome": true,
+      "order": 3,
+      "skills": [
+        {
+          "id": "k4-0",
+          "name": "Git",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        },
+        {
+          "id": "k4-1",
+          "name": "GitHub Actions",
+          "level": {
+            "en": "",
+            "id": ""
+          },
+          "focuses": [
+            "ios"
+          ]
+        }
+      ]
+    }
+  ]
+}

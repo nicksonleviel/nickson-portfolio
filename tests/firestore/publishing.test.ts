@@ -1,8 +1,15 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFixtureSnapshot } from "@/dev/fixtures";
 import { adminDb } from "@/lib/firebase/admin";
 import { getFirestoreRepository } from "@/repositories/firestore/firestore-repository";
+import { saveSkillsAction } from "@/features/career/actions";
+import { saveFocusesAction } from "@/features/focus/actions";
+import { saveProjectAction } from "@/features/projects/actions";
+import { createLinkAction, deleteLinkAction } from "@/features/links/actions";
 import { discardDraftAction, publishAction, rollbackAction } from "@/features/publishing/actions";
+import { contentSnapshotSchema } from "@/lib/validation/content";
+import { summarizeChanges } from "@/services/publishing";
 
 const { updateTag, session } = vi.hoisted(() => ({ updateTag: vi.fn(), session: { uid: "admin-uid" as string | null } }));
 vi.mock("next/cache", () => ({ updateTag, cacheTag: vi.fn(), cacheLife: vi.fn() }));
@@ -145,6 +152,110 @@ describe("discard draft", () => {
     const draft = await saveDraft();
     await discardDraftAction();
     expect(await repo.getDraft()).toEqual(draft);
+  });
+});
+
+describe("content saved before focuses and app details existed", () => {
+  /** Writes the old documents directly, exactly as an older version of the site stored them. */
+  async function storeOldSite() {
+    const old = JSON.parse(readFileSync("tests/fixtures/published-content-v1.json", "utf8"));
+    for (const base of ["drafts/main", "publishedVersions/v1"]) {
+      const root = adminDb().doc(base);
+      await root.collection("singletons").doc("profile").set(old.profile);
+      await root.collection("singletons").doc("siteConfig").set(old.siteConfig);
+      for (const { sections, ...p } of old.projects) await root.collection("projects").doc(p.id).set({ ...p, sectionsJson: JSON.stringify(sections) });
+      for (const list of ["experience", "education", "skills"]) for (const e of old[list]) await root.collection(list).doc(e.id).set(e);
+    }
+    await adminDb().doc("publishedVersions/v1").set({ number: 1, createdAt: "2026-01-01T00:00:00.000Z", note: "", projectCount: 2, status: "ready" });
+    await adminDb().doc("siteState/current").set({ activeVersionId: "v1" });
+    await adminDb().doc("siteState/counter").set({ lastNumber: 1 });
+    return contentSnapshotSchema.parse(old);
+  }
+
+  it("stays live, shows no false changes, and can be published over and restored", async () => {
+    const expected = await storeOldSite();
+    const live = await repo.getPublished();
+    expect(live?.content).toEqual(expected);
+    expect(summarizeChanges(await repo.getDraft(), live!.content).total).toBe(0);
+
+    expect(await publishAction({ note: "" })).toEqual({ ok: true, data: { version: 2 } });
+    expect(await rollbackAction({ versionId: "v1" })).toEqual({ ok: true, data: { version: 1 } });
+    expect((await repo.getPublished())?.content).toEqual(expected);
+  });
+});
+
+describe("focuses", () => {
+  const focus = (id: string, order: number) => ({ id, name: { en: id, id: "" }, title: { en: "", id: "" }, subtitle: { en: "", id: "" }, intro: { en: "", id: "" }, order });
+
+  it("are saved with the tags and app details, and published", async () => {
+    const draft = await saveDraft();
+    const image = { id: "shot", type: "image" as const, url: "https://res.cloudinary.com/demo/image/upload/a.png", alt: { en: "", id: "" } };
+    const app = { ...draft.projects[0].app, device: "ipad" as const, icon: image, screenshots: [image], testFlightUrl: "https://testflight.apple.com/join/AbCd1234" };
+    expect((await saveFocusesAction([focus("ai", 0), focus("ios", 1)])).ok).toBe(true);
+    expect((await saveProjectAction({ ...draft.projects[0], focuses: ["ai"], app })).ok).toBe(true);
+    await publishAction({ note: "" });
+
+    const live = (await repo.getPublished())!.content;
+    expect(live.siteConfig.focuses.map((f) => f.id)).toEqual(["ai", "ios"]);
+    expect(live.projects[0]).toMatchObject({ focuses: ["ai"], app });
+  });
+
+  it("drop tags of a deleted focus the next time a project or the skills are saved", async () => {
+    const draft = await saveDraft();
+    await saveFocusesAction([focus("software", 0)]);
+    await saveProjectAction(draft.projects[1]);
+    await saveSkillsAction(draft.skills);
+    const after = await repo.getDraft();
+    expect(after.projects[1].focuses).toEqual(["software"]);
+    expect(new Set(after.skills.flatMap((c) => c.skills.flatMap((s) => s.focuses)))).toEqual(new Set(["software"]));
+  });
+
+  it("need a unique link code and an English name", async () => {
+    await saveDraft();
+    expect((await saveFocusesAction([focus("ios", 0), focus("ios", 1)])).ok).toBe(false);
+    expect((await saveFocusesAction([{ ...focus("ios", 0), name: { en: " ", id: "" } }])).ok).toBe(false);
+    expect((await repo.getDraft()).siteConfig.focuses).toHaveLength(2);
+  });
+});
+
+describe("application links", () => {
+  const link = { label: "Company, iOS role", code: "k7f3qd", focus: "ios", locale: "en" };
+
+  it("count visits and opened projects, also at the same moment", async () => {
+    expect(await createLinkAction(link)).toEqual({ ok: true, data: { code: "k7f3qd" } });
+    await Promise.all([
+      repo.recordLinkView("k7f3qd", { visit: true }),
+      repo.recordLinkView("k7f3qd", { visit: true, slug: "my-app" }),
+      repo.recordLinkView("k7f3qd", { visit: false, slug: "my-app" }),
+      repo.recordLinkView("k7f3qd", { visit: false }),
+    ]);
+    const [saved] = await repo.listLinks();
+    expect(saved).toMatchObject({ ...link, visits: 2, projects: { "my-app": 2 } });
+    expect(saved.lastVisit).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("ignore codes that were never created or are deleted", async () => {
+    await repo.recordLinkView("made-up", { visit: true, slug: "my-app" });
+    await createLinkAction(link);
+    await deleteLinkAction({ code: link.code });
+    await repo.recordLinkView(link.code, { visit: true });
+    expect(await repo.listLinks()).toEqual([]);
+  });
+
+  it("get a random code when none is given, and never overwrite another link", async () => {
+    const random = await createLinkAction({ ...link, code: "" });
+    expect(random).toMatchObject({ ok: true, data: { code: expect.stringMatching(/^[a-z0-9]{6}$/) } });
+    await createLinkAction(link);
+    await repo.recordLinkView(link.code, { visit: true });
+    expect(await createLinkAction({ ...link, label: "Another" })).toMatchObject({ ok: false, fieldErrors: { code: expect.any(String) } });
+    expect((await repo.listLinks()).find((l) => l.code === link.code)).toMatchObject({ label: link.label, visits: 1 });
+  });
+
+  it("are never part of the published content", async () => {
+    await saveDraft();
+    await createLinkAction(link);
+    await publishAction({ note: "" });
+    expect(JSON.stringify(await repo.getPublished())).not.toContain(link.code);
   });
 });
 

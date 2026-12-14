@@ -26,7 +26,7 @@ Open **Settings > Environment Variables**. You can paste the whole contents of `
 2. Delete `CONTENT_SOURCE` if it is present. It must never exist on Vercel.
 3. Add the variables in two groups:
    - Type **Config**: the four `NEXT_PUBLIC_FIREBASE_*` values, `NEXT_PUBLIC_SITE_URL`, `FIREBASE_PROJECT_ID`, `CLOUDINARY_CLOUD_NAME`.
-   - Type **Secret** (Production and Preview only, Vercel does not allow secrets in Development): `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ADMIN_UID`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+   - Type **Secret** (Production and Preview only, Vercel does not allow secrets in Development): `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ADMIN_UID`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CONTENT_API_KEY` if you use the [JSON API](api.md).
 4. Paste `FIREBASE_PRIVATE_KEY` exactly as it is in `.env.local`, with the `\n` sequences.
 
 Variables are read at build time (`NEXT_PUBLIC_*`) and at runtime (the rest). **Redeploy after changing any variable.**

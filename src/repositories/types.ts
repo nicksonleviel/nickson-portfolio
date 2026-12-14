@@ -3,6 +3,7 @@ import type {
   ContentSnapshot,
   Education,
   Experience,
+  Locale,
   MediaRef,
   Profile,
   Project,
@@ -87,4 +88,33 @@ export interface AnalyticsStore {
   getReport(rangeDays: 7 | 30): Promise<AnalyticsReport>;
 }
 
-export type Repositories = PublishedReader & DraftStore & PublishingStore & MediaStore & AnalyticsStore;
+/** A private link for one job application. Stored apart from the site's content, so it is never published. */
+export type ApplicationLink = {
+  code: string;
+  /** Only shown in the admin. */
+  label: string;
+  /** Focus id, or empty for the normal site. */
+  focus: string;
+  locale: Locale;
+  createdAt: string;
+};
+
+export type LinkReport = ApplicationLink & {
+  visits: number;
+  /** The day (UTC) of the last visit. */
+  lastVisit: string | null;
+  /** Times each project was opened, by slug. */
+  projects: Record<string, number>;
+};
+
+export interface LinkStore {
+  /** Newest first. */
+  listLinks(): Promise<LinkReport[]>;
+  /** Returns false when the code already exists. */
+  createLink(link: ApplicationLink): Promise<boolean>;
+  deleteLink(code: string): Promise<void>;
+  /** Adds to the totals of an existing link. A code nobody created is ignored. */
+  recordLinkView(code: string, view: { visit: boolean; slug?: string }): Promise<void>;
+}
+
+export type Repositories = PublishedReader & DraftStore & PublishingStore & MediaStore & AnalyticsStore & LinkStore;

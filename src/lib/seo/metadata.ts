@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getT } from "@/i18n/messages";
 import { withTransform } from "@/lib/cloudinary/urls";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
-import type { ContentSnapshot, Locale, MediaRef, Project, SeoEntry, SeoPage } from "@/lib/validation/content";
+import { appStoreId, type ContentSnapshot, type Locale, type MediaRef, type Project, type SeoEntry, type SeoPage } from "@/lib/validation/content";
 import { pageUrl } from "./site";
 
 /**
@@ -107,7 +107,8 @@ export function projectMetadata(content: ContentSnapshot, locale: Locale, projec
   const customTitle = loc(project.seo.title, locale).trim();
   const plainTitle = customTitle || loc(project.title, locale);
   const description = clip(loc(project.seo.description, locale).trim() || loc(project.summary, locale) || loc(siteConfig.seo.description, locale));
-  return build({
+  const appId = appStoreId(project.app.appStoreUrl);
+  const metadata = build({
     locale,
     path: `/projects/${project.slug}`,
     title: plainTitle,
@@ -117,4 +118,6 @@ export function projectMetadata(content: ContentSnapshot, locale: Locale, projec
     image: project.thumbnail ?? siteConfig.seo.ogImage,
     siteName: siteConfig.siteName,
   });
+  // Safari on iPhone and iPad shows Apple's Smart App Banner for this tag. TestFlight has no equivalent.
+  return appId ? { ...metadata, itunes: { appId } } : metadata;
 }

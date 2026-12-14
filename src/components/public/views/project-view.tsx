@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Locale, Project } from "@/lib/validation/content";
 import type { ContentSnapshot } from "@/lib/validation/content";
@@ -9,8 +8,12 @@ import { getT } from "@/i18n/messages";
 import { Badge } from "@/components/ui/badge";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
 import { Reveal } from "@/components/shared/reveal";
+import { AppShowcaseSection, hasShowcaseMedia, StoreLinks } from "../app-showcase";
 import { CaseStudyBody, sectionTitle, visibleSections } from "../case-study";
+import { ProjectImageTransition } from "../project-image-transition";
+import { SectionIndex } from "../section-index";
 import { Eyebrow } from "../section";
+import { SiteLink } from "../site-link";
 
 export function ProjectView({
   project,
@@ -32,13 +35,14 @@ export function ProjectView({
     <article>
       <header>
         <div className="container-page pb-8 pt-10 sm:pt-12">
-          <Link
+          <SiteLink
             href={buildHref(base, locale, "/projects")}
+            transitionTypes={["project"]}
             className="group mb-8 inline-flex min-h-9 items-center gap-2 font-mono text-[0.6875rem] text-muted transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:-translate-x-0.5" aria-hidden />
             {t("back")}
-          </Link>
+          </SiteLink>
 
           <Reveal immediate>
             <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
@@ -46,6 +50,7 @@ export function ProjectView({
               {loc(project.title, locale)}
             </h1>
             <p className="prose-measure mt-5 text-base leading-relaxed text-muted sm:text-[1.0625rem]">{loc(project.summary, locale)}</p>
+            <StoreLinks app={project.app} locale={locale} />
           </Reveal>
 
           <div className="mt-8 flex flex-col gap-5 border-y border-border-subtle py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -97,33 +102,26 @@ export function ProjectView({
         </div>
       </header>
 
-      <div className="container-page">
-        <div className="aspect-[16/8] overflow-hidden rounded-xl border border-border bg-surface">
-          {project.thumbnail ? (
-            <MediaImage media={project.thumbnail} locale={locale} priority sizes="(min-width: 1280px) 1216px, 100vw" />
-          ) : (
-            <MediaPlaceholder />
-          )}
+      {/* With screenshots to show, a missing thumbnail needs no placeholder. */}
+      {(project.thumbnail || !hasShowcaseMedia(project.app)) && (
+        <div className="container-page">
+          <ProjectImageTransition projectId={project.id}>
+            <div className="aspect-[16/8] overflow-hidden rounded-xl border border-border bg-surface">
+              {project.thumbnail ? (
+                <MediaImage media={project.thumbnail} locale={locale} priority sizes="(min-width: 1280px) 1216px, 100vw" />
+              ) : (
+                <MediaPlaceholder />
+              )}
+            </div>
+          </ProjectImageTransition>
         </div>
-      </div>
+      )}
+
+      <AppShowcaseSection app={project.app} locale={locale} />
 
       {sections.length > 0 && (
         <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-[14rem_1fr] lg:gap-16">
-          <nav aria-label={t("indexLabel")} className="hidden lg:block">
-            <ol className="sticky top-28 space-y-0.5 border-l border-border">
-              {sections.map((s, i) => (
-                <li key={s.id}>
-                  <a
-                    href={`#section-${s.id}`}
-                    className="-ml-px flex min-h-8 items-center gap-2.5 border-l border-transparent py-1 pl-4 font-mono text-[0.6875rem] text-muted transition-colors hover:border-accent hover:text-accent-text"
-                  >
-                    <span>{String(i + 1).padStart(2, "0")}{" //"}</span>
-                    <span className="line-clamp-2">{sectionTitle(s, locale)}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <SectionIndex label={t("indexLabel")} sections={sections.map((s) => ({ id: s.id, title: sectionTitle(s, locale) }))} />
           <div className="min-w-0 max-w-3xl">
             <CaseStudyBody sections={sections} locale={locale} />
           </div>
@@ -133,13 +131,13 @@ export function ProjectView({
       <aside className="border-t border-border-subtle">
         <div className="container-page flex items-center justify-between gap-6 py-6">
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">{t("more")}</p>
-          <Link
+          <SiteLink
             href={buildHref(base, locale, "/projects")}
             className="group inline-flex min-h-9 items-center gap-2 text-sm font-medium text-accent-text transition-colors hover:text-accent-hover"
           >
             {t("browseAll")}
             <ArrowRight className="size-4 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
-          </Link>
+          </SiteLink>
         </div>
       </aside>
     </article>

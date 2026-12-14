@@ -7,11 +7,13 @@
  */
 import { DEFAULT_APPEARANCE } from "@/lib/theme/presets";
 import { defaultCategories, emptySeoEntry, emptyText } from "@/lib/content/defaults";
+import { emptyAppShowcase, startingFocuses } from "@/lib/validation/content";
 import type {
   Block,
   ContentSnapshot,
   LocalizedRich,
   LocalizedText,
+  MediaRef,
   RichDoc,
   RichNode,
   Section,
@@ -37,6 +39,13 @@ const section = (
   blocks: Block[],
   hidden = false,
 ): Section => ({ id, kind, title, blocks, hidden });
+
+/** A plain drawing with the size of an iPhone screenshot. */
+function sampleScreenshot(n: number, color: string): MediaRef {
+  const rows = [0, 1, 2, 3].map((i) => `<rect x="80" y="${1180 + i * 290}" width="1019" height="240" rx="56" fill="#fff" fill-opacity=".1"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1179 2556"><rect width="1179" height="2556" fill="#15181b"/><text x="80" y="360" font-family="sans-serif" font-size="110" font-weight="700" fill="#fff">Screen ${n}</text><rect x="80" y="450" width="1019" height="660" rx="72" fill="${color}"/>${rows}</svg>`;
+  return { id: `shot-${n}`, type: "image", url: `data:image/svg+xml,${encodeURIComponent(svg)}`, width: 1179, height: 2556, alt: n === 2 ? emptyText() : lt(`Sample screen ${n}`) };
+}
 
 const SAMPLE = "Sample content for layout review.";
 
@@ -79,12 +88,13 @@ export function createFixtureSnapshot(): ContentSnapshot {
         { id: "s1", kind: "github", label: "GitHub", url: "https://github.com/" },
         { id: "s2", kind: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/" },
       ],
-      contact: { email: "", phone: "", location: lt("") },
+      contact: { email: "hello@example.com", phone: "+62 800 0000 0000", location: lt("") },
     },
     siteConfig: {
       siteName: "Sample Portfolio",
-      appearance: { ...DEFAULT_APPEARANCE },
+      appearance: { ...DEFAULT_APPEARANCE, heroVisual: "phone", allowVisitorToggle: true },
       categories: defaultCategories(),
+      focuses: startingFocuses(),
       seo: {
         titleTemplate: "%s | Sample Portfolio",
         description: lt("Sample portfolio of an iOS developer.", "Contoh portofolio seorang pengembang iOS."),
@@ -105,6 +115,13 @@ export function createFixtureSnapshot(): ContentSnapshot {
     projects: [
       {
         id: "p1",
+        focuses: ["ios"],
+        app: {
+          ...emptyAppShowcase(),
+          screenshots: ["#31537a", "#3d6b58", "#7a5531", "#5b4a86", "#7a3f4c"].map((color, i) => sampleScreenshot(i + 1, color)),
+          appStoreUrl: "https://apps.apple.com/app/sample/id123456789",
+          testFlightUrl: "https://testflight.apple.com/join/Sample01",
+        },
         slug: "sample-ios-app",
         visibility: "visible",
         featured: true,
@@ -164,6 +181,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
       },
       {
         id: "p2",
+        focuses: ["ios", "software"],
+        app: emptyAppShowcase(),
         slug: "sample-on-device-ml",
         visibility: "visible",
         featured: true,
@@ -182,6 +201,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
       },
       {
         id: "p3",
+        focuses: ["software"],
+        app: emptyAppShowcase(),
         slug: "sample-web-service",
         visibility: "visible",
         featured: false,
@@ -200,6 +221,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
       },
       {
         id: "p4",
+        focuses: ["ios"],
+        app: emptyAppShowcase(),
         slug: "sample-draft-only",
         visibility: "visible",
         featured: false,
@@ -269,7 +292,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         description: lt(""),
         showOnHome: true,
         order: 0,
-        skills: ["Swift", "SwiftUI", "UIKit", "SwiftData", "Xcode"].map((n, i) => ({ id: `k1-${i}`, name: n, level: lt("") })),
+        skills: ["Swift", "SwiftUI", "UIKit", "SwiftData", "Xcode"].map((n, i) => ({ id: `k1-${i}`, name: n, level: lt(""), focuses: ["ios"] })),
       },
       {
         id: "k2",
@@ -277,7 +300,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         description: lt(""),
         showOnHome: true,
         order: 1,
-        skills: ["Swift", "Python", "TypeScript"].map((n, i) => ({ id: `k2-${i}`, name: n, level: lt("") })),
+        skills: ["Swift", "Python", "TypeScript"].map((n, i) => ({ id: `k2-${i}`, name: n, level: lt(""), focuses: ["software"] })),
       },
       {
         id: "k3",
@@ -285,7 +308,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         description: lt(""),
         showOnHome: true,
         order: 2,
-        skills: ["Core ML", "PyTorch"].map((n, i) => ({ id: `k3-${i}`, name: n, level: lt("") })),
+        skills: ["Core ML", "PyTorch"].map((n, i) => ({ id: `k3-${i}`, name: n, level: lt(""), focuses: [] })),
       },
       {
         id: "k4",
@@ -293,7 +316,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         description: lt(""),
         showOnHome: true,
         order: 3,
-        skills: ["Git", "GitHub Actions"].map((n, i) => ({ id: `k4-${i}`, name: n, level: lt("") })),
+        skills: ["Git", "GitHub Actions"].map((n, i) => ({ id: `k4-${i}`, name: n, level: lt(""), focuses: ["software"] })),
       },
     ],
   };

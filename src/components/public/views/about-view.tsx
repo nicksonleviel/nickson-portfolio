@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
@@ -12,6 +11,7 @@ import { HeroPanel } from "../hero";
 import { Eyebrow, Section } from "../section";
 import { SkillsGrid } from "../skills-grid";
 import { educationItems, experienceItems, Timeline } from "../timeline";
+import { SiteLink } from "../site-link";
 export function AboutView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "about");
   const s = getT(locale, "sections");
@@ -59,14 +59,14 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
           <Reveal immediate delay={0.1}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild className="rounded-full">
-                <Link href={buildHref(base, locale, "/projects")}>
+                <SiteLink href={buildHref(base, locale, "/projects")}>
                   {t("viewWork")}
                   <ArrowRight />
-                </Link>
+                </SiteLink>
               </Button>
               {secondary && (
                 <Button asChild variant="secondary" className="rounded-full">
-                  <Link href={buildHref(base, locale, secondary.href)}>{secondary.label}</Link>
+                  <SiteLink href={buildHref(base, locale, secondary.href)}>{secondary.label}</SiteLink>
                 </Button>
               )}
             </div>

@@ -1,7 +1,7 @@
 import { loadAdminData } from "@/lib/auth/admin-data";
 import { emptySeoEntry } from "@/lib/content/defaults";
 import { uid } from "@/lib/utils";
-import type { Project } from "@/lib/validation/content";
+import { emptyAppShowcase, type Project } from "@/lib/validation/content";
 import { PageHeading } from "@/components/admin/ui";
 import { ProjectEditor } from "@/features/projects/project-editor";
 
@@ -30,6 +30,8 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/admin
     seo: emptySeoEntry(),
     thumbnail: null,
     sections: [],
+    focuses: [],
+    app: emptyAppShowcase(),
   };
   return (
     <>
@@ -37,7 +39,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/admin
         title={side ? "New side project" : "New project"}
         description="Starts hidden. Make it visible and publish when it is ready."
       />
-      <ProjectEditor initial={blank} isNew media={media} categories={categories} />
+      <ProjectEditor initial={blank} isNew media={media} categories={categories} focuses={draft.siteConfig.focuses} />
     </>
   );
 }

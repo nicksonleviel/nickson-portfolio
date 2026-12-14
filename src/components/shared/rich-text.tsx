@@ -29,7 +29,7 @@ function renderText(node: RichNode, key: string): ReactNode {
           <a
             href={href}
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="link-underline text-accent-text"
+            className="link-marker text-accent-text"
           >
             {out}
           </a>

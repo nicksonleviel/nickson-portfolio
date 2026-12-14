@@ -38,9 +38,10 @@ export function videoPoster(url: string, width = 1280): string {
   return withTransform(url, `so_0,f_jpg,q_auto,w_${width},c_limit`).replace(/\.[a-z0-9]+$/i, ".jpg");
 }
 
-/** Responsive, compressed video delivery. */
+/** Compressed video delivery, always as MP4. iPhone screen recordings (MOV) do not play in every browser. */
 export function videoSrc(url: string, width = 1280): string {
-  return withTransform(url, `q_auto,w_${width},c_limit`);
+  if (!isCloudinaryUrl(url)) return url;
+  return withTransform(url, `q_auto,w_${width},c_limit`).replace(/\.[a-z0-9]+$/i, ".mp4");
 }
 
 /**

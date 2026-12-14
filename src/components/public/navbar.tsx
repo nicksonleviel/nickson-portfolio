@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,6 +9,8 @@ import type { Locale } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
 import { LanguageSwitch } from "./language-switch";
 import { ThemeToggle } from "./theme-toggle";
+import { SlidingPill } from "./sliding-pill";
+import { SiteLink } from "./site-link";
 
 export type NavbarLabels = {
   primary: string;
@@ -45,6 +46,7 @@ export function Navbar({
   const pathname = usePathname();
   const current = stripLocale(base, pathname);
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<NavKey | null>(null);
   const open = openPath === pathname;
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -58,9 +60,10 @@ export function Navbar({
   const isActive = (path: string) => (path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`));
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+    // layoutRoot: the header does not scroll with the page, so its pill is measured inside the header.
+    <motion.header layoutRoot className="site-header sticky top-0 z-40 px-3 pt-3 sm:px-4">
       <div className="glass relative mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-3 rounded-full pl-2 pr-2.5">
-        <Link
+        <SiteLink
           href={buildHref(base, locale, "/")}
           className="group flex items-center gap-2.5 rounded-full pr-3"
           aria-label={`${brandName} - ${labels.home}`}
@@ -72,24 +75,26 @@ export function Navbar({
             {monogram}
           </span>
           <span className="hidden max-w-40 truncate text-sm font-semibold tracking-tight text-foreground sm:inline">{brandName}</span>
-        </Link>
+        </SiteLink>
 
         <nav aria-label={labels.primary} className="hidden md:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
             {items.map((item) => {
               const active = isActive(item.path);
               return (
-                <li key={item.key}>
-                  <Link
+                <li key={item.key} onMouseEnter={() => setHovered(item.key)}>
+                  <SiteLink
                     href={buildHref(base, locale, item.path)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative inline-flex h-9 items-center rounded-full px-3.5 text-[0.8125rem] transition-colors duration-[var(--duration-fast)]",
-                      active ? "font-semibold text-foreground" : "text-muted hover:text-foreground",
+                      "press relative inline-flex h-9 items-center rounded-full px-3.5 text-[0.8125rem]",
+                      active ? "font-medium text-foreground" : "text-muted hover:text-foreground",
                     )}
                   >
+                    {active && <SlidingPill id="nav-active" className="bg-elevated" />}
+                    {!active && hovered === item.key && <SlidingPill id="nav-hover" className="bg-[var(--glass-border)]" />}
                     <span className="relative">{item.label}</span>
-                  </Link>
+                  </SiteLink>
                 </li>
               );
             })}
@@ -103,7 +108,7 @@ export function Navbar({
           )}
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-full text-foreground transition-colors hover:bg-elevated md:hidden"
+            className="press grid size-10 place-items-center rounded-full text-foreground hover:bg-elevated md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? labels.closeMenu : labels.menu}
@@ -132,7 +137,7 @@ export function Navbar({
                   const active = isActive(item.path);
                   return (
                     <li key={item.key}>
-                      <Link
+                      <SiteLink
                         href={buildHref(base, locale, item.path)}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setOpenPath(null)}
@@ -143,7 +148,7 @@ export function Navbar({
                       >
                         {item.label}
                         {active && <span aria-hidden className="size-1.5 rounded-full bg-accent" />}
-                      </Link>
+                      </SiteLink>
                     </li>
                   );
                 })}
@@ -152,6 +157,6 @@ export function Navbar({
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

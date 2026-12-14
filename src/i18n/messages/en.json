@@ -22,6 +22,23 @@
     "primary": "Primary",
     "domain": "Domain"
   },
+  "phone": {
+    "label": "Interactive phone with my projects",
+    "hint": "Tap an app",
+    "stack": "Stack",
+    "contact": "Contact",
+    "close": "Close app",
+    "caseStudy": "View case study",
+    "nextScreen": "Next screen",
+    "writeEmail": "Write an email",
+    "copyEmail": "Copy address",
+    "copied": "Email copied",
+    "copyFailed": "Could not copy",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode",
+    "lightOn": "Light mode",
+    "darkOn": "Dark mode"
+  },
   "sections": {
     "featured": "Selected work",
     "featuredTitle": "Featured projects",
@@ -42,6 +59,15 @@
     "stackTitle": "Core stack",
     "stackFilter": "Filter stack by category",
     "connect": "Experience & connect"
+  },
+  "app": {
+    "preview": "App preview",
+    "demo": "Demo video",
+    "appStore": "View on the App Store",
+    "testFlight": "Try it on TestFlight",
+    "screenshot": "Screenshot {number} of {total}",
+    "previous": "Scroll back",
+    "next": "Scroll forward"
   },
   "projects": {
     "eyebrow": "Published archive",
@@ -105,7 +131,11 @@
     "phone": "Phone",
     "location": "Location",
     "availability": "Availability",
-    "empty": "Contact details will be added soon."
+    "empty": "Contact details will be added soon.",
+    "copyEmail": "Copy email address",
+    "copyPhone": "Copy phone number",
+    "copied": "Copied",
+    "copyFailed": "Could not copy"
   },
   "footer": {
     "rights": "All rights reserved.",

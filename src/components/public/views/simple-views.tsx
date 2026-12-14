@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Download, FileText } from "lucide-react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
 import { EmptyState, PageHeader } from "../section";
+import { SiteLink } from "../site-link";
 
 export function ResumeView({ content, locale }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "resume");
@@ -71,7 +71,7 @@ export function ContactView({ content, locale, base }: { content: ContentSnapsho
         ) : (
           <EmptyState title={t("empty")}>
             <Button asChild variant="secondary">
-              <Link href={buildHref(base, locale, "/")}>{getT(locale, "notFound")("home")}</Link>
+              <SiteLink href={buildHref(base, locale, "/")}>{getT(locale, "notFound")("home")}</SiteLink>
             </Button>
           </EmptyState>
         )}
@@ -95,7 +95,7 @@ export function NotFoundView({ locale, base }: { locale: Locale; base: RouteBase
     <div className="container-narrow grid min-h-[60dvh] place-items-center py-20">
       <EmptyState title={t("title")} body={t("body")}>
         <Button asChild variant="secondary">
-          <Link href={buildHref(base, locale, "/")}>{t("home")}</Link>
+          <SiteLink href={buildHref(base, locale, "/")}>{t("home")}</SiteLink>
         </Button>
       </EmptyState>
     </div>

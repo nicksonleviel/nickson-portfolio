@@ -202,13 +202,94 @@
   .link-underline {
     background-image: linear-gradient(currentColor, currentColor);
     background-repeat: no-repeat;
-    background-position: 0 100%;
+    /* Grows from the left, leaves to the right. */
+    background-position: 100% 100%;
     background-size: 0% 1px;
-    transition: background-size var(--duration-base) var(--ease-out);
+    transition:
+      background-size var(--duration-slow) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
   .link-underline:hover,
-  .link-underline:focus-visible {
+  .link-underline:focus-visible,
+  .group:hover > .link-underline {
+    background-position: 0 100%;
     background-size: 100% 1px;
+  }
+
+  /* Links inside running text are always underlined. On hover the line fills up like a marker. */
+  .link-marker {
+    background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0%;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: background-size var(--duration-base) var(--ease-out);
+  }
+  .link-marker:hover,
+  .link-marker:focus-visible {
+    background-size: 100% 100%;
+  }
+
+  /* Soft light behind the page that follows a mouse. pointer-effects.tsx moves it. */
+  .pointer-glow {
+    position: fixed;
+    left: -20rem;
+    top: -20rem;
+    width: 40rem;
+    height: 40rem;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    /* Full-strength color, faded by opacity: a gradient of faint colors shows a dark ring at its edge. */
+    background: radial-gradient(closest-side, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent) 50%, transparent);
+    transition:
+      translate 500ms var(--ease-out),
+      opacity 600ms var(--ease-out);
+  }
+  .pointer-glow[data-on] {
+    opacity: 0.1;
+  }
+
+  /* Cards that lean towards the mouse. The outer element keeps its shape, so the edges never flicker. */
+  .tilt-body {
+    transition:
+      transform 500ms var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  [data-tilt] .tilt-body {
+    transform: perspective(1000px) rotateX(calc(var(--tilt-x, 0) * var(--tilt-max))) rotateY(calc(var(--tilt-y, 0) * var(--tilt-max)));
+  }
+  [data-tilting] .tilt-body {
+    transition-duration: 180ms, var(--duration-base), var(--duration-base);
+  }
+  .tilt-light {
+    opacity: 0;
+    background: radial-gradient(22rem circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--card-light), transparent 70%);
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+  [data-tilting] .tilt-light {
+    opacity: 1;
+  }
+
+  /* Hero phone (hero-phone.tsx) */
+  .phone-wallpaper {
+    background:
+      radial-gradient(90% 50% at 12% 4%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 75%),
+      radial-gradient(120% 60% at 110% 62%, color-mix(in srgb, var(--cool) 26%, transparent), transparent 75%),
+      radial-gradient(80% 40% at 10% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 75%),
+      var(--surface);
+  }
+  /* A project without an icon: --tile (0 to 3) makes neighbours look different. */
+  .phone-tile {
+    color: var(--accent-foreground);
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklab, var(--accent), var(--cool) calc(var(--tile) * 18%)),
+      color-mix(in oklab, var(--accent), var(--accent-foreground) calc(var(--tile) * 6% + 4%))
+    );
   }
 
   /* Subtle technical background layers (toggled via html[data-grid], [data-texture]) */
@@ -280,6 +361,76 @@ html.theme-switching *::after {
     stroke var(--duration-slow) var(--ease-in-out) !important;
 }
 
+/*
+ * Springy press for buttons and pills: down fast, back with a small overshoot.
+ * Outside the layers on purpose, so it owns the whole transition of the control.
+ */
+.press {
+  transition:
+    scale 420ms var(--ease-spring),
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+.press:active {
+  scale: 0.95;
+  transition-duration: 90ms, var(--duration-base);
+}
+[data-motion="off"] .press:active {
+  scale: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    scale: none;
+  }
+}
+
+/* Project card to project page (project-image-transition.tsx). The header stays where it is. */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition {
+  /* Clicks reach the page while the animation runs. */
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 440ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Entrance for content at the top of a page. CSS only, so it never waits for JavaScript. */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(var(--rise-distance, 12px)); }
@@ -288,7 +439,11 @@ html.theme-switching *::after {
 .rise-in {
   animation: rise-in var(--rise-duration, 320ms) var(--ease-out) both;
 }
+[data-motion="subtle"] {
+  --tilt-max: 1.25deg;
+}
 [data-motion="normal"] {
+  --tilt-max: 3deg;
   --rise-distance: 24px;
   --rise-duration: 560ms;
 }
