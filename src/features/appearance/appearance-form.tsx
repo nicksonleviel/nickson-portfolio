@@ -201,15 +201,14 @@ export function AppearanceForm({ initial }: { initial: Appearance }) {
             <div className="grid gap-x-4 pt-2 sm:grid-cols-2">
               <Field label="Animation intensity" htmlFor="motion" hint="Visitors who prefer reduced motion always get minimal animation.">
                 <Select id="motion" value={value.motion} onChange={(e) => set({ motion: e.target.value as Appearance["motion"] })}>
-                  <option value="off">Off (no decorative motion)</option>
+                  <option value="off">Off (no reveals or decorative motion)</option>
                   <option value="subtle">Subtle</option>
-                  <option value="normal">Normal</option>
+                  <option value="normal">Normal (longer, more visible)</option>
                 </Select>
               </Field>
               <Field label="Hero visual" htmlFor="hero-visual">
-                <Select id="hero-visual" value={value.heroVisual} onChange={(e) => set({ heroVisual: e.target.value as Appearance["heroVisual"] })}>
+                <Select id="hero-visual" value={value.heroVisual === "none" ? "none" : "nodes"} onChange={(e) => set({ heroVisual: e.target.value as Appearance["heroVisual"] })}>
                   <option value="nodes">Technical illustration</option>
-                  <option value="grid">Technical illustration (grid emphasis)</option>
                   <option value="none">None</option>
                 </Select>
               </Field>

@@ -40,7 +40,7 @@ export function ProjectView({
             {t("back")}
           </Link>
 
-          <Reveal>
+          <Reveal immediate>
             <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
             <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4vw+1rem,3.75rem)] font-medium leading-[1.05] tracking-[-0.035em] text-balance">
               {loc(project.title, locale)}

@@ -17,7 +17,8 @@ export function buildHref(base: RouteBase, locale: Locale, path: string = "/"): 
 export function stripLocale(base: RouteBase, pathname: string): string {
   let p = pathname;
   if (base === "preview") p = p.replace(/^\/admin\/preview\/(en|id)/, "");
-  else p = p.replace(/^\/id(?=\/|$)/, "");
+  // English is served without a prefix, but prerendered pages see their internal "/en" path.
+  else p = p.replace(/^\/(en|id)(?=\/|$)/, "");
   return p === "" ? "/" : p;
 }
 

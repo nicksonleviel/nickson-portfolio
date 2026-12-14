@@ -35,7 +35,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
     <>
       <section className="container-page grid gap-10 pb-14 pt-12 sm:pt-16 lg:grid-cols-2 lg:gap-14">
         <div className="flex flex-col justify-center">
-          <Reveal>
+          <Reveal immediate>
             <Eyebrow className="mb-5">{t("eyebrowFull")}</Eyebrow>
             <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
               {loc(profile.title, locale) || t("title")}
@@ -48,7 +48,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
             </h1>
           </Reveal>
           {bio.length > 0 && (
-            <Reveal delay={0.05} className="mt-6 space-y-4">
+            <Reveal immediate delay={0.05} className="mt-6 space-y-4">
               {bio.map((para, i) => (
                 <p key={i} className="prose-measure text-[0.9375rem] leading-[1.75] text-muted sm:text-base">
                   {para}
@@ -56,7 +56,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
               ))}
             </Reveal>
           )}
-          <Reveal delay={0.1}>
+          <Reveal immediate delay={0.1}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild className="rounded-full">
                 <Link href={buildHref(base, locale, "/projects")}>
@@ -73,7 +73,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
           </Reveal>
         </div>
         {showVisual && (
-          <Reveal delay={0.1} className="h-full">
+          <Reveal immediate delay={0.1} className="h-full">
             <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[26rem]" />
           </Reveal>
         )}

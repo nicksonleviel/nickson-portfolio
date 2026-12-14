@@ -62,7 +62,7 @@ export function PageHeader({ eyebrow, title, lead }: { eyebrow: string; title: s
   return (
     <header>
       <div className="container-page pb-8 pt-12 sm:pt-16">
-        <Reveal>
+        <Reveal immediate>
           <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
           <h1 className="heading-xl max-w-3xl text-[clamp(2rem,3.5vw+0.5rem,3rem)]">{title}</h1>
           {lead && <p className="prose-measure mt-4 text-base leading-relaxed text-muted">{lead}</p>}

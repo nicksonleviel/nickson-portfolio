@@ -16,7 +16,7 @@ import type {
   VersionMeta,
 } from "@/lib/validation/content";
 import { contentSnapshotSchema } from "@/lib/validation/content";
-import { toPublishedSnapshot } from "@/services/publishing";
+import { projectsKeptOnDiscard, toPublishedSnapshot } from "@/services/publishing";
 import type { AnalyticsReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 import {
   assertDocId,
@@ -251,12 +251,17 @@ function build(): Repositories {
       if (!active) return;
       const base = draftRoot(db());
       const ops: ((batch: WriteBatch) => void)[] = [];
+      // Write the live content first, then remove what is left over, so a failure part-way never leaves the draft empty.
+      ops.push(...snapshotOps(base, active.content));
       for (const list of LISTS) {
         const existing = await base.collection(list).get();
-        for (const d of existing.docs) ops.push((b) => b.delete(d.ref));
+        const keep = new Set(active.content[list].map((entry) => entry.id));
+        if (list === "projects") {
+          const drafts = existing.docs.map((d) => ({ id: d.id, visibility: d.get("visibility") as unknown }));
+          for (const p of projectsKeptOnDiscard(drafts, active.content.projects)) keep.add(p.id);
+        }
+        for (const d of existing.docs) if (!keep.has(d.id)) ops.push((b) => b.delete(d.ref));
       }
-      ops.push(...snapshotOps(base, active.content));
-      // Deletes and writes target the same paths, so they must be applied in order.
       await commitInChunks(db(), ops);
     },
 
@@ -389,7 +394,8 @@ function build(): Repositories {
         topProjects: rank(projects, (slug, views) => ({ slug, views }), 5),
         synthetic: false,
       } satisfies AnalyticsReport;
-    },  };
+    },
+  };
 }
 
 let repo: Repositories | undefined;

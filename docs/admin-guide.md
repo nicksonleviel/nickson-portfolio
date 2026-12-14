@@ -75,7 +75,7 @@ Website name, the analytics switch and the privacy notice. Use **Insert suggeste
 - **Publish** (also in the top bar) validates the draft, writes a new version, verifies it, and only then makes it live.
 - **Hidden projects are left out** of the published version.
 - **Version history** lists every published version. **Restore** makes one live immediately.
-- **Discard draft** resets the draft to the live version. This cannot be undone.
+- **Discard draft** resets the draft to the live version. Unpublished edits and new visible projects are lost, and this cannot be undone. Hidden projects that are not live are kept.
 
 If a publish fails, the live site is not changed and the failed attempt is not listed.
 

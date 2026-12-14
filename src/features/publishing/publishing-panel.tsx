@@ -94,7 +94,7 @@ export function PublishingPanel({
             destructive
             pending={pending}
             title="Discard all draft changes?"
-            description="The draft is reset to the live version. Unpublished edits are lost and cannot be recovered."
+            description="The draft is reset to the live version. Unpublished edits and new visible projects are lost and cannot be recovered. Hidden projects that are not live are kept."
             confirmLabel="Discard changes"
             onConfirm={() => {
               run(() => discardDraftAction(), { success: "Draft reset to the live version" });

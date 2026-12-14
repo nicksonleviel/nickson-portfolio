@@ -73,7 +73,10 @@ If the Firebase server variables are missing, the admin answers 404 in productio
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npx tsc --noEmit` | TypeScript check |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit and authorization tests |
+| `npm run test:firestore` | Publish and rollback tests on the Firestore emulator |
+| `npm run test:e2e` | Browser smoke checks |
 
 ## Project structure
 
@@ -91,6 +94,7 @@ src/
   services/                 publishing rules, published content reader
   i18n/                     interface text in English and Indonesian
   styles/tokens.css         every color and spacing token
+tests/                      unit, firestore (emulator) and e2e (browser) tests
 ```
 
 Rules the code follows: components do not touch the database, services hold business rules, repositories hold data access, Zod schemas validate every write and every read, and server-only modules start with `import "server-only"`.
@@ -117,15 +121,17 @@ Details are in [docs/admin-guide.md](docs/admin-guide.md).
 
 ## Testing
 
-Automated tests were intentionally left out of this project. The behaviour was checked by hand and with temporary scripts during development, including sign-in, authorization, draft saving, publishing, rollback, a failed publish, signed uploads and deletion, and responsive layouts. If you add automated tests later, good starting points are the publishing flow (`src/repositories/firestore`), the authorization boundary (`src/lib/auth`) and the analytics path rules (`src/lib/analytics/paths.ts`).
+| Command | What it checks | Needs |
+|---|---|---|
+| `npm test` | Authorization on every server action, sign-in, the admin gate, analytics path rules, publish validation, and that already stored content still loads | nothing |
+| `npm run test:firestore` | Publish, failed publish, rollback, discard draft and the Firestore rules, against a local emulator | Java 11 or newer |
+| `npm run test:e2e` | A few pages in a real browser on the sample data, including publish and rollback from the dashboard | `npx playwright install chromium` once. Stop `npm run dev` first |
 
-Before every deployment run:
+None of them can reach your real Firebase or Cloudinary account.
 
-```powershell
-npx tsc --noEmit
-npm run lint
-npm run build
-```
+GitHub Actions runs the type check, lint, all tests and a build on every push (`.github/workflows/ci.yml`). It needs no secrets.
+
+**Adding a content field:** stored content is validated on every read, so a new field must have a default in `src/lib/validation/content.ts`. Otherwise the live site and every old version stop loading. `tests/unit/content-compatibility.test.ts` guards this.
 
 ## Known limits
 

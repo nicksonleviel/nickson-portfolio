@@ -16,13 +16,13 @@ export const PAGE_PATHS: Record<SeoPage, string> = { home: "/", projects: "/proj
 
 /**
  * Turns a browser path into a counter. Query strings and fragments are dropped,
- * the "/id" language prefix is removed (both languages count together), and the
+ * the "/en" or "/id" language prefix is removed (both languages count together), and the
  * admin area is never accepted. Returns null for anything that is not a public page.
  */
 export function resolveView(rawPath: string): ViewTarget | null {
   if (typeof rawPath !== "string" || rawPath.length > 200 || !rawPath.startsWith("/")) return null;
   let path = rawPath.split(/[?#]/)[0].replace(/\/+$/, "");
-  path = path.replace(/^\/id(?=\/|$)/, "");
+  path = path.replace(/^\/(en|id)(?=\/|$)/, "");
   if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api")) return null;
 
   if (path in FIXED) return { page: FIXED[path] };
