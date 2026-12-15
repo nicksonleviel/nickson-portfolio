@@ -6,21 +6,24 @@ import { getT } from "@/i18n/messages";
 import { videoPoster, videoSrc } from "@/lib/cloudinary/urls";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/shared/media-image";
+import { screenFit } from "./screen-fit";
 import { ScrollStrip } from "./scroll-strip";
 
-/** Screen shape when the file's size is unknown, and the corner radius as a share of the short side. */
+/** Portrait screen shape (width / height), and the corner radius as a share of the short side. */
 const DEVICES: Record<AppDevice, { ratio: number; radius: number }> = {
   iphone: { ratio: 1179 / 2556, radius: 12 },
   ipad: { ratio: 3 / 4, radius: 4.5 },
 };
 
-/**
- * A plain device around one screen. The frame takes the shape of the file, so
- * nothing is cropped: portrait, landscape and older screen sizes all fit.
- */
+/** The device is turned on its side for files that are wider than tall. */
+const isLandscape = (media: MediaRef) => !!media.width && !!media.height && media.width > media.height;
+
+const screenRatio = (device: AppDevice, media: MediaRef) => (isLandscape(media) ? 1 / DEVICES[device].ratio : DEVICES[device].ratio);
+
+/** A plain device around one screen. It always keeps the shape of a real iPhone or iPad, whatever the shape of the file. */
 function DeviceFrame({ device, media, children }: { device: AppDevice; media: MediaRef; children: ReactNode }) {
-  const { ratio: fallback, radius } = DEVICES[device];
-  const ratio = media.width && media.height ? media.width / media.height : fallback;
+  const { radius } = DEVICES[device];
+  const ratio = screenRatio(device, media);
   // Percentages of border-radius are relative to each side, so the corners stay round in both directions.
   const corners = (r: number) => (ratio < 1 ? `${r}% / ${r * ratio}%` : `${r / ratio}% / ${r}%`);
   // Landscape screens are as wide as a portrait one is tall, within the width of the page.
@@ -106,7 +109,7 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
           return (
             <li key={shot.id} className="shrink-0 snap-start">
               <DeviceFrame device={device} media={shot}>
-                <MediaImage media={{ ...shot, alt: { en: alt, id: alt } }} locale={locale} sizes={device === "ipad" ? "(min-width: 640px) 34rem, 78vw" : "(min-width: 640px) 16rem, 60vw"} className="absolute inset-0" />
+                <MediaImage media={{ ...shot, alt: { en: alt, id: alt } }} locale={locale} sizes={isLandscape(shot) ? "(min-width: 640px) 34rem, 78vw" : device === "ipad" ? "(min-width: 640px) 26rem, 78vw" : "(min-width: 640px) 16rem, 60vw"} className={`absolute inset-0 ${screenFit(shot, screenRatio(device, shot))}`} />
               </DeviceFrame>
             </li>
           );

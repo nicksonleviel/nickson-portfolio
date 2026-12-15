@@ -44,7 +44,7 @@ Warnings, such as missing Indonesian text, do not block publishing.
 - **Case study tab:** add, reorder, hide and delete sections. Each section holds blocks: rich text, code, metrics, links, image, gallery and video. Only sections with content are shown publicly.
 - **Focus** (Details tab): the roles this project is most relevant for. See Focus views below.
 - **App showcase tab:** for iPhone and iPad apps. App Store link, TestFlight link, app icon, screenshots, device frame and demo video, all optional. Upload the screenshots and the video in the **Media library** first, and write their alt text there before choosing them. Use plain screenshots with no device around them.
-  - The project page shows the demo video first, then the screenshots in your order, each in a device frame with its own shape. Nothing is cropped.
+  - The project page shows the demo video first, then the screenshots in your order, each in a frame with the shape of a real iPhone or iPad. An image or video with another shape is shown whole, in the centre. Files that are wider than tall turn the frame on its side by themselves.
   - The store buttons appear under the project summary.
   - With an **App Store link**, Safari on iPhone and iPad also shows Apple's Smart App Banner at the top of that project page. TestFlight apps cannot have one.
   - Anything left empty is simply not shown. A project with screenshots but no thumbnail skips the placeholder image.
@@ -87,7 +87,7 @@ The admin itself always uses the default dark theme. Appearance changes follow t
 **Hero visual > Interactive phone** shows a small working phone on the home page. Each visible project is an app on it, in your project order, up to eight. With a focus link, the matching projects come first.
 - **App icon:** add it in the project's App showcase tab. Without one, the phone shows the first letters of the title. The name under the icon is the project title, so short titles look best.
 - **Inside an app:** iPhone screenshots fill the screen (the first five). Other projects show the thumbnail, the summary and the technologies. Every app links to its case study.
-- **Dock:** your skills, your email and social links, and the light or dark switch when visitors may change it.
+- **Dock:** your skills, your email, phone number and social links, and a light or dark switch for the phone only, when visitors may change the mode. The switch in the navigation bar changes both.
 - **Portrait:** it appears small at the top of the phone. The About page keeps the large one.
 
 ### SEO

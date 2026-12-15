@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { buildHref, stripLocale, type RouteBase } from "@/lib/i18n/routes";
+import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { LOCALES, type Locale } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
 import { SiteLink } from "./site-link";
@@ -12,15 +11,15 @@ const NAMES: Record<Locale, string> = { en: "English", id: "Bahasa Indonesia" };
 export function LanguageSwitch({
   locale,
   base,
+  path,
   labels,
 }: {
   locale: Locale;
   base: RouteBase;
+  /** The current page, without the language. */
+  path: string;
   labels: { language: string; switchTo: string };
 }) {
-  const pathname = usePathname();
-  const path = stripLocale(base, pathname);
-
   return (
     <div role="group" aria-label={labels.language} className="flex h-8 items-center rounded-full border border-[var(--glass-border)] bg-background/60 p-0.5 font-mono text-[0.6875rem] uppercase tracking-wider">
       {LOCALES.map((l) => {

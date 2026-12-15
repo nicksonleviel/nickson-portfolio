@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { SlidingPill } from "./sliding-pill";
 
@@ -33,7 +32,7 @@ export function SectionIndex({ sections, label }: { sections: { id: string; titl
 
   return (
     <nav aria-label={label} className="hidden lg:block">
-      <motion.ol layoutRoot className="sticky top-28 space-y-0.5 border-l border-border">
+      <ol data-pill-group className="sticky top-28 space-y-0.5 border-l border-border">
         {sections.map((s, i) => {
           const on = s.id === active;
           return (
@@ -53,7 +52,7 @@ export function SectionIndex({ sections, label }: { sections: { id: string; titl
             </li>
           );
         })}
-      </motion.ol>
+      </ol>
     </nav>
   );
 }

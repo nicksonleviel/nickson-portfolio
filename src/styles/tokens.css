@@ -151,6 +151,15 @@
   --duration-base: 240ms;
   --duration-slow: 320ms;
 
+  /* Device frames are the same in every theme, like a real phone. */
+  --device-body: #0b0c0d;
+  --device-edge: #4a4e52;
+}
+
+/* Colors made from the tokens above. Repeated for every element with its own mode (the hero phone,
+   the draft preview), because a variable is worked out where it is declared. */
+:root,
+[data-mode] {
   /* Liquid glass material. Fills are derived from the active preset, so
      every preset and mode gets a matching glass without new literals. */
   --glass-blur: 22px;
@@ -170,10 +179,6 @@
   /* Ambient light behind the glass, so there is something to refract. */
   --ambient-a: color-mix(in srgb, var(--accent) 10%, transparent);
   --ambient-b: color-mix(in srgb, var(--cool) 12%, transparent);
-
-  /* Device frames are the same in every theme, like a real phone. */
-  --device-body: #0b0c0d;
-  --device-edge: #4a4e52;
 
   /* Derived surfaces (still token-driven, no literals) */
   --border-subtle: color-mix(in srgb, var(--border) 60%, transparent);

@@ -348,11 +348,11 @@
   }
 }
 
-/* Applied briefly by the theme toggle so color changes animate smoothly */
-html.theme-switching,
-html.theme-switching *,
-html.theme-switching *::before,
-html.theme-switching *::after {
+/* Applied briefly to <html> by the theme toggle, and to the hero phone by its own, so color changes animate smoothly */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
   transition:
     background-color var(--duration-slow) var(--ease-in-out),
     color var(--duration-slow) var(--ease-in-out),

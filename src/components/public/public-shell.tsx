@@ -1,11 +1,11 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
 import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { getT } from "@/i18n/messages";
 import type { RouteBase } from "@/lib/i18n/routes";
 import { PageViewBeacon } from "@/features/analytics/page-view-beacon";
 import { MotionLevelProvider } from "@/components/shared/reveal";
 import { Footer } from "./footer";
-import { Navbar } from "./navbar";
+import { Navbar, NavbarView } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
 import { PointerEffects } from "./pointer-effects";
 import { FocusTracker } from "./site-link";
@@ -32,6 +32,27 @@ export function PublicShell({
   const { profile, siteConfig } = content;
   const name = profile.fullName.trim() || siteConfig.siteName;
   const appearance = siteConfig.appearance;
+  const navbar: ComponentProps<typeof Navbar> = {
+    locale,
+    base,
+    brandName: name,
+    monogram: monogram(name),
+    items: visibleNav(content, locale),
+    showThemeToggle: appearance.allowVisitorToggle && base === "public",
+    defaultMode: appearance.mode,
+    labels: {
+      primary: t("primary"),
+      menu: t("menu"),
+      closeMenu: t("closeMenu"),
+      home: t("home"),
+      language: t("language"),
+      // Keeps the {language} placeholder: the client fills it per target language.
+      switchTo: t("switchTo", { language: "{language}" }),
+      theme: t("theme"),
+      themeLight: t("themeLight"),
+      themeDark: t("themeDark"),
+    },
+  };
 
   return (
     <MotionLevelProvider level={appearance.motion}>
@@ -47,29 +68,9 @@ export function PublicShell({
           {t("skip")}
         </a>
 
-        {/* usePathname() is runtime data on routes that are not prerendered, so it streams in behind a same-height placeholder. */}
-        <Suspense fallback={<div aria-hidden className="h-[var(--nav-height)]" />}>
-        <Navbar
-          locale={locale}
-          base={base}
-          brandName={name}
-          monogram={monogram(name)}
-          items={visibleNav(content, locale)}
-          showThemeToggle={appearance.allowVisitorToggle && base === "public"}
-          defaultMode={appearance.mode}
-          labels={{
-            primary: t("primary"),
-            menu: t("menu"),
-            closeMenu: t("closeMenu"),
-            home: t("home"),
-            language: t("language"),
-            // Keeps the {language} placeholder: the client fills it per target language.
-            switchTo: t("switchTo", { language: "{language}" }),
-            theme: t("theme"),
-            themeLight: t("themeLight"),
-            themeDark: t("themeDark"),
-          }}
-        />
+        {/* usePathname() is runtime data on routes that are not prerendered, so the marked page streams in. Until then, and without JavaScript, the same links are there. */}
+        <Suspense fallback={<NavbarView {...navbar} />}>
+          <Navbar {...navbar} />
         </Suspense>
 
         <Suspense fallback={null}>

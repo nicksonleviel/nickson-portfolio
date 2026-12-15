@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Contrast } from "lucide-react";
 
 export const MODE_STORAGE_KEY = "portfolio-mode";
@@ -60,5 +60,21 @@ export function ThemeToggle({
   );
 }
 
-/** Runs before paint to apply the visitor's saved choice without a flash. */
-export const MODE_INIT_SCRIPT = `try{var m=localStorage.getItem("${MODE_STORAGE_KEY}");if(m==="dark"||m==="light"){document.documentElement.setAttribute("data-mode",m)}}catch(e){}`;
+const MODE_INIT_SCRIPT = `try{var m=localStorage.getItem("${MODE_STORAGE_KEY}");if(m==="dark"||m==="light"){document.documentElement.setAttribute("data-mode",m)}}catch(e){}`;
+
+/**
+ * Applies the visitor's saved choice without a flash. The script runs before the first paint.
+ * Switching language builds a new `<html>` in the browser, where scripts do not run, so the effect does it there.
+ */
+export function SavedMode() {
+  useLayoutEffect(() => {
+    try {
+      const saved = localStorage.getItem(MODE_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-mode", saved);
+    } catch {
+      /* storage unavailable: the default mode stays */
+    }
+  }, []);
+  // React warns about scripts it creates in the browser, unless they are marked as plain text.
+  return <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />;
+}

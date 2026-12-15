@@ -20,9 +20,9 @@ Everything added to the portfolio in the seven phases, in plain language. To che
 
 | Kind | Count | What it covers |
 |---|---|---|
-| Unit | 184 | Rules, permissions, links, API output, old content still loading |
+| Unit | 186 | Rules, permissions, links, API output, old content still loading |
 | Firestore | 20 | Publishing, rollback and tracked links, on a local test database |
-| Browser | 16 | The site and admin in a real browser, with sample content |
+| Browser | 19 | The site and admin in a real browser, with sample content |
 
 **Bugs fixed**
 - **Discard draft** permanently deleted hidden projects. It now keeps them.
@@ -57,7 +57,7 @@ Everything added to the portfolio in the seven phases, in plain language. To che
 ## Phase 4: app showcase
 
 - **Store buttons** under the project summary, only for the links you filled in.
-- **App preview** with the demo video first, then your screenshots, in iPhone or iPad frames that fit each file without cropping.
+- **App preview** with the demo video first, then your screenshots, in frames with the shape of a real iPhone or iPad. Other image shapes are centred in the frame, and wide images turn it on its side.
 - **Smart App Banner** in Safari on iPhone and iPad, for projects with an App Store link. Apple offers none for TestFlight apps.
 - **All videos are delivered as MP4**, because iPhone recordings (MOV) do not play in every browser.
 
@@ -90,8 +90,8 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 
 - Your visible projects are its apps, up to eight, in your project order. With a focus link, matching projects come first.
 - Tapping an icon springs the app open. Close it with the bar at the bottom, a swipe up, or Escape.
-- iPhone screenshots fill the screen (the first five). Other projects show their thumbnail or icon, with the summary and technologies. Every app links to its case study.
-- The dock has your skills, your contact details and, when visitors may switch, light or dark mode.
+- iPhone screenshots fill the screen (the first five). Move between them with the arrows, or by dragging or swiping. Other projects show their thumbnail or icon, with the summary and technologies. Every app links to its case study.
+- The dock has your skills, your contact details (email, phone number and links) and, when visitors may switch, light or dark mode for the phone only. The switch in the navigation bar changes the whole site and the phone.
 - The pill at the top reacts: "Tap an app", the opened app, "Email copied", "Light mode".
 - The app icon is set on the project's **App showcase** tab. Without one, the phone shows the first letters of the title.
 
