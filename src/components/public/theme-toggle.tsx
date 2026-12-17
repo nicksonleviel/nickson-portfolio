@@ -1,7 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useSyncExternalStore } from "react";
-import { Contrast } from "lucide-react";
+import { useLayoutEffect, useSyncExternalStore, type MouseEvent } from "react";
+import { AnimatePresence, motion, useAnimate, useReducedMotionConfig } from "motion/react";
+import { Moon, Sun } from "lucide-react";
 
 export const MODE_STORAGE_KEY = "portfolio-mode";
 
@@ -19,16 +20,37 @@ export function useColorMode(defaultMode: "dark" | "light") {
     () => defaultMode,
   );
 
-  function toggle() {
+  /** `from` is the control that was used: the new colors spread out from it. */
+  function toggle(from?: HTMLElement | null) {
     const next = mode === "dark" ? "light" : "dark";
     const root = document.documentElement;
-    root.classList.add("theme-switching");
-    root.setAttribute("data-mode", next);
-    try {
-      localStorage.setItem(MODE_STORAGE_KEY, next);
-    } catch {
-      /* storage unavailable: the choice simply is not remembered */
+    const apply = () => {
+      root.setAttribute("data-mode", next);
+      try {
+        localStorage.setItem(MODE_STORAGE_KEY, next);
+      } catch {
+        /* storage unavailable: the choice simply is not remembered */
+      }
+    };
+
+    const still = root.getAttribute("data-motion") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) return apply();
+
+    // A circle of the new colors grows from the switch. Browsers without view transitions cross-fade instead.
+    if (from && typeof document.startViewTransition === "function") {
+      const box = from.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      root.style.setProperty("--wipe-x", `${x}px`);
+      root.style.setProperty("--wipe-y", `${y}px`);
+      root.style.setProperty("--wipe-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+      root.classList.add("theme-wipe");
+      const transition = document.startViewTransition(apply);
+      transition.finished.finally(() => root.classList.remove("theme-wipe"));
+      return;
     }
+    root.classList.add("theme-switching");
+    apply();
     window.setTimeout(() => root.classList.remove("theme-switching"), 350);
   }
 
@@ -47,15 +69,37 @@ export function ThemeToggle({
   labels: { light: string; dark: string };
 }) {
   const { mode, toggle } = useColorMode(defaultMode);
+  const [scope, animate] = useAnimate<HTMLSpanElement>();
+  const still = useReducedMotionConfig() ?? false;
+  const Icon = mode === "dark" ? Moon : Sun;
+
+  function onClick(e: MouseEvent<HTMLButtonElement>) {
+    toggle(e.currentTarget);
+    // A small squash, like a soft key being pressed and let go.
+    if (!still) animate(scope.current, { scaleX: [1, 1.22, 0.92, 1], scaleY: [1, 0.78, 1.08, 1] }, { duration: 0.5, ease: "easeOut" });
+  }
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={onClick}
       aria-label={mode === "dark" ? labels.light : labels.dark}
       className="press grid size-9 place-items-center rounded-full text-muted hover:bg-elevated hover:text-foreground"
     >
-      <Contrast className="size-4" aria-hidden />
+      <span ref={scope} className="grid size-5 place-items-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={mode}
+            initial={{ rotate: -90, scale: 0.3, opacity: 0, y: 6 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1, y: 0 }}
+            exit={{ rotate: 90, scale: 0.3, opacity: 0, y: -6 }}
+            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            className="grid place-items-center"
+          >
+            <Icon className="size-4" aria-hidden />
+          </motion.span>
+        </AnimatePresence>
+      </span>
     </button>
   );
 }

@@ -59,12 +59,17 @@ export function educationItems(content: ContentSnapshot, locale: Locale, homeOnl
     }));
 }
 
-/** Compact entry list used for experience and education: title and date on one line, hairline between entries. */
+/** Compact entry list used for experience and education: title and date on one line, space between entries instead of rules. */
 export function Timeline({ items, label }: { items: Item[]; label: string }) {
   return (
-    <ol aria-label={label} className="divide-y divide-border-subtle border-y border-border-subtle">
+    <ol aria-label={label} className="-mx-5 space-y-1">
       {items.map((item, i) => (
-        <Reveal as="li" key={item.id} delay={Math.min(i * 0.05, 0.2)} className="py-6">
+        <Reveal
+          as="li"
+          key={item.id}
+          delay={Math.min(i * 0.05, 0.2)}
+          className="rounded-xl px-5 py-6 transition-colors duration-[var(--duration-base)] hover:bg-[var(--glass-fill)]"
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h3 className="font-display text-lg font-medium leading-snug tracking-tight">{item.title}</h3>
             <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{item.range}</p>

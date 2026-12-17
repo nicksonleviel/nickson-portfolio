@@ -38,7 +38,7 @@ export function ScrollStrip({
   // "auto" follows the element's CSS scroll-behavior, which respects reduced motion.
   const move = (direction: 1 | -1) => ref.current?.scrollBy({ left: direction * ref.current.clientWidth * 0.7, behavior: "auto" });
   const button =
-    "grid size-10 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] text-foreground transition-colors duration-[var(--duration-fast)] hover:border-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-[var(--glass-border)]";
+    "grid size-10 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] text-foreground press hover:border-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-[var(--glass-border)]";
 
   return (
     <>
@@ -63,7 +63,7 @@ export function ScrollStrip({
           tabIndex={scrolls ? 0 : undefined}
           // Fades the side that has more to show.
           style={scrolls ? { maskImage: `linear-gradient(to right, ${edge.start ? "#000" : "transparent"}, #000 3rem, #000 calc(100% - 3rem), ${edge.end ? "#000" : "transparent"})` } : undefined}
-          className="scroll-thin -mx-3 mt-5 flex snap-x snap-proximity items-center gap-5 overflow-x-auto scroll-smooth scroll-px-3 rounded-xl px-3 pb-5 pt-2 motion-reduce:scroll-auto sm:gap-7"
+          className={`${scrolls ? "depth-strip " : ""}scroll-thin -mx-3 mt-5 flex snap-x snap-proximity items-center gap-5 overflow-x-auto scroll-smooth scroll-px-3 rounded-xl px-3 pb-5 pt-2 motion-reduce:scroll-auto sm:gap-7`}
         >
           {children}
         </ul>

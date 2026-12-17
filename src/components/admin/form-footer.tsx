@@ -26,9 +26,11 @@ export function FormFooter({
             Discard
           </Button>
         )}
-        <Button type="submit" size="sm" disabled={!dirty || pending}>
-          <Save />
-          {pending ? "Saving..." : label}
+        {/* While saving, the button itself becomes the progress bar. */}
+        <Button type="submit" size="sm" disabled={!dirty || pending} aria-busy={pending} className="relative overflow-hidden aria-busy:disabled:opacity-100">
+          {pending && <span aria-hidden className="button-progress absolute inset-0 bg-[color-mix(in_srgb,var(--accent-foreground)_22%,transparent)]" />}
+          <Save className="relative" />
+          <span className="relative">{pending ? "Saving..." : label}</span>
         </Button>
       </div>
     </div>

@@ -57,13 +57,15 @@ function build(opts: {
       siteName: opts.siteName || undefined,
       locale: locale === "id" ? "id_ID" : "en_US",
       alternateLocale: locale === "id" ? ["en_US"] : ["id_ID"],
-      images,
+      // Without an uploaded image the key stays out, so the generated opengraph-image.tsx is used.
+      ...(images && { images }),
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      // There is always a large image: the uploaded one, or the generated preview (X falls back to og:image).
+      card: "summary_large_image",
       title: opts.plainTitle,
       description: opts.description || undefined,
-      images: images?.map((i) => i.url),
+      ...(images && { images: images.map((i) => i.url) }),
     },
   };
 }

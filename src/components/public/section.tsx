@@ -33,7 +33,7 @@ export function Section({
   hideTitle?: boolean;
 }) {
   return (
-    <section id={id} aria-labelledby={headingId} className={cn("border-t border-border-subtle py-12 sm:py-14", className)}>
+    <section id={id} aria-labelledby={headingId} className={cn("py-12 sm:py-16", className)}>
       <div className="container-page">
         <Reveal>
           <div className={cn("flex items-center justify-between gap-4", hideTitle ? "mb-5" : "mb-3")}>

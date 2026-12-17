@@ -6,6 +6,17 @@ import { Check, Copy, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS = { idle: Copy, copied: Check, failed: X };
+
+/** A check mark that draws itself, stroke by stroke, inside a ring that closes around it. */
+function DrawnCheck() {
+  const draw = (delay: number, duration: number) => ({ pathLength: { delay, duration, ease: [0.65, 0, 0.35, 1] as const }, opacity: { delay, duration: 0.01 } });
+  return (
+    <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <motion.circle cx="12" cy="12" r="9.5" strokeOpacity={0.35} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={draw(0, 0.36)} />
+      <motion.path d="M7.5 12.5l3 3 6-6.5" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={draw(0.16, 0.3)} />
+    </svg>
+  );
+}
 const never = () => () => {};
 
 /** Copies a contact detail. It sits next to the normal link, which keeps working on its own. */
@@ -54,7 +65,7 @@ export function CopyButton({
             transition={{ type: "spring", stiffness: 520, damping: 26 }}
             className={cn("grid place-items-center", state === "copied" && "text-accent-text")}
           >
-            <Icon className="size-4" aria-hidden />
+            {state === "copied" ? <DrawnCheck /> : <Icon className="size-4" aria-hidden />}
           </motion.span>
         </AnimatePresence>
       </button>

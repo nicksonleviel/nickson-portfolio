@@ -502,3 +502,261 @@
 [data-motion="off"] .motion-decor {
   display: none;
 }
+
+/* A save button that fills from left to right while the request runs (form-footer.tsx). It slows down near the end instead of guessing. */
+.button-progress {
+  transform-origin: left;
+  animation: button-progress 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes button-progress {
+  from { scale: 0 1; }
+  to { scale: 0.92 1; }
+}
+
+/* Cards that rise a little towards the pointer, and settle back with a small spring. */
+.lift-card {
+  transition:
+    translate 420ms var(--ease-spring),
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+.lift-card:hover {
+  translate: 0 -3px;
+  box-shadow: 0 18px 36px -24px var(--shadow-color);
+}
+.lift-card:active {
+  translate: 0 0;
+  transition-duration: 90ms, var(--duration-base), var(--duration-base);
+}
+[data-motion="off"] .lift-card:hover {
+  translate: none;
+}
+
+/*
+ * Opening animation (site-intro.tsx). The monogram pops in as an app icon, opens into a small
+ * window onto the page, holds, then the window grows past the edges of the screen.
+ * Four panels and four corner pieces move apart: only translate, scale and opacity animate.
+ */
+.intro {
+  display: none;
+}
+html[data-intro] .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  /* A tap both skips the intro and reaches the page, so it is never lost. */
+  pointer-events: none;
+  container-type: size;
+  --r: 22px;
+  --tile: 76px;
+  --fw: min(36rem, 76cqw);
+  --fh: min(22rem, 44cqh);
+  --intro-t: 1.8s;
+}
+html[data-intro] {
+  --intro-delay: 0.62s;
+}
+.intro-panel {
+  background: var(--background);
+  animation: intro-panel var(--intro-t) both;
+}
+.intro-corner {
+  width: var(--r);
+  height: var(--r);
+  background: radial-gradient(circle at var(--at), transparent calc(var(--r) - 0.75px), var(--background) var(--r));
+  animation: intro-corner var(--intro-t) both;
+}
+/* Half the window's width (hw) and height (hh) at each stop: icon, small window, past the screen edges. */
+@keyframes intro-panel {
+  0%, 36% {
+    translate: calc(var(--px) * var(--tile) / 2) calc(var(--py) * var(--tile) / 2);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  56%, 64% {
+    translate: calc(var(--px) * var(--fw) / 2) calc(var(--py) * var(--fh) / 2);
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  92%, 100% {
+    translate: calc(var(--px) * (50cqw + var(--r))) calc(var(--py) * (50cqh + var(--r)));
+  }
+}
+@keyframes intro-corner {
+  0%, 36% {
+    translate: calc(var(--sx) * (50cqw - var(--tile) / 2)) calc(var(--sy) * (50cqh - var(--tile) / 2));
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  56%, 64% {
+    translate: calc(var(--sx) * (50cqw - var(--fw) / 2)) calc(var(--sy) * (50cqh - var(--fh) / 2));
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  92%, 100% {
+    translate: calc(var(--sx) * var(--r) * -1) calc(var(--sy) * var(--r) * -1);
+  }
+}
+.intro-tile {
+  position: absolute;
+  left: calc(50% - var(--tile) / 2);
+  top: calc(50% - var(--tile) / 2);
+  width: var(--tile);
+  height: var(--tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--accent-foreground) 28%, transparent) inset, 0 24px 48px -16px var(--shadow-color);
+  animation: intro-tile var(--intro-t) both;
+}
+/* A band of light sweeps across the icon before it opens. */
+.intro-tile::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 45%, transparent) 50%, transparent 65%);
+  translate: -110% 0;
+  animation: intro-shine var(--intro-t) both;
+}
+.intro-letter {
+  display: inline-block;
+  animation: intro-letter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-glow {
+  position: absolute;
+  left: calc(50% - 10rem);
+  top: calc(50% - 10rem);
+  width: 20rem;
+  height: 20rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+  animation: intro-glow var(--intro-t) both;
+}
+@keyframes intro-tile {
+  0% { scale: 0.4; opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  16% { scale: 1; opacity: 1; }
+  33% { scale: 1; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  42%, 100% { scale: 1.6; opacity: 0; }
+}
+@keyframes intro-shine {
+  0%, 18% { translate: -110% 0; }
+  32%, 100% { translate: 110% 0; }
+}
+@keyframes intro-letter {
+  from { translate: 0 110%; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes intro-glow {
+  0% { scale: 0.3; opacity: 0; }
+  20%, 34% { scale: 1; opacity: 1; }
+  50%, 100% { scale: 1.8; opacity: 0; }
+}
+/* The page starts a little smaller and settles to full size as the window opens. */
+html[data-intro] .intro-stage {
+  transform-origin: 50% 50vh;
+  animation: intro-stage var(--intro-t, 1.8s) both;
+}
+@keyframes intro-stage {
+  0%, 36% { scale: 0.82; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  56%, 64% { scale: 0.9; animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
+  92%, 100% { scale: 1; }
+}
+/* Clicked or a key pressed: site-intro.tsx plays the rest faster, and the cover fades as it goes. */
+html[data-intro="skip"] .intro {
+  animation: intro-skip 320ms var(--ease-out) forwards;
+}
+@keyframes intro-skip {
+  to { opacity: 0; }
+}
+
+/*
+ * Light and dark wipe (theme-toggle.tsx). The new colors grow as a circle from the switch
+ * until they cover the page. The browser animates two snapshots, so nothing on the page repaints.
+ */
+.theme-wipe .site-header {
+  view-transition-name: none;
+}
+.theme-wipe::view-transition-old(root),
+.theme-wipe::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-wipe::view-transition-new(root) {
+  animation: theme-wipe 640ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes theme-wipe {
+  from { clip-path: circle(0 at var(--wipe-x, 100%) var(--wipe-y, 0)); }
+  to { clip-path: circle(var(--wipe-r, 150vmax) at var(--wipe-x, 100%) var(--wipe-y, 0)); }
+}
+
+/*
+ * Carousel depth (scroll-strip.tsx). Items near the edges of a strip that scrolls sit back:
+ * smaller and fainter. Scroll-driven, so it follows the finger exactly, off the main thread.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) .depth-strip > li {
+      animation: depth linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes depth {
+  0% { scale: 0.88; opacity: 0.4; }
+  30%, 70% { scale: 1; opacity: 1; }
+  100% { scale: 0.88; opacity: 0.4; }
+}
+
+/*
+ * Skeleton handoff (media-image.tsx). A soft shimmer holds the place of an image that is
+ * still loading, and the image fades in over it once it has arrived.
+ */
+.skeleton-host {
+  background: var(--surface);
+}
+.skeleton-host::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--foreground) 6%, transparent) 50%, transparent 70%);
+  translate: -100% 0;
+  animation: shimmer 1.4s var(--ease-in-out) infinite;
+}
+/* Only while an image is on its way: a loaded image, a priority image or a placeholder stops it. */
+.skeleton-host:not(:has(img[data-fade]:not([data-loaded])))::before {
+  animation: none;
+  opacity: 0;
+}
+@keyframes shimmer {
+  to { translate: 100% 0; }
+}
+img[data-fade] {
+  opacity: 0;
+  scale: 1.04;
+  transition:
+    opacity 520ms var(--ease-out),
+    scale 900ms var(--ease-out);
+}
+img[data-fade][data-loaded] {
+  opacity: 1;
+  scale: 1;
+}
+[data-motion="off"] img[data-fade] {
+  scale: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro] .intro {
+    display: none;
+  }
+  .skeleton-host::before {
+    animation: none;
+  }
+}

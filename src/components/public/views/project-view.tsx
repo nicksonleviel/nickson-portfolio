@@ -55,7 +55,7 @@ export function ProjectView({
               <StoreLinks app={project.app} locale={locale} />
             </Reveal>
 
-            <div className="mt-8 flex flex-col gap-5 border-y border-border-subtle py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-5 rounded-xl bg-[var(--glass-fill)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <dl className="flex flex-wrap gap-x-10 gap-y-4">
                 <div>
                   <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("category")}</dt>
@@ -130,7 +130,7 @@ export function ProjectView({
           </div>
         )}
 
-        <aside className="border-t border-border-subtle">
+        <aside>
           <div className="container-page flex items-center justify-between gap-6 py-6">
             <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">{t("more")}</p>
             <SiteLink

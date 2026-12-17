@@ -12,7 +12,7 @@ export function AvailabilityNote({ profile, locale }: { profile: Profile; locale
   if (!text) return null;
   const t = getT(locale, "contact");
   return (
-    <p className="mb-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm">
+    <p className="mb-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-surface px-4 py-2.5 text-sm">
       <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{t("availability")}</span>
       <span className="text-foreground">{text}</span>
     </p>
@@ -49,7 +49,7 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
   if (rows.length === 0 && social.length === 0) return null;
 
   return (
-    <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {rows.map(({ key, icon: Icon, label, value, href, copy }) => {
         const body = (
           <>
@@ -59,14 +59,14 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
           </>
         );
         return href ? (
-          <div key={key} className="relative">
-            <a href={href} className="group block h-full bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated">
+          <div key={key} className="lift-card relative rounded-xl">
+            <a href={href} className="group block h-full rounded-xl bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated">
               {body}
             </a>
             {copy && <CopyButton value={value} labels={{ copy, copied: t("copied"), failed: t("copyFailed") }} className="absolute right-4 top-3.5" />}
           </div>
         ) : (
-          <div key={key} className="bg-surface p-6">
+          <div key={key} className="rounded-xl bg-surface p-6">
             {body}
           </div>
         );
@@ -79,7 +79,7 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group block bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated"
+            className="lift-card group block rounded-xl bg-surface p-6 hover:bg-elevated"
           >
             <span className="flex items-start justify-between">
               <Icon className="size-4 text-muted transition-colors duration-[var(--duration-base)] group-hover:text-accent-text" aria-hidden />

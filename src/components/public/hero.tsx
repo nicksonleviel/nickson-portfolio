@@ -13,8 +13,6 @@ import { HeroVisual } from "./hero-visual";
 import { publicProjects } from "./public-projects";
 import { SiteLink } from "./site-link";
 
-/** Status badge dot color. Semantic tokens only. */
-const BADGE_DOT = { accent: "bg-accent", cool: "bg-cool", muted: "bg-muted" } as const;
 
 /** Up to three skill names from the CMS, in category order. Empty when none are published. */
 function leadingSkills(content: ContentSnapshot): string[] {
@@ -139,7 +137,6 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
   const { profile, siteConfig } = content;
   const { appearance } = siteConfig;
   const showVisual = appearance.heroVisual !== "none";
-  const badge = profile.statusBadge.enabled ? loc(profile.statusBadge.text, locale).trim() : "";
   const name = profile.fullName.trim();
   const title = loc(profile.title, locale).trim();
 
@@ -147,20 +144,9 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
     <section className="relative">
       <div className="container-page grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-2 lg:gap-8 lg:pb-16 lg:pt-16">
         <div className="flex flex-col justify-center">
-          {(badge || (name && title)) && (
+          {name && title && (
             <Reveal immediate>
-              <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {badge && (
-                  <p className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] px-3 py-1 font-mono text-[0.6875rem] text-foreground">
-                    <span aria-hidden className="relative flex size-1.5">
-                      <span className={`motion-decor absolute inline-flex size-full animate-ping rounded-full opacity-60 ${BADGE_DOT[profile.statusBadge.color]}`} />
-                      <span className={`relative inline-flex size-1.5 rounded-full ${BADGE_DOT[profile.statusBadge.color]}`} />
-                    </span>
-                    {badge}
-                  </p>
-                )}
-                {name && title && <p className="font-mono text-[0.75rem] text-muted">{title}</p>}
-              </div>
+              <p className="mb-7 font-mono text-[0.75rem] uppercase tracking-[0.14em] text-accent-text">{title}</p>
             </Reveal>
           )}
           <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
@@ -175,7 +161,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
             </Reveal>
           )}
           <Reveal immediate delay={0.15}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex items-center gap-3">
               <Button asChild size="md" className="group rounded-full">
                 <SiteLink href={buildHref(base, locale, "/projects")}>
                   {t("viewProjects")}

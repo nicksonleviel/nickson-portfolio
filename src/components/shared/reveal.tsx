@@ -36,7 +36,7 @@ export function RisingWords({ text, delay = 0 }: { text: string; delay?: number 
   return text.split(/\s+/).map((word, i) => (
     <Fragment key={i}>
       {i > 0 && " "}
-      <span className="rise-in inline-block" style={{ animationDelay: `${delay + Math.min(i, 8) * 0.06}s` }}>
+      <span className="rise-in inline-block" style={{ animationDelay: `calc(var(--intro-delay, 0s) + ${delay + Math.min(i, 8) * 0.06}s)` }}>
         {word}
       </span>
     </Fragment>
@@ -71,7 +71,8 @@ export function Reveal({
   }
   if (immediate) {
     const Plain = as;
-    const style: CSSProperties | undefined = delay ? { animationDelay: `${delay}s` } : undefined;
+    // The opening animation (site-intro.tsx) sets --intro-delay, so the page settles in as the intro opens onto it.
+    const style: CSSProperties | undefined = delay ? { animationDelay: `calc(var(--intro-delay, 0s) + ${delay}s)` } : undefined;
     return (
       <Plain className={["rise-in", className].filter(Boolean).join(" ")} style={style}>
         {children}

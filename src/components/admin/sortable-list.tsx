@@ -58,6 +58,8 @@ export function SortableList<T extends { id: string }>({
   );
 }
 
+const LIFT_TRANSITION = "scale 320ms var(--ease-spring), rotate 320ms var(--ease-spring), box-shadow 240ms var(--ease-out)";
+
 function SortableRow({
   id,
   render,
@@ -79,10 +81,15 @@ function SortableRow({
     </button>
   );
   return (
+    // The row lifts off the list while it is held: it grows a little, tilts and casts a deeper shadow.
+    // `scale` and `rotate` are separate from the transform dnd-kit sets, so both apply.
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("relative transition-shadow", isDragging && "z-10 rounded-lg shadow-2xl ring-1 ring-accent")}
+      style={{ transform: CSS.Transform.toString(transform), transition: [transition, LIFT_TRANSITION].filter(Boolean).join(", ") }}
+      className={cn(
+        "relative rounded-lg",
+        isDragging && "z-10 rotate-[0.6deg] scale-[1.02] shadow-[0_24px_48px_-16px_var(--shadow-color)] ring-1 ring-accent",
+      )}
     >
       {render(handle, { dragging: isDragging })}
     </li>

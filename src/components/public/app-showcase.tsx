@@ -44,17 +44,19 @@ function DeviceFrame({ device, media, children }: { device: AppDevice; media: Me
 /** App Store and TestFlight buttons. Renders nothing when neither link is set. */
 export function StoreLinks({ app, locale }: { app: AppShowcase; locale: Locale }) {
   const t = getT(locale, "app");
+  // Small screens show only the store's name, so both buttons stay on one line.
   const links = [
-    { url: app.appStoreUrl, label: t("appStore") },
-    { url: app.testFlightUrl, label: t("testFlight") },
+    { url: app.appStoreUrl, label: t("appStore"), short: "App Store" },
+    { url: app.testFlightUrl, label: t("testFlight"), short: "TestFlight" },
   ].filter((l) => l.url);
   if (links.length === 0) return null;
   return (
-    <div className="mt-7 flex flex-wrap gap-3">
+    <div className="mt-7 flex gap-3">
       {links.map((l, i) => (
         <Button key={l.url} asChild variant={i === 0 ? "primary" : "secondary"} className="rounded-full">
-          <a href={l.url} target="_blank" rel="noopener noreferrer">
-            {l.label}
+          <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
+            <span className="sm:hidden">{l.short}</span>
+            <span className="max-sm:hidden">{l.label}</span>
             <ArrowUpRight aria-hidden />
           </a>
         </Button>

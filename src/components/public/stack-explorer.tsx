@@ -31,7 +31,7 @@ export function StackExplorer({
   const showFilters = categories.length > 1;
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-border-subtle py-12 sm:py-14">
+    <section aria-labelledby={headingId} className="py-12 sm:py-16">
       <div className="container-page">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

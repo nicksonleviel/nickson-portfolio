@@ -58,7 +58,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
             </Reveal>
           )}
           <Reveal immediate delay={0.1}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex items-center gap-3">
               <Button asChild className="rounded-full">
                 <SiteLink href={buildHref(base, locale, "/projects")}>
                   {t("viewWork")}
@@ -81,7 +81,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
       </section>
 
       {(experience.length > 0 || education.length > 0) && (
-        <section aria-label={t("personal")} className="border-t border-border-subtle py-12 sm:py-14">
+        <section aria-label={t("personal")} className="py-12 sm:py-16">
           <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-14">
             {experience.length > 0 && (
               <div>

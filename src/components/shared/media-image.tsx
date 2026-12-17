@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useCallback, useState } from "react";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { loc } from "@/lib/i18n/localize";
 import { cn } from "@/lib/utils";
@@ -8,6 +11,10 @@ import { imageSrc, imageSrcSet, isCloudinaryUrl } from "@/lib/cloudinary/urls";
  * Renders an image reference. Cloudinary images are delivered by Cloudinary's
  * CDN with automatic format and compression and a responsive srcset. Other
  * https images go through next/image, prototype data URLs render unoptimized.
+ *
+ * Lazy images fade in once they have loaded (globals.css, `img[data-fade]`), over the
+ * shimmer of a `.skeleton-host` parent when there is one. Priority images show at once,
+ * so the largest image on a page never waits for scripts.
  */
 export function MediaImage({
   media,
@@ -22,11 +29,17 @@ export function MediaImage({
   className?: string;
   priority?: boolean;
 }) {
+  const [loaded, setLoaded] = useState(false);
+  // An image that finished before the scripts arrived fires no load event: check on mount.
+  const ref = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, []);
   const alt = loc(media.alt, locale);
   const width = media.width ?? 1600;
   const height = media.height ?? 1000;
   const isData = media.url.startsWith("data:");
   const imgClass = cn("h-full w-full object-cover", className);
+  const fade = priority ? {} : { "data-fade": "", "data-loaded": loaded ? "" : undefined, ref, onLoad: () => setLoaded(true), onError: () => setLoaded(true) };
 
   if (isCloudinaryUrl(media.url)) {
     return (
@@ -42,6 +55,7 @@ export function MediaImage({
         decoding="async"
         fetchPriority={priority ? "high" : undefined}
         className={imgClass}
+        {...fade}
       />
     );
   }
@@ -57,6 +71,7 @@ export function MediaImage({
       loading={priority ? undefined : "lazy"}
       unoptimized={isData}
       className={imgClass}
+      {...fade}
     />
   );
 }

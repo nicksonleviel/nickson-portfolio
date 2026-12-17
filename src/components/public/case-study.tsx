@@ -35,9 +35,9 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       const items = block.items.filter((i) => i.value.trim());
       if (items.length === 0) return null;
       return (
-        <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
+        <dl className="grid gap-3 sm:grid-cols-3">
           {items.map((m) => (
-            <div key={m.id} className="flex flex-col bg-surface p-5">
+            <div key={m.id} className="flex flex-col rounded-xl bg-surface p-5">
               <dt className="order-2 mt-1 text-sm text-muted">{loc(m.label, locale)}</dt>
               <dd className="font-mono text-3xl font-medium tracking-tight text-foreground">{m.value}</dd>
             </div>
@@ -49,14 +49,14 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       const items = block.items.filter((i) => i.url);
       if (items.length === 0) return null;
       return (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="space-y-2">
           {items.map((l) => (
             <li key={l.id}>
               <a
                 href={l.url}
                 target={l.url.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="group flex min-h-12 items-center justify-between gap-4 px-5 py-3 text-sm transition-colors hover:bg-surface"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3 text-sm transition-colors hover:bg-elevated"
               >
                 <span className="text-foreground">{loc(l.label, locale) || l.url}</span>
                 <ArrowUpRight className="size-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />

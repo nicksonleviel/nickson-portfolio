@@ -12,7 +12,7 @@ export function Footer({ content, locale, year }: { content: ContentSnapshot; lo
   const name = profile.fullName.trim() || siteConfig.siteName;
 
   return (
-    <footer className="border-t border-border-subtle">
+    <footer>
       <div className="container-page flex flex-col gap-3 py-5 font-mono text-[0.6875rem] text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           &copy; {year} {name}

@@ -43,7 +43,7 @@ export function ProjectCard({
     <article data-tilt="" className={cn("group relative min-h-[17rem]", className)}>
       <div className="tilt-body absolute inset-0 isolate overflow-hidden rounded-xl border border-border bg-surface group-hover:border-border-strong group-hover:shadow-[0_18px_40px_-22px_var(--shadow-color)]">
         <ProjectImageTransition projectId={data.id}>
-          <div className="absolute inset-0 -z-10 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]">
+          <div className="skeleton-host absolute inset-0 -z-10 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]">
             {data.thumbnail ? (
               <MediaImage
                 media={data.thumbnail}

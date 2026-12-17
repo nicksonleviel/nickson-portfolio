@@ -9,6 +9,7 @@ import { Navbar, NavbarView } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
 import { PointerEffects } from "./pointer-effects";
 import { FocusTracker } from "./site-link";
+import { SiteIntro } from "./site-intro";
 
 /**
  * Page chrome shared by the public site and the admin draft preview.
@@ -56,7 +57,8 @@ export function PublicShell({
 
   return (
     <MotionLevelProvider level={appearance.motion}>
-      <div className="relative isolate flex min-h-dvh flex-col text-foreground">
+      {base === "public" && appearance.motion !== "off" && <SiteIntro monogram={navbar.monogram} />}
+      <div className="intro-stage relative isolate flex min-h-dvh flex-col text-foreground">
         <div aria-hidden className="bg-technical bg-technical-grid" />
         <div aria-hidden className="bg-technical bg-technical-grain !h-full" />
         {appearance.motion !== "off" && <PointerEffects />}
