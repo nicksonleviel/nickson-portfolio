@@ -4,6 +4,7 @@ import type { RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { toCardData } from "../project-card-data";
 import { ProjectsExplorer } from "../projects-explorer";
+import { PageTransition } from "../page-transition";
 import { EmptyState, PageHeader } from "../section";
 import { publicProjects } from "../public-projects";
 
@@ -19,22 +20,24 @@ export function ProjectsView({ content, locale, base }: { content: ContentSnapsh
 
   if (cards.length === 0) {
     return (
-      <>
+      <PageTransition>
         <PageHeader eyebrow={t("eyebrow")} title={t("title")} />
         <div className="container-page pb-16">
           <EmptyState title={t("empty")} />
         </div>
-      </>
+      </PageTransition>
     );
   }
 
   return (
-    <ProjectsExplorer
-      projects={cards}
-      filters={filters}
-      eyebrow={t("eyebrow")}
-      title={t("title")}
-      labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered") }}
-    />
+    <PageTransition>
+      <ProjectsExplorer
+        projects={cards}
+        filters={filters}
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered") }}
+      />
+    </PageTransition>
   );
 }

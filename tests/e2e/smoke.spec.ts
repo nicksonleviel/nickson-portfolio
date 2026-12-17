@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Text typed before the page's scripts have loaded is ignored by the form, so type until the button reacts. */
 async function fillUntilEnabled(field: Locator, value: string, button: Locator) {
@@ -251,6 +251,38 @@ test("opening a project from its card animates the image, and the index follows 
   await expect(entry).toHaveAttribute("aria-current", "location");
 });
 
+/** Records the names of the CSS animations that run when the next view transition starts. */
+async function recordPageAnimations(page: Page) {
+  await page.addInitScript(() => {
+    const start = Document.prototype.startViewTransition;
+    Document.prototype.startViewTransition = function (options) {
+      const transition = start.call(this, options);
+      void transition.ready.then(() => {
+        const names = document.getAnimations().map((a) => (a as CSSAnimation).animationName);
+        document.documentElement.setAttribute("data-test-animations", names.join(" "));
+      });
+      return transition;
+    };
+  });
+}
+
+test("every page change fades and lifts the new page, and does nothing for visitors who prefer less motion", async ({ page }) => {
+  await recordPageAnimations(page);
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.locator("html")).toHaveAttribute("data-test-animations", /page-out/);
+  await expect(page.locator("html")).toHaveAttribute("data-test-animations", /page-fade/);
+  await expect(page.locator("html")).toHaveAttribute("data-test-animations", /page-rise/);
+
+  const reduced = await page.context().newPage();
+  await reduced.emulateMedia({ reducedMotion: "reduce" });
+  await recordPageAnimations(reduced);
+  await reduced.goto("/");
+  await reduced.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Projects" }).click();
+  await expect(reduced).toHaveURL(/\/projects$/);
+  await expect(reduced.locator("html")).toHaveAttribute("data-test-animations", /^(?!.*page-).*$/);
+});
 test("the email address can be copied, and its link still opens the mail app", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/contact");

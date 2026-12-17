@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { ContactMethods, hasContactMethods } from "../contact-methods";
 import { HeroPanel } from "../hero";
+import { PageTransition } from "../page-transition";
 import { Eyebrow, Section } from "../section";
 import { SkillsGrid } from "../skills-grid";
 import { educationItems, experienceItems, Timeline } from "../timeline";
@@ -32,7 +33,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
   const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0;
 
   return (
-    <>
+    <PageTransition>
       <section className="container-page grid gap-10 pb-14 pt-12 sm:pt-16 lg:grid-cols-2 lg:gap-14">
         <div className="flex flex-col justify-center">
           <Reveal immediate>
@@ -113,6 +114,6 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
       )}
 
       {!hasAnything && <div className="container-page py-20 text-center text-sm text-muted">{t("empty")}</div>}
-    </>
+    </PageTransition>
   );
 }

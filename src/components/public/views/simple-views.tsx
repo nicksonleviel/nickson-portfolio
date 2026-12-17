@@ -9,6 +9,7 @@ import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
+import { PageTransition } from "../page-transition";
 import { EmptyState, PageHeader } from "../section";
 import { SiteLink } from "../site-link";
 
@@ -20,7 +21,7 @@ export function ResumeView({ content, locale }: { content: ContentSnapshot; loca
     : "";
 
   return (
-    <>
+    <PageTransition>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={resume ? t("lead") : undefined} />
       <div className="container-narrow py-12 sm:py-16">
         {resume ? (
@@ -49,14 +50,14 @@ export function ResumeView({ content, locale }: { content: ContentSnapshot; loca
           <EmptyState title={t("empty")} />
         )}
       </div>
-    </>
+    </PageTransition>
   );
 }
 
 export function ContactView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "contact");
   return (
-    <>
+    <PageTransition>
       <PageHeader
         eyebrow={t("eyebrow")}
         title={loc(content.profile.contactCta.heading, locale).trim() || t("title")}
@@ -76,28 +77,32 @@ export function ContactView({ content, locale, base }: { content: ContentSnapsho
           </EmptyState>
         )}
       </div>
-    </>
+    </PageTransition>
   );
 }
 
 export function NotPublished({ locale }: { locale: Locale }) {
   const t = getT(locale, "notPublished");
   return (
-    <div className="container-narrow grid min-h-[70dvh] place-items-center py-20">
-      <EmptyState title={t("title")} body={t("body")} />
-    </div>
+    <PageTransition>
+      <div className="container-narrow grid min-h-[70dvh] place-items-center py-20">
+        <EmptyState title={t("title")} body={t("body")} />
+      </div>
+    </PageTransition>
   );
 }
 
 export function NotFoundView({ locale, base }: { locale: Locale; base: RouteBase }) {
   const t = getT(locale, "notFound");
   return (
-    <div className="container-narrow grid min-h-[60dvh] place-items-center py-20">
-      <EmptyState title={t("title")} body={t("body")}>
-        <Button asChild variant="secondary">
-          <SiteLink href={buildHref(base, locale, "/")}>{t("home")}</SiteLink>
-        </Button>
-      </EmptyState>
-    </div>
+    <PageTransition>
+      <div className="container-narrow grid min-h-[60dvh] place-items-center py-20">
+        <EmptyState title={t("title")} body={t("body")}>
+          <Button asChild variant="secondary">
+            <SiteLink href={buildHref(base, locale, "/")}>{t("home")}</SiteLink>
+          </Button>
+        </EmptyState>
+      </div>
+    </PageTransition>
   );
 }

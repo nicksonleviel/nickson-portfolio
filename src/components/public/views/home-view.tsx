@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
 import { Hero } from "../hero";
+import { PageTransition } from "../page-transition";
 import { ProjectCard, type ProjectCardData } from "../project-card";
 import { toCardData } from "../project-card-data";
 import { Section } from "../section";
@@ -37,7 +38,7 @@ export function HomeView({
   const aboutText = hasText(profile.bio) ? paragraphs(loc(profile.bio, locale))[0] : "";
 
   return (
-    <>
+    <PageTransition>
       <Hero content={content} locale={locale} base={base} />
 
       {featured.length > 0 && (
@@ -111,7 +112,7 @@ export function HomeView({
           </Reveal>
         </Section>
       )}
-    </>
+    </PageTransition>
   );
 }
 

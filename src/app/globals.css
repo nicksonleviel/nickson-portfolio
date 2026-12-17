@@ -387,7 +387,7 @@
   }
 }
 
-/* Project card to project page (project-image-transition.tsx). The header stays where it is. */
+/* Page changes (page-transition.tsx) and the project card to project page morph (project-image-transition.tsx). The header stays where it is. */
 .site-header {
   view-transition-name: site-header;
 }
@@ -408,6 +408,34 @@
 }
 ::view-transition-new(site-header) {
   animation: none;
+}
+/*
+ * Page change. The old page leaves quickly and the new one starts arriving
+ * before it is gone, so there is never an empty screen. The fade is short and
+ * the rise is long, which makes the page settle into place instead of snapping.
+ */
+:root {
+  --page-rise: 12px;
+}
+:root[data-motion="normal"] {
+  --page-rise: 20px;
+}
+::view-transition-old(.page) {
+  animation: page-out 160ms var(--ease-exit) both;
+}
+::view-transition-new(.page) {
+  animation:
+    page-fade 300ms ease-out 90ms both,
+    page-rise 560ms var(--ease-out) 90ms both;
+}
+@keyframes page-out {
+  to { opacity: 0; }
+}
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+@keyframes page-rise {
+  from { translate: 0 var(--page-rise); }
 }
 ::view-transition-group(.morph) {
   animation-duration: 440ms;
