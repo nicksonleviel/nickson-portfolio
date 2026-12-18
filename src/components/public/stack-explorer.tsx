@@ -71,9 +71,24 @@ export function StackExplorer({
     <section aria-labelledby={headingId} className="py-12 sm:py-16">
       <div className="container-page">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id={headingId} className="heading-lg">
-            {title}
-          </h2>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 id={headingId} className="heading-lg">
+              {title}
+            </h2>
+            {/* What the open tab holds: its categories, or the languages. Changes with the tab. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={group.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className="font-mono text-[0.8125rem] font-medium text-muted"
+              >
+                {(group.id === LANGUAGES ? languages.map((l) => l.name) : categories.map((c) => c.name)).join(" \u2022 ")}
+              </motion.span>
+            </AnimatePresence>
+          </div>
           {shown.length > 1 && (
             <div
               data-pill-group

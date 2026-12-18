@@ -46,7 +46,7 @@
   "sections": {
     "featured": "Selected works",
     "featuredTitle": "Featured projects",
-    "allProjects": "View gallery",
+    "allProjects": "View Gallery",
     "expertise": "Technical expertise",
     "expertiseTitle": "Skills and languages",
     "experience": "Experience",
@@ -60,7 +60,7 @@
     "contactTitle": "Let's Connect",
     "present": "Present",
     "stack": "Technical stack",
-    "stackTitle": "Core stack",
+    "stackTitle": "Skills",
     "stackFilter": "Filter stack by category",
     "connect": "Experience & connect",
     "stackGroups": "Skills or languages",
