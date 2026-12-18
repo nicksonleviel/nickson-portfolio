@@ -533,7 +533,7 @@
 }
 
 /*
- * Opening animation (site-intro.tsx). About 3.6 seconds:
+ * Opening animation (site-intro.tsx). About 2.6 seconds:
  *   0-30%   the monogram settles in as an app icon, a band of light crosses it;
  *   30-54%  the icon dissolves into a window the shape of the hero phone, the real phone inside it;
  *   54-66%  a short hold on the phone;
@@ -545,10 +545,10 @@
   display: none;
 }
 html[data-intro] {
-  --intro-t: 3.6s;
+  --intro-t: 2.6s;
   /* The hero text rises as the window starts to widen, the phone's icons as it opens. */
-  --intro-delay: 2.45s;
-  --intro-early-delay: 1.2s;
+  --intro-delay: 1.77s;
+  --intro-early-delay: 0.86s;
 }
 html[data-intro] .intro {
   display: block;
