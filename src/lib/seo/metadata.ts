@@ -93,8 +93,9 @@ export function pageMetadata(content: ContentSnapshot, locale: Locale, page: Seo
   return build({
     locale,
     path: PAGE_PATH[page],
-    // The home page has no suffix, because its title already contains your name.
-    title: page === "home" ? { absolute: plainTitle } : plainTitle,
+    // The home page's tab shows the site name, without a suffix. Link previews keep the longer
+    // "name - title" (plainTitle), which says more to someone who has not opened the site yet.
+    title: page === "home" ? { absolute: customTitle || siteConfig.siteName.trim() || plainTitle } : plainTitle,
     plainTitle,
     description,
     seo,

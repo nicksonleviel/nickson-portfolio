@@ -195,7 +195,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
           </Reveal>
         </div>
         {showVisual && (
-          <Reveal immediate delay={0.1} className="h-full">
+          <Reveal immediate delay={0.1} className="intro-early h-full">
             {appearance.heroVisual === "phone" ? (
               <HeroPhonePanel content={content} locale={locale} base={base} />
             ) : (

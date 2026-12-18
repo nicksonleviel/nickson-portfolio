@@ -208,6 +208,8 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
       <div
         role="group"
         aria-label={labels.phone}
+        // The opening animation (site-intro.tsx) opens its window in the shape of this frame.
+        data-intro-target=""
         className="relative h-[35rem] w-[17.25rem] shrink-0 rounded-[3rem] bg-[var(--device-body)] p-[0.5rem] shadow-[inset_0_0_0_1.5px_var(--device-edge),0_40px_70px_-38px_var(--shadow-color)]"
         onKeyDown={(e) => {
           if (e.key === "Escape" && openId) {
@@ -240,7 +242,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
             {/* A few projects get larger icons, so the screen never looks empty. */}
             <ul className={cn("mt-5 grid", few ? "grid-cols-3 gap-x-3 gap-y-4" : "grid-cols-4 gap-x-2 gap-y-3")}>
               {projects.map((p, i) => (
-                <li key={p.id} className={cn("min-w-0", level !== "off" && "rise-in")} style={level === "off" ? undefined : { animationDelay: `${0.25 + i * 0.05}s` }}>
+                <li key={p.id} className={cn("min-w-0", level !== "off" && "rise-in")} style={level === "off" ? undefined : { animationDelay: `calc(var(--intro-early-delay, 0s) + ${0.25 + i * 0.05}s)` }}>
                   <button
                     type="button"
                     onClick={() => open(p.id, p.title, <span className="block size-5 overflow-hidden rounded-[0.3rem]"><ProjectIcon project={p} index={i} locale={locale} className="text-[0.5rem]" /></span>)}

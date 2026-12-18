@@ -5,14 +5,82 @@ import type { CSSProperties } from "react";
 /** Set once per browser tab, so the intro plays on the first visit and never again on that tab. */
 const INTRO_KEY = "portfolio-intro";
 /** The intro ends when its own animation does. This is only a backstop, in case that event never comes. */
-const INTRO_MAX_MS = 4000;
+const INTRO_MAX_MS = 6000;
+/** How long the intro waits for the phone to be in the page. After that it starts with a default window. */
+const MEASURE_MS = 700;
 
 /**
- * Decides before the first paint whether the intro plays: only on the home page, once per tab,
- * and never for visitors who ask for reduced motion. Any click or key plays the rest four times as fast,
- * so the page never jumps under the pointer.
+ * Runs in `<head>`, before the first paint. Decides whether the intro plays: only on the home page,
+ * once per tab, and never for visitors who ask for reduced motion.
+ *
+ * It also finds the hero phone (`data-intro-target`) and tells the CSS its size, corner radius and
+ * how far the page has to move to bring it to the middle of the screen. Without a phone the window
+ * keeps a default shape. A click, key, wheel or touch plays the rest four times as fast, so the page
+ * never jumps under the pointer.
  */
-const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(!/^\\/(id\\/?)?$/.test(location.pathname)||d.getAttribute("data-motion")==="off"||sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;sessionStorage.setItem("${INTRO_KEY}","1");d.setAttribute("data-intro","play");var t=setTimeout(done,${INTRO_MAX_MS});function end(e){if(e.animationName==="intro-panel")done()}function done(){clearTimeout(t);d.removeAttribute("data-intro");removeEventListener("animationend",end);removeEventListener("click",skip);removeEventListener("keydown",skip)}addEventListener("animationend",end);function skip(){if(d.getAttribute("data-intro")!=="play")return;d.setAttribute("data-intro","skip");if(document.getAnimations)document.getAnimations().forEach(function(a){if(/^intro-/.test(a.animationName||""))a.updatePlaybackRate(4)})}addEventListener("click",skip);addEventListener("keydown",skip)}catch(e){}})()`;
+function introScript(key: string, maxMs: number, measureMs: number) {
+  try {
+    const d = document.documentElement;
+    if (!/^\/(id\/?)?$/.test(location.pathname) || d.getAttribute("data-motion") === "off" || sessionStorage.getItem(key) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sessionStorage.setItem(key, "1");
+    d.setAttribute("data-intro", "play");
+    const vars = ["--intro-pw", "--intro-ph", "--intro-r", "--intro-dx", "--intro-dy"];
+    const start = performance.now();
+    // The animations only start at data-intro-ready (globals.css). A running animation keeps the values
+    // it started with, so the phone is measured first. Usually it is already there on the first frame.
+    const ready = () => d.setAttribute("data-intro-ready", "");
+    const measure = () => {
+      if (!d.hasAttribute("data-intro")) return;
+      const phone = document.querySelector("[data-intro-target]");
+      const stage = document.querySelector(".intro-stage");
+      if (phone && stage) {
+        // Both carry the same intro offset, so their difference is the phone's place on the page.
+        const p = phone.getBoundingClientRect();
+        const s = stage.getBoundingClientRect();
+        const x = p.left - s.left - scrollX + p.width / 2;
+        const y = p.top - s.top - scrollY + p.height / 2;
+        d.style.setProperty("--intro-pw", `${p.width}px`);
+        d.style.setProperty("--intro-ph", `${p.height}px`);
+        d.style.setProperty("--intro-r", getComputedStyle(phone).borderTopLeftRadius);
+        d.style.setProperty("--intro-dx", `${innerWidth / 2 - x}px`);
+        d.style.setProperty("--intro-dy", `${innerHeight / 2 - y}px`);
+        return ready();
+      }
+      if (performance.now() - start < measureMs) requestAnimationFrame(measure);
+      else ready();
+    };
+    requestAnimationFrame(measure);
+
+    const events = ["click", "keydown", "wheel", "touchmove"];
+    const done = () => {
+      clearTimeout(backstop);
+      d.removeAttribute("data-intro");
+      d.removeAttribute("data-intro-ready");
+      vars.forEach((v) => d.style.removeProperty(v));
+      removeEventListener("animationend", end);
+      events.forEach((e) => removeEventListener(e, skip));
+    };
+    const end = (e: AnimationEvent) => {
+      if (e.animationName === "intro-panel") done();
+    };
+    const skip = () => {
+      if (d.getAttribute("data-intro") !== "play") return;
+      // Not started yet: only the cover is showing, so it can simply go.
+      if (!d.hasAttribute("data-intro-ready")) return done();
+      d.setAttribute("data-intro", "skip");
+      document.getAnimations?.().forEach((a) => {
+        if (/^intro-/.test((a as CSSAnimation).animationName ?? "")) a.updatePlaybackRate(4);
+      });
+    };
+    const backstop = setTimeout(done, maxMs);
+    addEventListener("animationend", end);
+    events.forEach((e) => addEventListener(e, skip, { passive: true }));
+  } catch {
+    /* storage or matchMedia unavailable: no intro */
+  }
+}
+
+const INTRO_SCRIPT = `(${introScript.toString()})(${JSON.stringify(INTRO_KEY)},${INTRO_MAX_MS},${MEASURE_MS})`;
 
 /** Put it in `<head>`. Rendered like SavedMode, so React does not warn about a script it creates in the browser. */
 export function IntroScript() {
@@ -20,8 +88,9 @@ export function IntroScript() {
 }
 
 /**
- * The opening animation: the monogram appears as an app icon, the icon turns into a small
- * window onto the page, and the window grows until it is the page. Only transform and opacity
+ * The opening animation. The monogram appears as an app icon. The icon dissolves into a window the
+ * exact shape of the hero phone, with the page moved so the real phone sits in it. Then the window
+ * widens to the whole screen while the page glides back into place. Only transform and opacity
  * move, so the browser animates it off the main thread while the page is still loading.
  * Hidden unless IntroScript turned it on, so without JavaScript nothing is in the way.
  */
@@ -50,7 +119,7 @@ export function SiteIntro({ monogram }: { monogram: string }) {
       <span className="intro-glow" />
       <span className="intro-tile">
         {monogram.split("").map((letter, i) => (
-          <span key={i} className="intro-letter" style={{ animationDelay: `${0.12 + i * 0.08}s` }}>
+          <span key={i} className="intro-letter" style={{ animationDelay: `${0.18 + i * 0.1}s` }}>
             {letter}
           </span>
         ))}

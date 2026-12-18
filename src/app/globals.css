@@ -533,64 +533,76 @@
 }
 
 /*
- * Opening animation (site-intro.tsx). The monogram pops in as an app icon, opens into a small
- * window onto the page, holds, then the window grows past the edges of the screen.
- * Four panels and four corner pieces move apart: only translate, scale and opacity animate.
+ * Opening animation (site-intro.tsx). About 3.6 seconds:
+ *   0-30%   the monogram settles in as an app icon, a band of light crosses it;
+ *   30-54%  the icon dissolves into a window the shape of the hero phone, the real phone inside it;
+ *   54-66%  a short hold on the phone;
+ *   66-100% the window widens past the edges while the page glides back to its place.
+ * Four panels and four corner pieces move apart. Only translate, scale and opacity animate.
+ * site-intro.tsx measures the phone into --intro-pw/ph/r/dx/dy. Without a phone the window keeps a default shape.
  */
 .intro {
   display: none;
+}
+html[data-intro] {
+  --intro-t: 3.6s;
+  /* The hero text rises as the window starts to widen, the phone's icons as it opens. */
+  --intro-delay: 2.45s;
+  --intro-early-delay: 1.2s;
 }
 html[data-intro] .intro {
   display: block;
   position: fixed;
   inset: 0;
   z-index: 100;
-  /* A tap both skips the intro and reaches the page, so it is never lost. */
+  /* A tap both speeds the intro up and reaches the page, so it is never lost. */
   pointer-events: none;
   container-type: size;
-  --r: 22px;
   --tile: 76px;
-  --fw: min(36rem, 76cqw);
-  --fh: min(22rem, 44cqh);
-  --intro-t: 1.8s;
-}
-html[data-intro] {
-  --intro-delay: 0.62s;
+  --tile-r: 22px;
+  --fw: var(--intro-pw, min(36rem, 76cqw));
+  --fh: var(--intro-ph, min(22rem, 44cqh));
+  --r: var(--intro-r, 22px);
 }
 .intro-panel {
   background: var(--background);
-  animation: intro-panel var(--intro-t) both;
 }
+/* Nothing moves before data-intro-ready: until then the panels simply cover the page. */
+[data-intro-ready] .intro-panel { animation: intro-panel var(--intro-t) both; }
+[data-intro-ready] .intro-corner { animation: intro-corner var(--intro-t) both; }
+[data-intro-ready] .intro-tile { animation: intro-tile var(--intro-t) both; }
+[data-intro-ready] .intro-tile::after { animation: intro-shine var(--intro-t) both; }
+[data-intro-ready] .intro-letter { animation: intro-letter 760ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+[data-intro-ready] .intro-glow { animation: intro-glow var(--intro-t) both; }
 .intro-corner {
   width: var(--r);
   height: var(--r);
   background: radial-gradient(circle at var(--at), transparent calc(var(--r) - 0.75px), var(--background) var(--r));
-  animation: intro-corner var(--intro-t) both;
 }
-/* Half the window's width (hw) and height (hh) at each stop: icon, small window, past the screen edges. */
+/* Half the window's width and height at each stop: icon, phone, past the screen edges. */
 @keyframes intro-panel {
-  0%, 36% {
+  0%, 30% {
     translate: calc(var(--px) * var(--tile) / 2) calc(var(--py) * var(--tile) / 2);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  56%, 64% {
+  54%, 66% {
     translate: calc(var(--px) * var(--fw) / 2) calc(var(--py) * var(--fh) / 2);
-    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
   }
-  92%, 100% {
+  100% {
     translate: calc(var(--px) * (50cqw + var(--r))) calc(var(--py) * (50cqh + var(--r)));
   }
 }
 @keyframes intro-corner {
-  0%, 36% {
+  0%, 30% {
     translate: calc(var(--sx) * (50cqw - var(--tile) / 2)) calc(var(--sy) * (50cqh - var(--tile) / 2));
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  56%, 64% {
+  54%, 66% {
     translate: calc(var(--sx) * (50cqw - var(--fw) / 2)) calc(var(--sy) * (50cqh - var(--fh) / 2));
-    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
   }
-  92%, 100% {
+  100% {
     translate: calc(var(--sx) * var(--r) * -1) calc(var(--sy) * var(--r) * -1);
   }
 }
@@ -604,7 +616,7 @@ html[data-intro] {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--r);
+  border-radius: var(--tile-r);
   background: var(--accent);
   color: var(--accent-foreground);
   font-family: var(--font-mono), ui-monospace, monospace;
@@ -612,63 +624,66 @@ html[data-intro] {
   font-weight: 600;
   letter-spacing: 0.06em;
   box-shadow: 0 1px 0 0 color-mix(in srgb, var(--accent-foreground) 28%, transparent) inset, 0 24px 48px -16px var(--shadow-color);
-  animation: intro-tile var(--intro-t) both;
+  opacity: 0;
 }
-/* A band of light sweeps across the icon before it opens. */
+/* A band of light crosses the icon before it opens. */
 .intro-tile::after {
   content: "";
   position: absolute;
   inset: -20%;
-  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 45%, transparent) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 40%, transparent) 50%, transparent 65%);
   translate: -110% 0;
-  animation: intro-shine var(--intro-t) both;
 }
 .intro-letter {
   display: inline-block;
-  animation: intro-letter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .intro-glow {
   position: absolute;
-  left: calc(50% - 10rem);
-  top: calc(50% - 10rem);
-  width: 20rem;
-  height: 20rem;
+  left: calc(50% - 11rem);
+  top: calc(50% - 11rem);
+  width: 22rem;
+  height: 22rem;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
-  animation: intro-glow var(--intro-t) both;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent);
+  opacity: 0;
 }
 @keyframes intro-tile {
-  0% { scale: 0.4; opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
-  16% { scale: 1; opacity: 1; }
-  33% { scale: 1; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
-  42%, 100% { scale: 1.6; opacity: 0; }
+  0% { scale: 0.5; opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }
+  13% { scale: 1; opacity: 1; }
+  30% { scale: 1; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  44%, 100% { scale: 1.35; opacity: 0; }
 }
 @keyframes intro-shine {
-  0%, 18% { translate: -110% 0; }
-  32%, 100% { translate: 110% 0; }
+  0%, 15% { translate: -110% 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  29%, 100% { translate: 110% 0; }
 }
 @keyframes intro-letter {
   from { translate: 0 110%; opacity: 0; }
   to { translate: 0 0; opacity: 1; }
 }
 @keyframes intro-glow {
-  0% { scale: 0.3; opacity: 0; }
-  20%, 34% { scale: 1; opacity: 1; }
-  50%, 100% { scale: 1.8; opacity: 0; }
+  0% { scale: 0.4; opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  16%, 30% { scale: 1; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  50%, 100% { scale: 1.6; opacity: 0; }
 }
-/* The page starts a little smaller and settles to full size as the window opens. */
-html[data-intro] .intro-stage {
-  transform-origin: 50% 50vh;
-  animation: intro-stage var(--intro-t, 1.8s) both;
+/* The page is moved so the phone sits in the window, then glides back as the window widens. */
+html[data-intro-ready] .intro-stage {
+  animation: intro-stage var(--intro-t) both;
 }
 @keyframes intro-stage {
-  0%, 36% { scale: 0.82; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  56%, 64% { scale: 0.9; animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
-  92%, 100% { scale: 1; }
+  0%, 66% {
+    translate: var(--intro-dx, 0px) var(--intro-dy, 0px);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  100% { translate: 0 0; }
 }
-/* Clicked or a key pressed: site-intro.tsx plays the rest faster, and the cover fades as it goes. */
+/* The phone is shown by the window itself, so its own entrance waits. The app icons still rise in. */
+html[data-intro] .intro-early {
+  animation: none;
+}
+/* Clicked, scrolled or a key pressed: site-intro.tsx plays the rest faster, and the cover fades as it goes. */
 html[data-intro="skip"] .intro {
-  animation: intro-skip 320ms var(--ease-out) forwards;
+  animation: intro-skip 360ms var(--ease-out) forwards;
 }
 @keyframes intro-skip {
   to { opacity: 0; }
