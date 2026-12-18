@@ -65,6 +65,7 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip api, Next internals and files with an extension. /admin is handled above.
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Skip api, Next internals, the generated tab and home screen icons (/icon, /apple-icon) and
+  // files with an extension. /admin is handled above.
+  matcher: "/((?!api|_next|_vercel|icon|apple-icon|.*\\..*).*)",
 };

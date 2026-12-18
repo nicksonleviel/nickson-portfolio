@@ -179,5 +179,11 @@
   "preview": {
     "banner": "Pratinjau draf. Pengunjung tidak dapat melihat versi ini.",
     "exit": "Keluar dari pratinjau"
+  },
+  "pageTitles": {
+    "projects": "Proyek {name}",
+    "about": "Tentang {name}",
+    "resume": "CV {name}",
+    "contact": "Kontak {name}"
   }
 }

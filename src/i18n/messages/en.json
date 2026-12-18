@@ -179,5 +179,11 @@
   "preview": {
     "banner": "Draft preview. Visitors cannot see this version.",
     "exit": "Exit preview"
+  },
+  "pageTitles": {
+    "projects": "{name}'s Projects",
+    "about": "About {name}",
+    "resume": "{name}'s Resume",
+    "contact": "{name}'s Contact"
   }
 }

@@ -68,6 +68,17 @@ function build(opts: {
   };
 }
 
+/**
+ * What the browser tab shows. A title typed on the SEO page wins. Otherwise the home page
+ * shows the site name, and the other pages name their owner: "Nickson's Projects", "About Nickson".
+ * Empty when there is no name to use, so the caller falls back to the page name.
+ */
+function tabTitle(page: SeoPage, custom: string, siteName: string, firstName: string, locale: Locale): string {
+  if (custom) return custom;
+  if (page === "home") return siteName;
+  return firstName ? getT(locale, "pageTitles")(page, { name: firstName }) : "";
+}
+
 const PAGE_PATH: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/resume" };
 
 /** Metadata for one of the five fixed pages. */
@@ -76,6 +87,7 @@ export function pageMetadata(content: ContentSnapshot, locale: Locale, page: Seo
   const seo = siteConfig.seo.pages[page];
   const siteDescription = loc(siteConfig.seo.description, locale);
   const name = profile.fullName.trim();
+  const firstName = name.split(/\s+/)[0] ?? "";
   const title = loc(profile.title, locale).trim();
 
   const generatedTitle =
@@ -87,13 +99,15 @@ export function pageMetadata(content: ContentSnapshot, locale: Locale, page: Seo
   if (page === "about" && hasText(profile.bio)) generatedDescription = paragraphs(loc(profile.bio, locale))[0] ?? "";
   const description = clip(loc(seo.description, locale).trim() || generatedDescription || siteDescription);
 
-  const plainTitle = customTitle || generatedTitle;
+  const tab = tabTitle(page, customTitle, siteConfig.siteName.trim(), firstName, locale);
+  // Link previews of the home page keep "name - title", which says more than the site name. Other pages share the tab's title.
+  const plainTitle = customTitle || (page === "home" ? generatedTitle : tab || generatedTitle);
   return build({
     locale,
     path: PAGE_PATH[page],
     // The home page's tab shows the site name, without a suffix. Link previews keep the longer
     // "name - title" (plainTitle), which says more to someone who has not opened the site yet.
-    title: page === "home" ? { absolute: customTitle || siteConfig.siteName.trim() || plainTitle } : plainTitle,
+    title: tab ? { absolute: tab } : page === "home" ? { absolute: plainTitle } : plainTitle,
     plainTitle,
     description,
     seo,

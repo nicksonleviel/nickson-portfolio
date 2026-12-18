@@ -235,7 +235,8 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
               </span>
               <div className="min-w-0">
                 <p className="line-clamp-2 text-[0.8125rem] font-semibold leading-tight">{name}</p>
-                {title && <p className="mt-0.5 truncate text-[0.6875rem] text-muted">{title}</p>}
+                {/* A long title, such as "Software Engineer | iOS Development | AI/ML", wraps instead of being cut off. */}
+                {title && <p className="mt-0.5 text-balance break-words text-[0.6875rem] leading-snug text-muted">{title}</p>}
               </div>
             </div>
 
