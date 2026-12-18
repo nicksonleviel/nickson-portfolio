@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ContentSnapshot, Locale, SocialLink } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
 import { accentStyle } from "@/lib/theme/derive";
@@ -17,23 +17,14 @@ import { SiteLink } from "./site-link";
 /** Link kinds shown under the hero buttons. */
 const HERO_LINK_KINDS: SocialLink["kind"][] = ["github", "linkedin", "website", "x", "other"];
 
-/** Up to three skill names from the CMS, in category order. Empty when none are published. */
-function leadingSkills(content: ContentSnapshot): string[] {
-  return [...content.skills]
-    .sort((a, b) => a.order - b.order)
-    .flatMap((c) => c.skills.map((s) => s.name))
-    .slice(0, 3);
-}
-
 /**
- * Framed visual with a small floating skills panel. Shared by the home hero
- * and the About page. Everything shown comes from the profile or the skills list.
+ * Framed visual: the portrait, or the abstract illustration without one. Shared by the home hero
+ * and the About page. Everything shown comes from the profile.
  */
 export function HeroPanel({ content, locale, className }: { content: ContentSnapshot; locale: Locale; className?: string }) {
   const t = getT(locale, "hero");
   const { profile } = content;
   const portrait = profile.showPortrait ? profile.portrait : null;
-  const skills = leadingSkills(content);
 
   return (
     <div
@@ -47,13 +38,6 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
           <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 480px, 80vw" className="object-[50%_20%]" />
         ) : null}
       </HeroVisual>
-
-      {skills.length > 0 && (
-        <p className="glass-strong absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-[var(--glass-border)] px-3 py-1.5 font-mono text-[0.8125rem] text-foreground">
-          <Smartphone className="size-3.5 shrink-0 text-accent-text" aria-hidden />
-          <span className="truncate">{skills.join(" \u2022 ")}</span>
-        </p>
-      )}
 
     </div>
   );

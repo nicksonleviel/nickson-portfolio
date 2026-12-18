@@ -110,8 +110,8 @@ test.describe("on a small phone", () => {
 
   test("nothing is cut off at the side", async ({ page }) => {
     await page.goto("/about");
-    // The floating skills panel on the picture must stay inside its frame.
-    const panel = page.locator("main p.glass-strong").first();
+    // The picture frame must stay inside its column.
+    const panel = page.locator("main [role=img]").first();
     await expect(panel).toBeVisible();
     const inside = await panel.evaluate((el) => {
       const a = el.getBoundingClientRect();
