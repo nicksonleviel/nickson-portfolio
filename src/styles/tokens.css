@@ -189,3 +189,22 @@
   /* Light that follows the mouse on project cards. */
   --card-light: color-mix(in srgb, var(--accent) 16%, transparent);
 }
+
+/*
+ * Custom accent (Appearance > custom color). The inline style on the element carries one set per
+ * mode (attributes.ts). These rules come after the presets, so the set for the current mode wins.
+ */
+[data-accent="custom"][data-mode="dark"] {
+  --accent: var(--custom-dark-accent);
+  --accent-hover: var(--custom-dark-accent-hover);
+  --accent-foreground: var(--custom-dark-accent-foreground);
+  --accent-hover-foreground: var(--custom-dark-accent-hover-foreground);
+  --accent-text: var(--custom-dark-accent-text);
+}
+[data-accent="custom"][data-mode="light"] {
+  --accent: var(--custom-light-accent);
+  --accent-hover: var(--custom-light-accent-hover);
+  --accent-foreground: var(--custom-light-accent-foreground);
+  --accent-hover-foreground: var(--custom-light-accent-hover-foreground);
+  --accent-text: var(--custom-light-accent-text);
+}
