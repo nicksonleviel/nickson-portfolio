@@ -21,7 +21,7 @@ export function LanguageSwitch({
   labels: { language: string; switchTo: string };
 }) {
   return (
-    <div role="group" aria-label={labels.language} className="flex h-8 items-center rounded-full border border-[var(--glass-border)] bg-background/60 p-0.5 font-mono text-[0.6875rem] uppercase tracking-wider">
+    <div role="group" aria-label={labels.language} className="flex h-8 items-center rounded-full border border-[var(--glass-border)] bg-background/60 p-0.5 font-mono text-[0.8125rem] uppercase tracking-wider">
       {LOCALES.map((l) => {
         const active = l === locale;
         return active ? (

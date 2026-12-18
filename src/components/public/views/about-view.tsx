@@ -11,6 +11,8 @@ import { HeroPanel } from "../hero";
 import { PageTransition } from "../page-transition";
 import { Eyebrow, Section } from "../section";
 import { SkillsGrid } from "../skills-grid";
+import { LanguageList } from "../language-list";
+import { languageItems } from "@/lib/i18n/languages";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { SiteLink } from "../site-link";
 export function AboutView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
@@ -22,6 +24,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
   const experience = experienceItems(content, locale, false);
   const education = educationItems(content, locale, false);
   const skills = content.skills.filter((c) => c.skills.length > 0);
+  const languages = languageItems(profile, locale);
   const showVisual = content.siteConfig.appearance.heroVisual !== "none" || (profile.showPortrait && !!profile.portrait);
   const hasResume = !!resumeFor(content.siteConfig, locale);
   const hasContact = hasContactMethods(profile);
@@ -30,7 +33,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
     : hasContact
       ? { href: "/contact", label: nav("contact") }
       : null;
-  const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0;
+  const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0 || languages.length > 0;
 
   return (
     <PageTransition>
@@ -39,19 +42,14 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
           <Reveal immediate>
             <Eyebrow className="mb-5">{t("eyebrowFull")}</Eyebrow>
             <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
+              {/* The professional title only. The subtitle stays on the home page. */}
               {loc(profile.title, locale) || t("title")}
-              {hasText(profile.subtitle) && (
-                <>
-                  <br />
-                  {loc(profile.subtitle, locale)}
-                </>
-              )}
             </h1>
           </Reveal>
           {bio.length > 0 && (
             <Reveal immediate delay={0.05} className="mt-6 space-y-4">
               {bio.map((para, i) => (
-                <p key={i} className="prose-measure text-[0.9375rem] leading-[1.75] text-muted sm:text-base">
+                <p key={i} className="prose-measure text-base leading-[1.75] text-muted sm:text-[1.0625rem]">
                   {para}
                 </p>
               ))}
@@ -101,9 +99,18 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
         </section>
       )}
 
-      {skills.length > 0 && (
-        <Section headingId="skills-heading" eyebrow={s("expertise")} title={t("skills")}>
-          <SkillsGrid categories={skills} locale={locale} />
+      {(skills.length > 0 || languages.length > 0) && (
+        <Section headingId="skills-heading" eyebrow={s("expertise")} title={s("expertiseTitle")}>
+          <SkillsGrid categories={skills} locale={locale} labels={{ technical: s("technical"), tools: s("tools") }} titled={languages.length > 0} />
+          {languages.length > 0 && (
+            <div className={skills.length > 0 ? "mt-10" : undefined}>
+              <Reveal className="mb-4 flex items-baseline gap-3">
+                <h3 className="font-display text-xl font-semibold tracking-tight">{s("languages")}</h3>
+                <span className="font-mono text-[0.8125rem] font-medium text-muted">{languages.length}</span>
+              </Reveal>
+              <LanguageList items={languages} />
+            </div>
+          )}
         </Section>
       )}
 

@@ -130,5 +130,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
   texture: false,
   motion: "subtle",
   allowVisitorToggle: false,
+  showIndonesian: true,
   heroVisual: "nodes",
 };

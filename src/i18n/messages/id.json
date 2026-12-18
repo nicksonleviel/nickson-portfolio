@@ -62,7 +62,19 @@
     "stack": "Tumpukan teknologi",
     "stackTitle": "Tumpukan inti",
     "stackFilter": "Saring tumpukan berdasarkan kategori",
-    "connect": "Pengalaman & kontak"
+    "connect": "Pengalaman & kontak",
+    "technical": "Keahlian teknis",
+    "tools": "Perangkat",
+    "stackGroups": "Keahlian teknis atau perangkat",
+    "languages": "Bahasa",
+    "languageLevels": {
+      "elementary": "Dasar",
+      "limited-working": "Kerja terbatas",
+      "professional-working": "Kerja profesional",
+      "full-professional": "Profesional penuh",
+      "native": "Penutur asli atau dwibahasa"
+    },
+    "languageLevel": "Tingkat {level} dari 5"
   },
   "app": {
     "preview": "Pratinjau aplikasi",
@@ -123,10 +135,13 @@
   "resume": {
     "eyebrow": "CV",
     "title": "CV",
-    "lead": "Unduh versi terbaru CV saya.",
+    "lead": "Baca di sini, atau unduh PDF-nya.",
     "download": "Unduh PDF",
     "updated": "Terakhir diperbarui {date}",
-    "empty": "CV belum dipublikasikan."
+    "empty": "CV belum dipublikasikan.",
+    "open": "Buka di tab baru",
+    "previewLabel": "Pratinjau CV",
+    "noPreview": "Browser ini tidak dapat menampilkan PDF di sini. Buka di tab baru atau unduh."
   },
   "contact": {
     "eyebrow": "Kontak",

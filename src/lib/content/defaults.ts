@@ -44,6 +44,7 @@ export function emptyProfile(): Profile {
     contactCta: { heading: emptyText(), body: emptyText() },
     social: [],
     contact: { email: "", phone: "", location: emptyText() },
+    languages: [],
   };
 }
 

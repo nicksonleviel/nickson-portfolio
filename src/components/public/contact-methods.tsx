@@ -13,7 +13,7 @@ export function AvailabilityNote({ profile, locale }: { profile: Profile; locale
   const t = getT(locale, "contact");
   return (
     <p className="mb-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-surface px-4 py-2.5 text-sm">
-      <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{t("availability")}</span>
+      <span className="font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">{t("availability")}</span>
       <span className="text-foreground">{text}</span>
     </p>
   );
@@ -54,7 +54,7 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
         const body = (
           <>
             <Icon className="size-4 text-muted transition-colors duration-[var(--duration-base)] group-hover:text-accent-text" aria-hidden />
-            <span className="mt-4 block font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{label}</span>
+            <span className="mt-4 block font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">{label}</span>
             <span className="mt-1 block break-words text-base text-foreground">{value}</span>
           </>
         );
@@ -85,7 +85,7 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
               <Icon className="size-4 text-muted transition-colors duration-[var(--duration-base)] group-hover:text-accent-text" aria-hidden />
               <ArrowUpRight className="size-4 text-muted transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
             </span>
-            <span className="mt-4 block font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{socialName(s)}</span>
+            <span className="mt-4 block font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">{socialName(s)}</span>
             <span className="mt-1 block break-words text-base text-foreground">{s.label}</span>
           </a>
         );

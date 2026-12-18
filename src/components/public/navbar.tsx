@@ -32,6 +32,8 @@ type NavbarProps = {
   items: { key: NavKey; label: string; path: string }[];
   labels: NavbarLabels;
   showThemeToggle: boolean;
+  /** Off when the administrator does not offer the Indonesian version. */
+  showLanguageSwitch: boolean;
   defaultMode: "dark" | "light";
 };
 
@@ -50,6 +52,7 @@ export function NavbarView({
   items,
   labels,
   showThemeToggle,
+  showLanguageSwitch,
   defaultMode,
 }: NavbarProps & { pathname?: string | null }) {
   const current = pathname === null ? null : stripLocale(base, pathname);
@@ -77,7 +80,7 @@ export function NavbarView({
         >
           <span
             aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-accent font-mono text-[0.75rem] font-semibold tracking-wider text-accent-foreground transition-colors duration-[var(--duration-base)] group-hover:bg-accent-hover group-hover:text-accent-hover-foreground"
+            className="grid size-9 place-items-center rounded-full bg-accent font-mono text-[0.875rem] font-semibold tracking-wider text-accent-foreground transition-colors duration-[var(--duration-base)] group-hover:bg-accent-hover group-hover:text-accent-hover-foreground"
           >
             {monogram}
           </span>
@@ -109,7 +112,7 @@ export function NavbarView({
         </nav>
 
         <div className="flex items-center gap-1">
-          <LanguageSwitch locale={locale} base={base} path={current ?? "/"} labels={{ language: labels.language, switchTo: labels.switchTo }} />
+          {showLanguageSwitch && <LanguageSwitch locale={locale} base={base} path={current ?? "/"} labels={{ language: labels.language, switchTo: labels.switchTo }} />}
           {showThemeToggle && (
             <ThemeToggle defaultMode={defaultMode} labels={{ light: labels.themeLight, dark: labels.themeDark }} />
           )}

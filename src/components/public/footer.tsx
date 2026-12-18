@@ -13,7 +13,7 @@ export function Footer({ content, locale, year }: { content: ContentSnapshot; lo
 
   return (
     <footer>
-      <div className="container-page flex flex-col gap-3 py-5 font-mono text-[0.6875rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-page flex flex-col gap-3 py-6 font-mono text-[0.8125rem] font-medium text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           &copy; {year} {name}
         </p>

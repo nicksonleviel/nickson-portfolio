@@ -34,6 +34,8 @@ function build(opts: {
   image?: MediaRef | null;
   siteName: string;
   canonicalOverride?: string;
+  /** False when the site has no Indonesian version: no alternate language is advertised. */
+  indonesian: boolean;
 }): Metadata {
   const { locale, path, seo } = opts;
   const canonical = seo.canonicalUrl || opts.canonicalOverride || pageUrl(locale, path);
@@ -43,11 +45,7 @@ function build(opts: {
     description: opts.description || undefined,
     alternates: {
       canonical,
-      languages: {
-        en: pageUrl("en", path),
-        id: pageUrl("id", path),
-        "x-default": pageUrl("en", path),
-      },
+      languages: opts.indonesian ? { en: pageUrl("en", path), id: pageUrl("id", path), "x-default": pageUrl("en", path) } : { en: pageUrl("en", path) },
     },
     openGraph: {
       type: "website",
@@ -56,7 +54,7 @@ function build(opts: {
       description: opts.description || undefined,
       siteName: opts.siteName || undefined,
       locale: locale === "id" ? "id_ID" : "en_US",
-      alternateLocale: locale === "id" ? ["en_US"] : ["id_ID"],
+      alternateLocale: !opts.indonesian ? undefined : locale === "id" ? ["en_US"] : ["id_ID"],
       // Without an uploaded image the key stays out, so the generated opengraph-image.tsx is used.
       ...(images && { images }),
     },
@@ -101,6 +99,7 @@ export function pageMetadata(content: ContentSnapshot, locale: Locale, page: Seo
     seo,
     image: siteConfig.seo.ogImage,
     siteName: siteConfig.siteName,
+    indonesian: siteConfig.appearance.showIndonesian,
   });
 }
 
@@ -120,6 +119,7 @@ export function projectMetadata(content: ContentSnapshot, locale: Locale, projec
     seo: project.seo,
     image: project.thumbnail ?? siteConfig.seo.ogImage,
     siteName: siteConfig.siteName,
+    indonesian: siteConfig.appearance.showIndonesian,
   });
   // Safari on iPhone and iPad shows Apple's Smart App Banner for this tag. TestFlight has no equivalent.
   return appId ? { ...metadata, itunes: { appId } } : metadata;

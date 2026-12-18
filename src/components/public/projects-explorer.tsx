@@ -49,7 +49,7 @@ export function ProjectsExplorer({
                   aria-pressed={on}
                   onClick={() => setActive(f.id)}
                   className={cn(
-                    "press relative h-8 rounded-full border px-4 font-mono text-[0.6875rem] font-medium tracking-wide",
+                    "press relative h-8 rounded-full border px-4 font-mono text-[0.8125rem] font-medium tracking-wide",
                     on
                       ? "border-transparent text-accent-foreground"
                       : "border-[var(--glass-border)] text-muted hover:border-border-strong hover:text-foreground",

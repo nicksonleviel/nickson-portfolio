@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import type { ContentSnapshot, Locale } from "@/lib/validation/content";
+import { SKILL_GROUPS, type ContentSnapshot, type Locale } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
@@ -12,6 +12,7 @@ import { ProjectCard, type ProjectCardData } from "../project-card";
 import { toCardData } from "../project-card-data";
 import { Section } from "../section";
 import { StackExplorer } from "../stack-explorer";
+import { languageItems } from "@/lib/i18n/languages";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { publicProjects } from "../public-projects";
 import { SiteLink } from "../site-link";
@@ -33,6 +34,7 @@ export function HomeView({
 
   const featured = publicProjects(content).filter((p) => p.featured);
   const skills = content.skills.filter((c) => c.showOnHome && c.skills.length > 0);
+  const languages = languageItems(profile, locale);
   const experience = experienceItems(content, locale, true);
   const education = educationItems(content, locale, true);
   const aboutText = hasText(profile.bio) ? paragraphs(loc(profile.bio, locale))[0] : "";
@@ -55,18 +57,26 @@ export function HomeView({
         </Section>
       )}
 
-      {skills.length > 0 && (
+      {(skills.length > 0 || languages.length > 0) && (
         <StackExplorer
           title={t("stackTitle")}
           allLabel={getT(locale, "projects")("all")}
           filterLabel={t("stackFilter")}
-          categories={[...skills]
-            .sort((a, b) => a.order - b.order)
-            .map((c) => ({
-              id: c.id,
-              name: loc(c.name, locale),
-              skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "", first: !!focus && s.focuses.includes(focus) })),
-            }))}
+          groupsLabel={t("stackGroups")}
+          languages={languages}
+          languagesLabel={t("languages")}
+          groups={SKILL_GROUPS.map((group) => ({
+            id: group,
+            label: t(group),
+            categories: [...skills]
+              .filter((c) => c.group === group)
+              .sort((a, b) => a.order - b.order)
+              .map((c) => ({
+                id: c.id,
+                name: loc(c.name, locale),
+                skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "", first: !!focus && s.focuses.includes(focus) })),
+              })),
+          }))}
         />
       )}
       {experience.length > 0 && (

@@ -40,6 +40,7 @@ export function PublicShell({
     monogram: monogram(name),
     items: visibleNav(content, locale),
     showThemeToggle: appearance.allowVisitorToggle && base === "public",
+    showLanguageSwitch: appearance.showIndonesian,
     defaultMode: appearance.mode,
     labels: {
       primary: t("primary"),

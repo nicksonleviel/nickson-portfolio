@@ -5,7 +5,9 @@ import { appearanceSchema, profileSchema, siteConfigSchema } from "@/lib/validat
 
 export async function saveProfileAction(input: unknown) {
   return runAdminAction(profileSchema, input, async (profile, repo) => {
-    await repo.saveProfile(profile);
+    // Languages are edited on the Skills page. The profile form may hold an older copy, so the draft's stays.
+    const draft = await repo.getDraft();
+    await repo.saveProfile({ ...profile, languages: draft.profile.languages });
   });
 }
 

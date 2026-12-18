@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Smartphone } from "lucide-react";
-import type { ContentSnapshot, Locale } from "@/lib/validation/content";
+import type { ContentSnapshot, Locale, SocialLink } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
 import { accentStyle } from "@/lib/theme/derive";
 import { socialName } from "@/lib/i18n/labels";
@@ -14,6 +14,9 @@ import { publicProjects } from "./public-projects";
 import { SiteLink } from "./site-link";
 
 
+/** Link kinds shown under the hero buttons. */
+const HERO_LINK_KINDS: SocialLink["kind"][] = ["github", "linkedin", "website", "x", "other"];
+
 /** Up to three skill names from the CMS, in category order. Empty when none are published. */
 function leadingSkills(content: ContentSnapshot): string[] {
   return [...content.skills]
@@ -23,7 +26,7 @@ function leadingSkills(content: ContentSnapshot): string[] {
 }
 
 /**
- * Framed visual with small floating metadata panels. Shared by the home hero
+ * Framed visual with a small floating skills panel. Shared by the home hero
  * and the About page. Everything shown comes from the profile or the skills list.
  */
 export function HeroPanel({ content, locale, className }: { content: ContentSnapshot; locale: Locale; className?: string }) {
@@ -31,8 +34,6 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
   const { profile } = content;
   const portrait = profile.showPortrait ? profile.portrait : null;
   const skills = leadingSkills(content);
-  const domain = hasText(profile.subtitle) ? loc(profile.subtitle, locale) : "";
-  const primary = loc(profile.title, locale);
 
   return (
     <div
@@ -48,26 +49,12 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
       </HeroVisual>
 
       {skills.length > 0 && (
-        <p className="glass-strong absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-[var(--glass-border)] px-3 py-1.5 font-mono text-[0.6875rem] text-foreground">
+        <p className="glass-strong absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-[var(--glass-border)] px-3 py-1.5 font-mono text-[0.8125rem] text-foreground">
           <Smartphone className="size-3.5 shrink-0 text-accent-text" aria-hidden />
           <span className="truncate">{skills.join(" \u2022 ")}</span>
         </p>
       )}
 
-      {(primary || domain) && (
-        <dl className="glass-strong absolute bottom-3 right-3 flex max-w-[calc(100%-1.5rem)] divide-x divide-border rounded-lg border border-[var(--glass-border)] font-mono">
-          <div className="max-w-44 shrink-0 px-4 py-2.5">
-            <dt className="text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("primary")}</dt>
-            <dd className="mt-1 truncate font-sans text-[0.8125rem] font-medium text-foreground">{primary}</dd>
-          </div>
-          {domain && (
-            <div className="min-w-0 max-w-52 px-4 py-2.5">
-              <dt className="text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("domain")}</dt>
-              <dd className="mt-1 truncate font-sans text-[0.8125rem] font-medium text-accent-text">{domain}</dd>
-            </div>
-          )}
-        </dl>
-      )}
     </div>
   );
 }
@@ -139,6 +126,8 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
   const showVisual = appearance.heroVisual !== "none";
   const name = profile.fullName.trim();
   const title = loc(profile.title, locale).trim();
+  // The hero keeps to work profiles. Personal ones (Instagram, YouTube) stay in Contact and the footer.
+  const heroLinks = profile.social.filter((s) => HERO_LINK_KINDS.includes(s.kind));
 
   return (
     <section className="relative">
@@ -146,7 +135,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
         <div className="flex flex-col justify-center">
           {name && title && (
             <Reveal immediate>
-              <p className="mb-7 font-mono text-[0.75rem] uppercase tracking-[0.14em] text-accent-text">{title}</p>
+              <p className="mb-6 font-mono text-[0.9375rem] font-semibold uppercase tracking-[0.1em] text-accent-text">{title}</p>
             </Reveal>
           )}
           <h1 className="font-display text-[clamp(2.25rem,3.6vw+1rem,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-balance">
@@ -154,7 +143,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
           </h1>
           {(hasText(profile.subtitle) || hasText(profile.intro)) && (
             <Reveal immediate delay={0.1}>
-              <div className="prose-measure mt-6 space-y-3 text-[0.9375rem] leading-relaxed text-muted sm:text-base">
+              <div className="prose-measure mt-6 space-y-3 text-base leading-relaxed text-muted sm:text-[1.0625rem]">
                 {hasText(profile.subtitle) && <p>{loc(profile.subtitle, locale)}</p>}
                 {hasText(profile.intro) && <p>{loc(profile.intro, locale)}</p>}
               </div>
@@ -175,9 +164,9 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                 </SiteLink>
               </Button>
             </div>
-            {profile.social.length > 0 && (
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[0.75rem]">
-                {profile.social.map((s) => (
+            {heroLinks.length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[0.9375rem] font-medium">
+                {heroLinks.map((s) => (
                   <li key={s.id}>
                     <a
                       href={s.url}

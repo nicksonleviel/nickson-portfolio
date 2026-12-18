@@ -46,7 +46,7 @@ export function CopyButton({
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span role="status" className="font-mono text-[0.6875rem] text-accent-text">
+      <span role="status" className="font-mono text-[0.8125rem] text-accent-text">
         {state !== "idle" && labels[state]}
       </span>
       <button

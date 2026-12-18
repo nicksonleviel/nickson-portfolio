@@ -129,6 +129,13 @@ export function AppearanceForm({ initial }: { initial: Appearance }) {
               checked={value.allowVisitorToggle}
               onCheckedChange={(allowVisitorToggle) => set({ allowVisitorToggle })}
             />
+            <SwitchRow
+              id="show-indonesian"
+              label="Offer the Indonesian version"
+              description="Shows the EN / ID switch in the navigation. When off, Indonesian pages send visitors to the English home page and are left out of search results."
+              checked={value.showIndonesian}
+              onCheckedChange={(showIndonesian) => set({ showIndonesian })}
+            />
           </FormSection>
 
           <FormSection title="Accent color" description="Override the preset accent. Hover and text variants are derived and checked for contrast.">

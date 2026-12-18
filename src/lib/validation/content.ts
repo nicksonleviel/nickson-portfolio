@@ -154,6 +154,15 @@ export type SocialLink = z.infer<typeof socialLink>;
 export const BADGE_COLORS = ["accent", "cool", "muted"] as const;
 export type BadgeColor = (typeof BADGE_COLORS)[number];
 
+/** Spoken languages, on the scale recruiters know from LinkedIn. Lowest first. */
+export const LANGUAGE_LEVELS = ["elementary", "limited-working", "professional-working", "full-professional", "native"] as const;
+export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
+export const languageSkillSchema = z.object({
+  id: z.string(),
+  name: localizedText,
+  level: z.enum(LANGUAGE_LEVELS),
+});
+export type LanguageSkill = z.infer<typeof languageSkillSchema>;
 export const profileSchema = z.object({
   fullName: z.string().max(120),
   title: localizedText,
@@ -177,6 +186,8 @@ export const profileSchema = z.object({
     phone: z.string().max(40),
     location: localizedText,
   }),
+  /** Shown with the skills. Added later: content saved before it has none. */
+  languages: z.array(languageSkillSchema).max(20).default(() => []),
 });
 export type Profile = z.infer<typeof profileSchema>;
 
@@ -370,11 +381,17 @@ export const educationSchema = z.object({
 });
 export type Education = z.infer<typeof educationSchema>;
 
+/** The two halves of the skills list: what you know, and what you work with. */
+export const SKILL_GROUPS = ["technical", "tools"] as const;
+export type SkillGroup = (typeof SKILL_GROUPS)[number];
+
 export const skillCategorySchema = z.object({
   id: z.string(),
   name: localizedText,
   description: localizedText,
   showOnHome: z.boolean(),
+  /** Shown under Technical skills or Tools. Added later: older categories count as technical. */
+  group: z.enum(SKILL_GROUPS).default("technical"),
   order: z.number().int().nonnegative(),
   skills: z
     .array(z.object({ id: z.string(), name: z.string().min(1).max(60), level: localizedText, focuses: focusTags.default(() => []) }))
@@ -402,6 +419,8 @@ export const appearanceSchema = z.object({
   texture: z.boolean(),
   motion: z.enum(["off", "subtle", "normal"]),
   allowVisitorToggle: z.boolean(),
+  /** Offer the Indonesian version of the site. Added later: content saved before it keeps Indonesian on. */
+  showIndonesian: z.boolean().default(true),
   /** "grid" looked the same as "nodes" and is no longer offered. Kept so saved versions that use it still load. */
   heroVisual: z.enum(["nodes", "grid", "phone", "none"]),
 });

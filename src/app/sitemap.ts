@@ -25,11 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const project of publicProjects(content)) paths.push(`/projects/${project.slug}`);
 
   const lastModified = new Date(version.createdAt);
+  // Indonesian pages are left out when the administrator does not offer them.
+  const locales = content.siteConfig.appearance.showIndonesian ? LOCALES : (["en"] as const);
   return paths.flatMap((path) =>
-    LOCALES.map((locale) => ({
+    locales.map((locale) => ({
       url: pageUrl(locale, path),
       lastModified,
-      alternates: { languages: { en: pageUrl("en", path), id: pageUrl("id", path) } },
+      alternates: { languages: Object.fromEntries(locales.map((l) => [l, pageUrl(l, path)])) },
     })),
   );
 }

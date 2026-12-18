@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { runAdminAction } from "@/lib/actions";
-import { educationSchema, experienceSchema, skillCategorySchema } from "@/lib/validation/content";
+import { educationSchema, experienceSchema, languageSkillSchema, skillCategorySchema } from "@/lib/validation/content";
 
 const idList = z.array(z.string()).max(200);
 const idOnly = z.object({ id: z.string().min(1) });
@@ -32,5 +32,13 @@ export async function saveSkillsAction(input: unknown) {
     const draft = await repo.getDraft();
     const known = new Set(draft.siteConfig.focuses.map((f) => f.id));
     await repo.saveSkills(cats.map((c) => ({ ...c, skills: c.skills.map((s) => ({ ...s, focuses: s.focuses.filter((id) => known.has(id)) })) })));
+  });
+}
+
+/** Languages live on the profile. Only that list is replaced; the rest of the profile draft is kept. */
+export async function saveLanguagesAction(input: unknown) {
+  return runAdminAction(z.array(languageSkillSchema).max(20), input, async (languages, repo) => {
+    const draft = await repo.getDraft();
+    await repo.saveProfile({ ...draft.profile, languages });
   });
 }

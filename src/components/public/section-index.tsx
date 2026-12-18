@@ -42,7 +42,7 @@ export function SectionIndex({ sections, label }: { sections: { id: string; titl
                 href={`#section-${s.id}`}
                 aria-current={on ? "location" : undefined}
                 className={cn(
-                  "flex min-h-8 items-baseline gap-2.5 py-1.5 pl-4 font-mono text-[0.6875rem] leading-snug transition-colors duration-[var(--duration-base)] hover:text-accent-text",
+                  "flex min-h-8 items-baseline gap-2.5 py-1.5 pl-4 font-mono text-[0.8125rem] leading-snug transition-colors duration-[var(--duration-base)] hover:text-accent-text",
                   on ? "text-foreground" : "text-muted",
                 )}
               >

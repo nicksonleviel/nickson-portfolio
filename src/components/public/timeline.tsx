@@ -72,15 +72,15 @@ export function Timeline({ items, label }: { items: Item[]; label: string }) {
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h3 className="font-display text-lg font-medium leading-snug tracking-tight">{item.title}</h3>
-            <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted">{item.range}</p>
+            <p className="font-mono text-[0.8125rem] font-medium uppercase tracking-wider text-muted">{item.range}</p>
           </div>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-[0.9375rem] text-muted">
             {item.org}
             {item.meta.length > 0 && <span> / {item.meta.join(" / ")}</span>}
           </p>
-          {item.description && <p className="prose-measure mt-3 text-sm leading-relaxed text-muted">{item.description}</p>}
+          {item.description && <p className="prose-measure mt-3 text-[0.9375rem] leading-relaxed text-muted sm:text-base">{item.description}</p>}
           {item.bullets.length > 0 && (
-            <ul className="prose-measure mt-3 space-y-1.5 text-sm leading-relaxed text-muted">
+            <ul className="prose-measure mt-3 space-y-2 text-[0.9375rem] leading-relaxed text-muted sm:text-base">
               {item.bullets.map((b, bi) => (
                 <li key={bi} className="flex gap-2.5">
                   <span aria-hidden className="text-accent-text">&ndash;</span>

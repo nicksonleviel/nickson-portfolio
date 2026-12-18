@@ -58,10 +58,14 @@ export function ProjectCard({
         </ProjectImageTransition>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
         <div aria-hidden className="tilt-light absolute inset-0 -z-10" />
+        {/* The whole tile opens the project. The caption's positioned box would contain a stretched
+            title link, so this layer covers the picture. It is a duplicate for the pointer only:
+            keyboard and screen reader users get the title link below. */}
+        <SiteLink href={data.href} transitionTypes={["project"]} aria-hidden tabIndex={-1} className="absolute inset-0" />
 
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-fill-strong)] p-4 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-[var(--duration-base)] group-hover:bg-[var(--glass-fill-hover)]">
           <div className="min-w-0">
-            <p className="truncate font-mono text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-accent-text">{meta}</p>
+            <p className="truncate font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-accent-text">{meta}</p>
             <h3 className="mt-1.5 text-base font-medium leading-snug tracking-tight sm:text-[1.0625rem]">
               <SiteLink
                 href={data.href}
@@ -72,7 +76,7 @@ export function ProjectCard({
                 <span className="sr-only"> - {data.cta}</span>
               </SiteLink>
             </h3>
-            {showTech && tech && <p className="mt-1 truncate font-mono text-[0.6875rem] text-muted">{tech}</p>}
+            {showTech && tech && <p className="mt-1 truncate font-mono text-[0.8125rem] font-medium text-muted">{tech}</p>}
           </div>
           <span
             aria-hidden

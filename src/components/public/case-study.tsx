@@ -21,7 +21,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       return (
         <figure>
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-muted">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">
               <span>{block.language || "code"}</span>
             </div>
             <pre className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">

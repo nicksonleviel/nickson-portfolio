@@ -7,7 +7,7 @@ import { SiteLink } from "./site-link";
 /** Shared mono eyebrow: small, uppercase, accent colored. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-accent-text", className)}>{children}</p>
+    <p className={cn("font-mono text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-accent-text", className)}>{children}</p>
   );
 }
 
@@ -41,7 +41,7 @@ export function Section({
             {action && (
               <SiteLink
                 href={action.href}
-                className="group inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted transition-colors hover:text-foreground"
+                className="group inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-muted transition-colors hover:text-foreground"
               >
                 <span className="link-underline">{action.label}</span>
                 <ArrowRight className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:translate-x-0.5" aria-hidden />
@@ -80,7 +80,7 @@ export function EmptyState({ title, body, children }: { title: string; body?: st
         <circle cx="30" cy="30" r="3" className="fill-accent stroke-none" />
       </svg>
       <p className="text-base font-medium">{title}</p>
-      {body && <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>}
+      {body && <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{body}</p>}
       {children && <div className="mt-6">{children}</div>}
     </div>
   );

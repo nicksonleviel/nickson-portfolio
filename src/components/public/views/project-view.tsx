@@ -40,7 +40,7 @@ export function ProjectView({
             <SiteLink
               href={buildHref(base, locale, "/projects")}
               transitionTypes={["project"]}
-              className="group mb-8 inline-flex min-h-9 items-center gap-2 font-mono text-[0.6875rem] text-muted transition-colors hover:text-foreground"
+              className="group mb-8 inline-flex min-h-9 items-center gap-2 font-mono font-medium text-[0.8125rem] text-muted transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:-translate-x-0.5" aria-hidden />
               {t("back")}
@@ -58,24 +58,24 @@ export function ProjectView({
             <div className="mt-8 flex flex-col gap-5 rounded-xl bg-[var(--glass-fill)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <dl className="flex flex-wrap gap-x-10 gap-y-4">
                 <div>
-                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("category")}</dt>
+                  <dt className="font-mono font-medium text-[0.75rem] uppercase tracking-[0.14em] text-muted">{t("category")}</dt>
                   <dd className="mt-1 text-sm font-medium text-foreground">{category}</dd>
                 </div>
                 {hasText(project.role) && (
                   <div>
-                    <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("role")}</dt>
+                    <dt className="font-mono font-medium text-[0.75rem] uppercase tracking-[0.14em] text-muted">{t("role")}</dt>
                     <dd className="mt-1 text-sm font-medium text-foreground">{loc(project.role, locale)}</dd>
                   </div>
                 )}
                 {project.year && (
                   <div>
-                    <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted">{t("year")}</dt>
+                    <dt className="font-mono font-medium text-[0.75rem] uppercase tracking-[0.14em] text-muted">{t("year")}</dt>
                     <dd className="mt-1 text-sm font-medium text-foreground">{project.year}</dd>
                   </div>
                 )}
               </dl>
               {project.links.length > 0 && (
-                <ul aria-label={t("links")} className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.75rem]">
+                <ul aria-label={t("links")} className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[0.875rem]">
                   {project.links.map((l) => (
                     <li key={l.id}>
                       <a
@@ -132,7 +132,7 @@ export function ProjectView({
 
         <aside>
           <div className="container-page flex items-center justify-between gap-6 py-6">
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">{t("more")}</p>
+            <p className="font-mono font-medium text-[0.8125rem] uppercase tracking-[0.14em] text-muted">{t("more")}</p>
             <SiteLink
               href={buildHref(base, locale, "/projects")}
               className="group inline-flex min-h-9 items-center gap-2 text-sm font-medium text-accent-text transition-colors hover:text-accent-hover"

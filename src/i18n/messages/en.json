@@ -44,7 +44,7 @@
     "darkOn": "Dark mode"
   },
   "sections": {
-    "featured": "Selected work",
+    "featured": "Selected works",
     "featuredTitle": "Featured projects",
     "allProjects": "View gallery",
     "expertise": "Technical expertise",
@@ -62,7 +62,19 @@
     "stack": "Technical stack",
     "stackTitle": "Core stack",
     "stackFilter": "Filter stack by category",
-    "connect": "Experience & connect"
+    "connect": "Experience & connect",
+    "technical": "Technical skills",
+    "tools": "Tools",
+    "stackGroups": "Technical skills or tools",
+    "languages": "Languages",
+    "languageLevels": {
+      "elementary": "Elementary",
+      "limited-working": "Limited working",
+      "professional-working": "Professional working",
+      "full-professional": "Full professional",
+      "native": "Native or bilingual"
+    },
+    "languageLevel": "Level {level} of 5"
   },
   "app": {
     "preview": "App preview",
@@ -123,10 +135,13 @@
   "resume": {
     "eyebrow": "Resume",
     "title": "Resume",
-    "lead": "Download the latest version of my resume.",
+    "lead": "Read it here, or download the PDF.",
     "download": "Download PDF",
     "updated": "Last updated {date}",
-    "empty": "A resume has not been published yet."
+    "empty": "A resume has not been published yet.",
+    "open": "Open in a new tab",
+    "previewLabel": "Resume preview",
+    "noPreview": "This browser cannot show the PDF here. Open it in a new tab or download it."
   },
   "contact": {
     "eyebrow": "Contact",

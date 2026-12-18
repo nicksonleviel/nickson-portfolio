@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
@@ -64,6 +64,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const published = await getPublishedContent();
   const content = published?.content ?? null;
   const appearance = content?.siteConfig.appearance ?? DEFAULT_APPEARANCE;
+  // No Indonesian version: old /id links go to the English home page. Temporary (307), so
+  // turning Indonesian back on works at once, also for browsers that saw the redirect.
+  if (locale === "id" && content && !appearance.showIndonesian) redirect("/");
   const attrs = themeAttributes(appearance);
   const year = published ? new Date(published.version.createdAt).getUTCFullYear() : 0;
 

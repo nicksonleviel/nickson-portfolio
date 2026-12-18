@@ -5,7 +5,8 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { uid } from "@/lib/utils";
 import { socialName } from "@/lib/i18n/labels";
-import { BADGE_COLORS, profileSchema, SOCIAL_KINDS, type BadgeColor, type Profile } from "@/lib/validation/content";
+import { z } from "zod";
+import { BADGE_COLORS, languageSkillSchema, profileSchema, SOCIAL_KINDS, type BadgeColor, type Profile } from "@/lib/validation/content";
 
 const BADGE_COLOR_LABELS: Record<BadgeColor, string> = { accent: "Accent", cool: "Secondary highlight", muted: "Neutral" };
 import type { MediaAsset } from "@/repositories/types";
@@ -19,8 +20,11 @@ import { Panel, FormSection } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveProfileAction } from "./actions";
 
+/** The stored schema fills in missing languages for old content. The form always has them (they are edited on the Skills page). */
+const formSchema = profileSchema.extend({ languages: z.array(languageSkillSchema).max(20) });
+
 export function ProfileForm({ initial, media }: { initial: Profile; media: MediaAsset[] }) {
-  const form = useForm<Profile>({ resolver: zodResolver(profileSchema), defaultValues: initial });
+  const form = useForm<Profile>({ resolver: zodResolver(formSchema), defaultValues: initial });
   const { register, control, handleSubmit, reset, formState } = form;
   const social = useFieldArray({ control, name: "social" });
   const badgeOn = useWatch({ control, name: "statusBadge.enabled" });

@@ -320,7 +320,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
                     <AppPage title={labels.stack}>
                       {stack.map((c) => (
                         <section key={c.id} className="mb-5">
-                          <h3 className="mb-2 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted">{c.name}</h3>
+                          <h3 className="mb-2 font-mono font-medium text-[0.625rem] uppercase tracking-[0.12em] text-muted">{c.name}</h3>
                           <ul className="flex flex-wrap gap-1.5">
                             {c.skills.map((s, i) => (
                               <li key={`${i}-${s}`} className="rounded-full bg-elevated px-2.5 py-1 text-[0.6875rem]">

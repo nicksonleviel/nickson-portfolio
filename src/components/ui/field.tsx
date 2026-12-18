@@ -60,7 +60,7 @@ export function Field({
           {label}
         </label>
         {badge && (
-          <span className="rounded-xs bg-elevated px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider text-muted">
+          <span className="rounded-xs bg-elevated px-1.5 py-0.5 font-mono text-[0.75rem] uppercase tracking-wider text-muted">
             {badge}
           </span>
         )}
