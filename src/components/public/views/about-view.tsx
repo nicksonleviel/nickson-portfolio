@@ -11,7 +11,6 @@ import { HeroPanel } from "../hero";
 import { PageTransition } from "../page-transition";
 import { Eyebrow, Section } from "../section";
 import { SkillsGrid } from "../skills-grid";
-import { LanguageList } from "../language-list";
 import { languageItems } from "@/lib/i18n/languages";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { SiteLink } from "../site-link";
@@ -101,16 +100,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
 
       {(skills.length > 0 || languages.length > 0) && (
         <Section headingId="skills-heading" eyebrow={s("expertise")} title={s("expertiseTitle")}>
-          <SkillsGrid categories={skills} locale={locale} labels={{ technical: s("technical"), tools: s("tools") }} titled={languages.length > 0} />
-          {languages.length > 0 && (
-            <div className={skills.length > 0 ? "mt-10" : undefined}>
-              <Reveal className="mb-4 flex items-baseline gap-3">
-                <h3 className="font-display text-xl font-semibold tracking-tight">{s("languages")}</h3>
-                <span className="font-mono text-[0.8125rem] font-medium text-muted">{languages.length}</span>
-              </Reveal>
-              <LanguageList items={languages} />
-            </div>
-          )}
+          <SkillsGrid categories={skills} locale={locale} languages={languages} languagesLabel={s("languages")} />
         </Section>
       )}
 

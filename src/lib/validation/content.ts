@@ -381,17 +381,11 @@ export const educationSchema = z.object({
 });
 export type Education = z.infer<typeof educationSchema>;
 
-/** The two halves of the skills list: what you know, and what you work with. */
-export const SKILL_GROUPS = ["technical", "tools"] as const;
-export type SkillGroup = (typeof SKILL_GROUPS)[number];
-
 export const skillCategorySchema = z.object({
   id: z.string(),
   name: localizedText,
   description: localizedText,
   showOnHome: z.boolean(),
-  /** Shown under Technical skills or Tools. Added later: older categories count as technical. */
-  group: z.enum(SKILL_GROUPS).default("technical"),
   order: z.number().int().nonnegative(),
   skills: z
     .array(z.object({ id: z.string(), name: z.string().min(1).max(60), level: localizedText, focuses: focusTags.default(() => []) }))

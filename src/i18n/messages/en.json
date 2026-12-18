@@ -16,8 +16,8 @@
     "themeDark": "Switch to dark mode"
   },
   "hero": {
-    "viewProjects": "Explore work",
-    "aboutMe": "About me",
+    "viewProjects": "Explore Works",
+    "aboutMe": "About Me",
     "visualLabel": "Abstract technical illustration",
     "primary": "Primary",
     "domain": "Domain"
@@ -48,24 +48,22 @@
     "featuredTitle": "Featured projects",
     "allProjects": "View gallery",
     "expertise": "Technical expertise",
-    "expertiseTitle": "Skills and tools",
+    "expertiseTitle": "Skills and languages",
     "experience": "Experience",
-    "experienceTitle": "Where I have worked",
+    "experienceTitle": "Where I Have Worked",
     "education": "Education",
-    "educationTitle": "Where I have studied",
+    "educationTitle": "Where I Have Studied",
     "about": "About",
-    "aboutTitle": "A short introduction",
-    "readMore": "Read the full story",
+    "aboutTitle": "A Short Introduction",
+    "readMore": "Read the Full Story",
     "contact": "Contact",
-    "contactTitle": "Let's connect",
+    "contactTitle": "Let's Connect",
     "present": "Present",
     "stack": "Technical stack",
     "stackTitle": "Core stack",
     "stackFilter": "Filter stack by category",
     "connect": "Experience & connect",
-    "technical": "Technical skills",
-    "tools": "Tools",
-    "stackGroups": "Technical skills or tools",
+    "stackGroups": "Skills or languages",
     "languages": "Languages",
     "languageLevels": {
       "elementary": "Elementary",
@@ -74,7 +72,8 @@
       "full-professional": "Full professional",
       "native": "Native or bilingual"
     },
-    "languageLevel": "Level {level} of 5"
+    "languageLevel": "Level {level} of 5",
+    "skills": "Skills"
   },
   "app": {
     "preview": "App preview",
@@ -120,17 +119,17 @@
   "about": {
     "eyebrow": "About",
     "title": "Background",
-    "personal": "Personal introduction",
-    "experience": "Work experience and internships",
+    "personal": "Personal Introduction",
+    "experience": "Work Experience and Internships",
     "education": "Education",
-    "skills": "Technical skills",
+    "skills": "Technical Skills",
     "achievements": "Achievements",
     "empty": "More details will be added soon.",
-    "eyebrowFull": "About // Engineering background",
-    "viewWork": "View selected work",
-    "resumeContact": "Resume & contact",
+    "eyebrowFull": "About // Engineering Background",
+    "viewWork": "View Selected Works",
+    "resumeContact": "Resume & Contact",
     "experienceEyebrow": "01 // Experience",
-    "educationEyebrow": "02 // Education & approach"
+    "educationEyebrow": "02 // Education & Approach"
   },
   "resume": {
     "eyebrow": "Resume",

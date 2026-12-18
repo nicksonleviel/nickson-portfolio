@@ -12,16 +12,26 @@ const STEPS = 5;
  * one step after another when it scrolls into view. The words carry the meaning; the meter
  * only shows it at a glance, so it is hidden from screen readers.
  */
-export function LanguageList({ items, className }: { items: LanguageItem[]; className?: string }) {
+export function LanguageList({
+  items,
+  className,
+  variant = "cards",
+}: {
+  items: LanguageItem[];
+  className?: string;
+  /** "cards": a grid of cards (home page). "rows": a plain list for inside another card (About). */
+  variant?: "cards" | "rows";
+}) {
+  const rows = variant === "rows";
   const still = useReducedMotionConfig() ?? false;
   if (items.length === 0) return null;
   return (
-    <ul className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <ul className={cn(rows ? "space-y-4" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {items.map((item, row) => (
-        <li key={item.id} className="flex items-center justify-between gap-5 rounded-xl bg-surface px-5 py-4">
+        <li key={item.id} className={cn("flex items-center justify-between gap-5", !rows && "rounded-xl bg-surface px-5 py-4")}>
           <div className="min-w-0">
-            <p className="truncate text-[1.0625rem] font-semibold tracking-tight">{item.name}</p>
-            <p className="mt-0.5 text-[0.9375rem] text-muted">{item.label}</p>
+            <p className={cn("truncate font-semibold tracking-tight", rows ? "text-[0.9375rem]" : "text-[1.0625rem]")}>{item.name}</p>
+            <p className={cn("mt-0.5 text-muted", rows ? "text-[0.875rem]" : "text-[0.9375rem]")}>{item.label}</p>
           </div>
           {/* The meter box is watched, not the bars: a bar at zero height never counts as on screen. */}
           <motion.span

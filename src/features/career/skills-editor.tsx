@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDownAZ, Plus, Trash2, X } from "lucide-react";
 import { uid } from "@/lib/utils";
-import type { Focus, SkillCategory, SkillGroup } from "@/lib/validation/content";
+import type { Focus, SkillCategory } from "@/lib/validation/content";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { SwitchRow } from "@/components/ui/switch";
@@ -15,12 +15,6 @@ import { SortableList } from "@/components/admin/sortable-list";
 import { EmptyAdminState } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveSkillsAction } from "./actions";
-
-/** The public site lists these as two sections: Technical skills, then Tools. */
-const SKILL_GROUP_OPTIONS: { id: SkillGroup; label: string }[] = [
-  { id: "technical", label: "Technical skills" },
-  { id: "tools", label: "Tools" },
-];
 
 const SUGGESTED = [
   "iOS Development",
@@ -42,7 +36,7 @@ export function SkillsEditor({ initial, focuses }: { initial: SkillCategory[]; f
   const addCategory = (name = "") =>
     setCats((c) => [
       ...c,
-      { id: uid("cat"), name: { en: name, id: "" }, description: { en: "", id: "" }, showOnHome: true, group: "technical", order: c.length, skills: [] },
+      { id: uid("cat"), name: { en: name, id: "" }, description: { en: "", id: "" }, showOnHome: true, order: c.length, skills: [] },
     ]);
 
   function addSkill(cat: SkillCategory) {
@@ -173,23 +167,6 @@ export function SkillsEditor({ initial, focuses }: { initial: SkillCategory[]; f
                       <Plus />
                       Add
                     </Button>
-                  </div>
-                  <div role="radiogroup" aria-label={`Section for ${cat.name.en || "this category"}`} className="mt-1 flex items-center justify-between gap-4 py-2">
-                    <span className="text-sm">Show under</span>
-                    <span className="inline-flex rounded-full bg-elevated p-0.5 text-[0.8125rem]">
-                      {SKILL_GROUP_OPTIONS.map((g) => (
-                        <button
-                          key={g.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={(cat.group ?? "technical") === g.id}
-                          onClick={() => update(cat.id, { group: g.id })}
-                          className="press rounded-full px-3 py-1 text-muted aria-checked:bg-surface aria-checked:font-medium aria-checked:text-foreground aria-checked:shadow-sm"
-                        >
-                          {g.label}
-                        </button>
-                      ))}
-                    </span>
                   </div>
                   <SwitchRow id={`home-${cat.id}`} label="Show on homepage" checked={cat.showOnHome} onCheckedChange={(v) => update(cat.id, { showOnHome: v })} />
                 </div>

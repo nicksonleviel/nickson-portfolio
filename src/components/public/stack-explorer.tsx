@@ -12,8 +12,8 @@ export type StackGroup = { id: string; label: string; categories: StackCategory[
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Core stack, in two halves: technical skills and tools. A segmented control switches between
- * them; the chips slide in from the side the visitor moved towards. Inside a half, category
+ * Core stack: skills and spoken languages. A segmented control switches between them;
+ * the content slides in from the side the visitor moved towards. Inside a half, category
  * pills filter the chips. Categories and skills come from the CMS; nothing is hardcoded here.
  */
 export function StackExplorer({

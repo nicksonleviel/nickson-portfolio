@@ -48,7 +48,7 @@
     "featuredTitle": "Proyek unggulan",
     "allProjects": "Lihat galeri",
     "expertise": "Keahlian teknis",
-    "expertiseTitle": "Keahlian dan perangkat",
+    "expertiseTitle": "Keahlian dan bahasa",
     "experience": "Pengalaman",
     "experienceTitle": "Tempat saya berkarya",
     "education": "Pendidikan",
@@ -63,9 +63,7 @@
     "stackTitle": "Tumpukan inti",
     "stackFilter": "Saring tumpukan berdasarkan kategori",
     "connect": "Pengalaman & kontak",
-    "technical": "Keahlian teknis",
-    "tools": "Perangkat",
-    "stackGroups": "Keahlian teknis atau perangkat",
+    "stackGroups": "Keahlian atau bahasa",
     "languages": "Bahasa",
     "languageLevels": {
       "elementary": "Dasar",
@@ -74,7 +72,8 @@
       "full-professional": "Profesional penuh",
       "native": "Penutur asli atau dwibahasa"
     },
-    "languageLevel": "Tingkat {level} dari 5"
+    "languageLevel": "Tingkat {level} dari 5",
+    "skills": "Keahlian"
   },
   "app": {
     "preview": "Pratinjau aplikasi",

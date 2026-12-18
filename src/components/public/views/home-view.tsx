@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { SKILL_GROUPS, type ContentSnapshot, type Locale } from "@/lib/validation/content";
+import type { ContentSnapshot, Locale } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
@@ -65,18 +65,17 @@ export function HomeView({
           groupsLabel={t("stackGroups")}
           languages={languages}
           languagesLabel={t("languages")}
-          groups={SKILL_GROUPS.map((group) => ({
-            id: group,
-            label: t(group),
+          groups={[{
+            id: "skills",
+            label: t("skills"),
             categories: [...skills]
-              .filter((c) => c.group === group)
               .sort((a, b) => a.order - b.order)
               .map((c) => ({
                 id: c.id,
                 name: loc(c.name, locale),
                 skills: c.skills.map((s) => ({ id: s.id, name: s.name, level: hasText(s.level) ? loc(s.level, locale) : "", first: !!focus && s.focuses.includes(focus) })),
               })),
-          }))}
+          }]}
         />
       )}
       {experience.length > 0 && (
