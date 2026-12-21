@@ -45,7 +45,7 @@
   },
   "sections": {
     "featured": "Karya pilihan",
-    "featuredTitle": "Proyek unggulan",
+    "featuredTitle": "Yang telah saya bangun",
     "allProjects": "Lihat galeri",
     "expertise": "Keahlian teknis",
     "expertiseTitle": "Keahlian dan bahasa",
@@ -60,7 +60,7 @@
     "contactTitle": "Mari terhubung",
     "present": "Sekarang",
     "stack": "Tumpukan teknologi",
-    "stackTitle": "Keahlian",
+    "stackTitle": "Yang saya kuasai",
     "stackFilter": "Saring tumpukan berdasarkan kategori",
     "connect": "Pengalaman & kontak",
     "stackGroups": "Keahlian atau bahasa",

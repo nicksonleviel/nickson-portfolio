@@ -27,7 +27,7 @@ export const NAV_ITEMS = [
   { key: "home", path: "/" },
   { key: "projects", path: "/projects" },
   { key: "about", path: "/about" },
-  { key: "resume", path: "/resume" },
+  { key: "resume", path: "/cv" },
   { key: "contact", path: "/contact" },
 ] as const;
 export type NavKey = (typeof NAV_ITEMS)[number]["key"];

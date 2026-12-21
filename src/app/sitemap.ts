@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { content, version } = published;
   const paths = ["/", "/projects", "/about"];
   if (hasContactMethods(content.profile)) paths.push("/contact");
-  if (resumeFor(content.siteConfig, "en")) paths.push("/resume");
+  if (resumeFor(content.siteConfig, "en")) paths.push("/cv");
   for (const project of publicProjects(content)) paths.push(`/projects/${project.slug}`);
 
   const lastModified = new Date(version.createdAt);

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { getPublishedContent } from "@/services/published";
 import { NotPublished, ResumeView } from "@/components/public/views/simple-views";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/resume">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/cv">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const published = await getPublishedContent();
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/resume">
   return pageMetadata(published.content, locale, "resume");
 }
 
-export default async function ResumePage({ params }: PageProps<"/[locale]/resume">) {
+export default async function ResumePage({ params }: PageProps<"/[locale]/cv">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const published = await getPublishedContent();

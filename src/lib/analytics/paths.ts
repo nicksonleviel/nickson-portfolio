@@ -8,11 +8,13 @@ const FIXED: Record<string, SeoPage> = {
   "/projects": "projects",
   "/about": "about",
   "/contact": "contact",
+  "/cv": "resume",
+  // The CV page used to be at /resume. Visits that still arrive there count for the same page.
   "/resume": "resume",
 };
 
 /** The public path each counter represents, for the admin report. */
-export const PAGE_PATHS: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/resume" };
+export const PAGE_PATHS: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/cv" };
 
 /**
  * Turns a browser path into a counter. Query strings and fragments are dropped,

@@ -48,7 +48,7 @@ export function ResumeManager({
       setProgress(97);
       const res = await registerResumeAction({ slot, publicId: uploaded.publicId, fileName: file.name });
       if (res.ok) {
-        toast.success("Resume saved to draft");
+        toast.success("CV saved to draft");
         router.refresh();
       } else {
         toast.error(res.error);
@@ -65,11 +65,11 @@ export function ResumeManager({
     if (mode === "unavailable") return toast.error("Uploads need Cloudinary. Add the Cloudinary variables to .env.local.");
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return toast.error("Choose a PDF file.");
     if (mode === "cloudinary") return void uploadCloud(file);
-    if (file.size > 3 * 1024 * 1024) return toast.error("Resume must be 3 MB or smaller in prototype mode.");
+    if (file.size > 3 * 1024 * 1024) return toast.error("CV must be 3 MB or smaller in prototype mode.");
     const fd = new FormData();
     fd.set("file", file);
     fd.set("slot", slot);
-    run(() => uploadResumeAction(fd), { success: "Resume saved to draft" });
+    run(() => uploadResumeAction(fd), { success: "CV saved to draft" });
   }
   return (
     <div className="space-y-6">
@@ -148,11 +148,11 @@ export function ResumeManager({
             <ConfirmDialog
               destructive
               pending={pending}
-              title="Remove resume?"
-              description="The resume is removed from the draft. The live site keeps its current file until you publish."
+              title="Remove CV?"
+              description="The CV is removed from the draft. The live site keeps its current file until you publish."
               confirmLabel="Remove"
               onConfirm={() => {
-                run(() => removeResumeAction(slot), { success: "Resume removed from draft" });
+                run(() => removeResumeAction(slot), { success: "CV removed from draft" });
               }}
               trigger={(open) => (
                 <Button variant="danger" onClick={open}>

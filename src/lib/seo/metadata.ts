@@ -79,7 +79,7 @@ function tabTitle(page: SeoPage, custom: string, siteName: string, firstName: st
   return firstName ? getT(locale, "pageTitles")(page, { name: firstName }) : "";
 }
 
-const PAGE_PATH: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/resume" };
+const PAGE_PATH: Record<SeoPage, string> = { home: "/", projects: "/projects", about: "/about", contact: "/contact", resume: "/cv" };
 
 /** Metadata for one of the five fixed pages. */
 export function pageMetadata(content: ContentSnapshot, locale: Locale, page: SeoPage): Metadata {

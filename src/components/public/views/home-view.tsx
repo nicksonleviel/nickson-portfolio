@@ -49,7 +49,6 @@ export function HomeView({
           headingId="featured-heading"
           eyebrow={t("featured")}
           title={t("featuredTitle")}
-          hideTitle
           action={{ href: buildHref(base, locale, "/projects"), label: t("allProjects") }}
           className="border-t-0 pt-4 sm:pt-6"
         >
@@ -59,6 +58,7 @@ export function HomeView({
 
       {(skills.length > 0 || languages.length > 0) && (
         <StackExplorer
+          eyebrow={t("skills")}
           title={t("stackTitle")}
           allLabel={getT(locale, "projects")("all")}
           filterLabel={t("stackFilter")}

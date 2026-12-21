@@ -3,7 +3,7 @@
     "home": "Home",
     "projects": "Projects",
     "about": "About",
-    "resume": "Resume",
+    "resume": "CV",
     "contact": "Contact",
     "menu": "Menu",
     "closeMenu": "Close menu",
@@ -45,7 +45,7 @@
   },
   "sections": {
     "featured": "Selected works",
-    "featuredTitle": "Featured projects",
+    "featuredTitle": "What I Have Built",
     "allProjects": "View Gallery",
     "expertise": "Technical expertise",
     "expertiseTitle": "Skills and languages",
@@ -60,7 +60,7 @@
     "contactTitle": "Let's Connect",
     "present": "Present",
     "stack": "Technical stack",
-    "stackTitle": "Skills",
+    "stackTitle": "What I Work With",
     "stackFilter": "Filter stack by category",
     "connect": "Experience & connect",
     "stackGroups": "Skills or languages",
@@ -127,19 +127,19 @@
     "empty": "More details will be added soon.",
     "eyebrowFull": "About // Engineering Background",
     "viewWork": "View Selected Works",
-    "resumeContact": "Resume & Contact",
+    "resumeContact": "CV & Contact",
     "experienceEyebrow": "01 // Experience",
     "educationEyebrow": "02 // Education & Approach"
   },
   "resume": {
-    "eyebrow": "Resume",
-    "title": "Resume",
+    "eyebrow": "CV",
+    "title": "CV",
     "lead": "Read it here, or download the PDF.",
     "download": "Download PDF",
     "updated": "Last updated {date}",
-    "empty": "A resume has not been published yet.",
+    "empty": "A CV has not been published yet.",
     "open": "Open in a new tab",
-    "previewLabel": "Resume preview",
+    "previewLabel": "CV preview",
     "noPreview": "This browser cannot show the PDF here. Open it in a new tab or download it."
   },
   "contact": {
@@ -183,7 +183,7 @@
   "pageTitles": {
     "projects": "{name}'s Projects",
     "about": "About {name}",
-    "resume": "{name}'s Resume",
+    "resume": "{name}'s CV",
     "contact": "{name}'s Contact"
   }
 }

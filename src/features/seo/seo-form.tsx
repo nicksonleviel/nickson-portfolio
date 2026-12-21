@@ -19,7 +19,7 @@ const PAGE_LABELS: Record<SeoPage, { title: string; path: string }> = {
   projects: { title: "Projects", path: "/projects" },
   about: { title: "About", path: "/about" },
   contact: { title: "Contact", path: "/contact" },
-  resume: { title: "Resume", path: "/resume" },
+  resume: { title: "CV", path: "/cv" },
 };
 
 const seoSchema = siteConfigSchema.shape.seo;

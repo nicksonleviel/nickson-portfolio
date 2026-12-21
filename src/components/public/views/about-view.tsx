@@ -28,7 +28,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
   const hasResume = !!resumeFor(content.siteConfig, locale);
   const hasContact = hasContactMethods(profile);
   const secondary = hasResume
-    ? { href: "/resume", label: hasContact ? t("resumeContact") : nav("resume") }
+    ? { href: "/cv", label: hasContact ? t("resumeContact") : nav("resume") }
     : hasContact
       ? { href: "/contact", label: nav("contact") }
       : null;

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
 import { LanguageList, type LanguageItem } from "./language-list";
+import { Eyebrow } from "./section";
 import { SlidingPill } from "./sliding-pill";
 
 export type StackCategory = { id: string; name: string; skills: { id: string; name: string; level: string; first: boolean }[] };
@@ -18,6 +19,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function StackExplorer({
   groups,
+  eyebrow,
   title,
   allLabel,
   filterLabel,
@@ -26,6 +28,8 @@ export function StackExplorer({
   languagesLabel = "",
 }: {
   groups: StackGroup[];
+  /** The small label above the heading, as on the other sections. */
+  eyebrow: string;
   /** Spoken languages, shown as a last tab with their own layout. */
   languages?: LanguageItem[];
   languagesLabel?: string;
@@ -70,24 +74,13 @@ export function StackExplorer({
   return (
     <section aria-labelledby={headingId} className="py-12 sm:py-16">
       <div className="container-page">
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          {/* Small label, then the heading, like every other section on the page. */}
+          <div>
+            <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
             <h2 id={headingId} className="heading-lg">
               {title}
             </h2>
-            {/* What the open tab holds: its categories, or the languages. Changes with the tab. */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={group.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: EASE }}
-                className="font-mono text-[0.8125rem] font-medium text-muted"
-              >
-                {(group.id === LANGUAGES ? languages.map((l) => l.name) : categories.map((c) => c.name)).join(" \u2022 ")}
-              </motion.span>
-            </AnimatePresence>
           </div>
           {shown.length > 1 && (
             <div

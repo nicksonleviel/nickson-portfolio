@@ -125,18 +125,18 @@ export async function uploadResumeAction(formData: FormData) {
   }
 
   const slot = resumeSlot.safeParse(formData.get("slot"));
-  if (!slot.success) return { ok: false as const, error: "Unknown resume language." };
+  if (!slot.success) return { ok: false as const, error: "Unknown CV language." };
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false as const, error: "No file received." };
   if (file.size === 0 || file.size > MAX_BYTES) {
-    return { ok: false as const, error: "Resume must be a PDF up to 3 MB in this prototype." };
+    return { ok: false as const, error: "CV must be a PDF up to 3 MB in this prototype." };
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const isPdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
   if (!isPdf) return { ok: false as const, error: "Only PDF files are accepted." };
 
   const resume: Resume = {
-    fileName: file.name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "resume.pdf",
+    fileName: file.name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "CV.pdf",
     url: `data:application/pdf;base64,${Buffer.from(bytes).toString("base64")}`,
     sizeBytes: file.size,
     uploadedAt: new Date().toISOString(),
@@ -223,7 +223,7 @@ export async function registerResumeAction(input: unknown) {
     if (!probe.ok || head !== "%PDF") throw new ActionError("That file is not a valid PDF.");
 
     const resume: Resume = {
-      fileName: safeName(fileName, "resume.pdf"),
+      fileName: safeName(fileName, "CV.pdf"),
       url: resource.secure_url,
       sizeBytes: resource.bytes,
       uploadedAt: new Date().toISOString(),

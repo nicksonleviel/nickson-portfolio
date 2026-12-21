@@ -16,6 +16,15 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  // The CV page moved from /resume to /cv. Links already sent out keep working, and search
+  // engines move the page to the new address (308, permanent). Query strings such as ?focus= are kept.
+  async redirects() {
+    return [
+      { source: "/resume", destination: "/cv", permanent: true },
+      { source: "/:locale(en|id)/resume", destination: "/:locale/cv", permanent: true },
+      { source: "/admin/preview/:locale(en|id)/resume", destination: "/admin/preview/:locale/cv", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

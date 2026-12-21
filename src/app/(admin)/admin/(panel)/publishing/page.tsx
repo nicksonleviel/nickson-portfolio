@@ -10,7 +10,7 @@ export default async function PublishingPage() {
 
   const lines: string[] = [];
   if (changes.profile) lines.push("Profile changed");
-  if (changes.siteConfig) lines.push("Site settings, appearance or resume changed");
+  if (changes.siteConfig) lines.push("Site settings, appearance or CV changed");
   const pn = Object.values(changes.projects).filter((s) => s === "new").length;
   const pm = Object.values(changes.projects).filter((s) => s === "modified").length;
   if (pn) lines.push(`${pn} new project(s)`);

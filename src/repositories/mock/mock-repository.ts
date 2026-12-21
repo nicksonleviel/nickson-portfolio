@@ -229,7 +229,7 @@ function buildRepository(): Repositories {
         { path: "/", views: Math.round(totalViews * 0.46) },
         { path: "/projects", views: Math.round(totalViews * 0.24) },
         { path: "/about", views: Math.round(totalViews * 0.14) },
-        { path: "/resume", views: Math.round(totalViews * 0.06) },
+        { path: "/cv", views: Math.round(totalViews * 0.06) },
       ];
       return { rangeDays, totalViews, daily, topPages, topProjects, synthetic: true };
     },

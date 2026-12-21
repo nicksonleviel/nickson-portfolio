@@ -7,6 +7,7 @@ describe("resolveView", () => {
     ["/projects", { page: "projects" }],
     ["/about", { page: "about" }],
     ["/contact", { page: "contact" }],
+    ["/cv", { page: "resume" }],
     ["/resume", { page: "resume" }],
     ["/projects/my-app", { page: "projects", slug: "my-app" }],
   ])("counts the public page %s", (path, target) => {

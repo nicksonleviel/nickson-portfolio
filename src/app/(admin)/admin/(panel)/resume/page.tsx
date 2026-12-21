@@ -3,18 +3,18 @@ import { PageHeading } from "@/components/admin/ui";
 import { getUploadMode } from "@/lib/cloudinary/config";
 import { ResumeManager } from "@/features/media/resume-manager";
 
-export const metadata = { title: "Resume" };
+export const metadata = { title: "CV" };
 
 export default async function ResumePage() {
   const { draft, published } = await loadAdminData();
   return (
     <>
-      <PageHeading title="Resume" description="Upload a PDF, preview it, and publish it. The public download always points to the published file. The download button stays hidden until a resume is published." />
+      <PageHeading title="CV" description="Upload a PDF, preview it, and publish it. The public download always points to the published file. The download button stays hidden until a CV is published." />
       <div className="space-y-6">
         <ResumeManager
           slot="en"
           mode={getUploadMode()}
-          title="Resume (English)"
+          title="CV (English)"
           description="Shown to English visitors, and to Indonesian visitors when there is no Indonesian version."
           draft={draft.siteConfig.resume}
           published={published?.siteConfig.resume ?? null}
@@ -22,7 +22,7 @@ export default async function ResumePage() {
         <ResumeManager
           slot="id"
           mode={getUploadMode()}
-          title="Resume (Indonesian)"
+          title="CV (Indonesian)"
           description="Optional. Indonesian visitors receive this file when it is published."
           draft={draft.siteConfig.resumeId}
           published={published?.siteConfig.resumeId ?? null}
