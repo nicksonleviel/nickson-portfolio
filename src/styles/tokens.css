@@ -200,6 +200,7 @@
   --accent-foreground: var(--custom-dark-accent-foreground);
   --accent-hover-foreground: var(--custom-dark-accent-hover-foreground);
   --accent-text: var(--custom-dark-accent-text);
+  --cool: var(--custom-dark-cool);
 }
 [data-accent="custom"][data-mode="light"] {
   --accent: var(--custom-light-accent);
@@ -207,6 +208,7 @@
   --accent-foreground: var(--custom-light-accent-foreground);
   --accent-hover-foreground: var(--custom-light-accent-hover-foreground);
   --accent-text: var(--custom-light-accent-text);
+  --cool: var(--custom-light-cool);
 }
 
 /*
@@ -322,6 +324,7 @@
   --accent-foreground: #000000;
   --accent-hover-foreground: #000000;
   --accent-text: color-mix(in oklab, var(--custom-dark-accent) 22%, #ffffff);
+  --cool: color-mix(in oklab, var(--custom-dark-accent) 11%, #ffffff);
 }
 [data-contrast="more"][data-accent="custom"][data-mode="light"],
 [data-contrast="more"] [data-accent="custom"][data-mode="light"] {
@@ -330,6 +333,7 @@
   --accent-foreground: #ffffff;
   --accent-hover-foreground: #ffffff;
   --accent-text: color-mix(in oklab, var(--custom-light-accent) 40%, #000000);
+  --cool: color-mix(in oklab, var(--custom-light-accent) 20%, #000000);
 }
 /* No see-through surfaces or decorative light behind the text. */
 [data-contrast="more"],

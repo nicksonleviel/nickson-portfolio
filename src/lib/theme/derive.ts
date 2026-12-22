@@ -49,7 +49,11 @@ export function resolveTokens(appearance: Appearance): TokenSet {
     accentText = mix(accent, target, i / 10);
   }
 
-  return { ...base, accent, accentHover, accentForeground, accentHoverForeground, accentText };
+  // The second highlight ("cool") is a softer tone of the same hue, so it never clashes with the accent.
+  // Starting from the text color and moving away from the background keeps it readable as text.
+  const cool = dark ? mix(accentText, "#ffffff", 0.35) : mix(accentText, "#000000", 0.25);
+
+  return { ...base, accent, accentHover, accentForeground, accentHoverForeground, accentText, cool };
 }
 
 /** Inline style overrides (only emitted for custom accents). Values are validated hex. */
@@ -62,6 +66,7 @@ export function accentStyle(appearance: Appearance): Record<string, string> | un
     "--accent-foreground": t.accentForeground,
     "--accent-hover-foreground": t.accentHoverForeground,
     "--accent-text": t.accentText,
+    "--cool": t.cool,
   };
 }
 
@@ -79,6 +84,7 @@ export function accentStyleBothModes(appearance: Appearance): Record<string, str
     out[`--custom-${mode}-accent-foreground`] = t.accentForeground;
     out[`--custom-${mode}-accent-hover-foreground`] = t.accentHoverForeground;
     out[`--custom-${mode}-accent-text`] = t.accentText;
+    out[`--custom-${mode}-cool`] = t.cool;
   }
   return out;
 }

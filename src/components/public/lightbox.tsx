@@ -82,7 +82,10 @@ export function Lightbox({
               onPointerUp={onPointerUp}
               onDragStart={(e) => e.preventDefault()}
             >
-              <MediaImage media={image} locale={locale} sizes="100vw" priority className="h-auto max-h-[78dvh] w-auto max-w-[92vw] rounded-xl object-contain" />
+              {/* Sized from the window, not the file: a small picture or an SVG would otherwise open tiny or not at all. */}
+              <div style={{ width: `min(92vw, calc(78dvh * ${(image.width ?? 1600) / (image.height ?? 1000)}))`, aspectRatio: `${image.width ?? 1600} / ${image.height ?? 1000}` }}>
+                <MediaImage media={image} locale={locale} sizes="100vw" priority className="rounded-xl object-contain" />
+              </div>
             </div>
           )}
           {many && index !== null && (

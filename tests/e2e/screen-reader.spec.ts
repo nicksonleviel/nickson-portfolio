@@ -130,6 +130,8 @@ test("a keyboard opens any screenshot at once, and returns to it", async ({ page
     () => expect(page.getByRole("dialog", { name: "App Preview" })).toBeVisible({ timeout: 500 }),
   );
   await expect(page.getByRole("dialog")).toContainText("2 / 5");
+  // The picture itself is there and large, even when its file has no size of its own.
+  await expect.poll(async () => (await page.getByRole("dialog").locator("img").boundingBox())?.height ?? 0).toBeGreaterThan(600);
   await page.keyboard.press("Escape");
   await expect(second).toBeFocused();
 });

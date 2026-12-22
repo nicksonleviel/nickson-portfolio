@@ -62,13 +62,13 @@ export function educationItems(content: ContentSnapshot, locale: Locale, homeOnl
 /** Compact entry list used for experience and education: title and date on one line, space between entries instead of rules. */
 export function Timeline({ items, label }: { items: Item[]; label: string }) {
   return (
-    <ol aria-label={label} className="-mx-5 space-y-1">
+    <ol aria-label={label} className="space-y-1">
       {items.map((item, i) => (
         <Reveal
           as="li"
           key={item.id}
           delay={Math.min(i * 0.05, 0.2)}
-          className="relative rounded-xl px-5 py-6 transition-[background-color,translate] duration-[var(--duration-base)] before:absolute before:inset-y-5 before:left-0 before:w-0.5 before:origin-top before:scale-y-0 before:rounded-full before:bg-accent before:transition-transform before:duration-[var(--duration-slow)] hover:translate-x-1 hover:bg-[var(--glass-fill)] hover:before:scale-y-100"
+          className="py-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h3 className="font-display text-lg font-medium leading-snug tracking-tight">{item.title}</h3>

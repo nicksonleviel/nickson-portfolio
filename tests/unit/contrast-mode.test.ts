@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { accentStyle, accentStyleBothModes, resolveTokens } from "../../src/lib/theme/derive";
+import { DEFAULT_APPEARANCE, PRESET_TOKENS } from "../../src/lib/theme/presets";
 
 /* Increased contrast promises 7:1 for text (WCAG AAA) and 3:1 for borders. This holds tokens.css to it. */
 
@@ -64,5 +66,18 @@ describe.each([
   // The extremes of the color cube, which mix least favorably.
   it.each(["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#00ffff", "#ff00ff"])("%s still reads at 7:1", (accent) => {
     expect(ratio(mixOklab(accent, other, share), luminance(surface))).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe.each(["dark", "light"] as const)("the second highlight follows a custom accent, %s", (mode) => {
+  it.each(["#a8c6fe", "#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00"])("%s gives a readable tone of its own", (customAccent) => {
+    for (const preset of ["emerald", "arctic-crimson", "monochrome"] as const) {
+      const appearance = { ...DEFAULT_APPEARANCE, preset, mode, customAccent };
+      const t = resolveTokens(appearance);
+      expect(t.cool).not.toBe(PRESET_TOKENS[preset][mode].cool);
+      expect(contrast(t.cool, t.background)).toBeGreaterThanOrEqual(4.5);
+      expect(accentStyle(appearance)!["--cool"]).toBe(t.cool);
+      expect(accentStyleBothModes(appearance)![`--custom-${mode}-cool`]).toBe(t.cool);
+    }
   });
 });
