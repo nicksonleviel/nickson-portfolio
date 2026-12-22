@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dragTarget, slideDistance } from "@/components/public/carousel-math";
-import { deviceShape } from "@/components/public/device-shape";
+import { deviceShape, shapeFor } from "@/components/public/device-shape";
 import { chunkText } from "@/components/public/reader-text";
 
 describe("gallery", () => {
@@ -44,6 +44,15 @@ describe("device shape", () => {
 
   it("keeps the iPhone at 402 by 874, whatever shape its screenshots are", () => {
     expect(deviceShape("iphone", [{ width: 1179, height: 2556 }, { width: 1206, height: 5200 }])).toBe(402 / 874);
+  });
+  it("gives each iPad screenshot a frame of its own shape, and keeps the app shape for anything else", () => {
+    const app = deviceShape("ipad", [{ width: 2048, height: 2732 }]);
+    expect(shapeFor("ipad", { width: 2048, height: 2732 }, app)).toBeCloseTo(2048 / 2732);
+    expect(shapeFor("ipad", { width: 1488, height: 2266 }, app)).toBeCloseTo(1488 / 2266);
+    expect(shapeFor("ipad", { width: 2266, height: 1488 }, app)).toBeCloseTo(1488 / 2266);
+    expect(shapeFor("ipad", { width: 1640, height: 6000 }, app)).toBe(app);
+    expect(shapeFor("ipad", {}, app)).toBe(app);
+    expect(shapeFor("iphone", { width: 1179, height: 2556 }, 402 / 874)).toBe(402 / 874);
   });
   it("uses the first file with a real screen shape", () => {
     expect(deviceShape("iphone", [{ width: 1000, height: 1000 }, { width: 402, height: 874 }])).toBeCloseTo(402 / 874);

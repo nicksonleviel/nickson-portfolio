@@ -7,7 +7,7 @@ import { videoPoster, videoSrc } from "@/lib/cloudinary/urls";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/shared/media-image";
 import { Carousel, type Slide } from "./carousel";
-import { DEVICES, deviceShape, isLandscape } from "./device-shape";
+import { DEVICES, deviceShape, isLandscape, shapeFor } from "./device-shape";
 import { screenFit } from "./screen-fit";
 import { ScrollingScreen } from "./scrolling-screen";
 
@@ -94,10 +94,12 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
   const title = web ? t("websitePreview") : t("preview");
   // A browser window stays wide whatever is shown in it.
   const wide = (media: MediaRef) => web || isLandscape(media);
-  const widthOf = (media: MediaRef) => (web ? "min(calc(var(--device-h) * 1.4), 84vw)" : deviceWidth(shape, isLandscape(media)));
+  // Each iPad screenshot gets a frame of its own shape. Other devices share one.
+  const shapeOf = (media: MediaRef) => shapeFor(device, media, shape);
+  const widthOf = (media: MediaRef) => (web ? "min(calc(var(--device-h) * 1.4), 84vw)" : deviceWidth(shapeOf(media), isLandscape(media)));
 
   const frame = (media: MediaRef, children: ReactNode) => (
-    <DeviceFrame device={device} shape={shape} landscape={wide(media)}>
+    <DeviceFrame device={device} shape={shapeOf(media)} landscape={wide(media)}>
       {children}
     </DeviceFrame>
   );
@@ -107,7 +109,8 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
     const alt = loc(shot.alt, locale) || t("screenshot", { number: i + 1, total: screenshots.length });
     const media = { ...shot, alt: { en: alt, id: alt } };
     const landscape = wide(shot);
-    const screen = landscape ? 1 / shape : shape;
+    const own = shapeOf(shot);
+    const screen = landscape ? 1 / own : own;
     // Taller than the screen, such as a page captured from top to bottom: it scrolls inside the screen.
     const long = !!shot.width && !!shot.height && shot.width / shot.height < screen / 1.05;
     const sizes = web ? "(min-width: 640px) 48rem, 84vw" : landscape ? "(min-width: 640px) 34rem, 80vw" : device === "ipad" ? "(min-width: 640px) 26rem, 72vw" : "(min-width: 640px) 16rem, 72vw";

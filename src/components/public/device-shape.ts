@@ -22,6 +22,18 @@ type Size = Pick<MediaRef, "width" | "height">;
 export const isLandscape = (media: Size) => !!media.width && !!media.height && media.width > media.height;
 
 /**
+ * The shape of the frame around one file. An iPad screenshot gets a frame of its own shape, so an
+ * app with screenshots from two iPad sizes shows both without bars or cropping. Anything else
+ * (and an iPad file that is not a real iPad screen, such as a long capture) uses the app's shape.
+ */
+export function shapeFor(device: AppDevice, file: Size, appShape: number): number {
+  if (device !== "ipad" || !file.width || !file.height) return appShape;
+  const { min, max } = DEVICES.ipad;
+  const shape = Math.min(file.width, file.height) / Math.max(file.width, file.height);
+  return shape >= min && shape <= max ? shape : appShape;
+}
+
+/**
  * The short / long shape of one app's device, taken from its own screenshots so that the border
  * is the same on all four sides. The first file with a real screen shape decides.
  */
