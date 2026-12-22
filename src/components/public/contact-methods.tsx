@@ -3,6 +3,7 @@ import type { Locale, Profile, SocialLink } from "@/lib/validation/content";
 import { hasText, loc } from "@/lib/i18n/localize";
 import { socialName } from "@/lib/i18n/labels";
 import { getT } from "@/i18n/messages";
+import { NewTab } from "@/components/shared/new-tab";
 import { CopyButton } from "./copy-button";
 
 /** Optional availability line. Shown only when the administrator enabled it and wrote text. */
@@ -86,7 +87,13 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
               <ArrowUpRight className="size-4 text-muted transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
             </span>
             <span className="mt-4 block font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">{socialName(s)}</span>
-            <span className="mt-1 block break-words text-base text-foreground">{s.label}</span>
+            {/* Often the same word as the line above. It is then drawn, and said once. */}
+            {s.label.trim().toLowerCase() === socialName(s).toLowerCase() ? (
+              <span aria-hidden data-text={s.label} className="mt-1 block break-words text-base text-foreground before:content-[attr(data-text)]" />
+            ) : (
+              <span className="mt-1 block break-words text-base text-foreground">{s.label}</span>
+            )}
+            <NewTab locale={locale} />
           </a>
         );
       })}

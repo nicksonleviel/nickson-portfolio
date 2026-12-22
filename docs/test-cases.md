@@ -191,7 +191,7 @@ The sample site uses green. Your live site keeps its own colours.
 ## 8. Gallery, accessibility and uploads
 
 - [ ] **8.1 App Preview.** Open an app project. Swipe or drag the screenshots, use the arrow keys, and open one full screen.
-  **Expect:** one clear screenshot, neighbours dimmed, and nothing gets selected while dragging.
+  **Expect:** iPhone screenshots show three or four at once on a laptop; otherwise one clear screenshot with its neighbours dimmed. Nothing gets selected while dragging.
 - [ ] **8.2 Contrast.** Choose the accessibility button in the top bar, then **Increased**. Reload.
   **Expect:** stronger text and borders, remembered after the reload, in dark and light.
 - [ ] **8.3 Read aloud (key).** Choose **Read This Page**, then pause, skip and stop.

@@ -57,7 +57,13 @@ export function ReadAloudBar({ labels }: { labels: ReadAloudLabels }) {
             >
               {rate}x
             </button>
-            <button type="button" className={button} aria-label={labels.stop} onClick={stopReading}>
+            <button type="button" className={button} aria-label={labels.stop}
+              onClick={() => {
+                stopReading();
+                // The player goes with this button.
+                document.getElementById("content")?.focus({ preventScroll: true });
+              }}
+            >
               <X aria-hidden className="size-4" />
             </button>
           </div>

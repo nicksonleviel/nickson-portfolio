@@ -1,6 +1,6 @@
 # Test cases before you commit
 
-This covers only the latest changes: the App Preview gallery, the project page, highlights and outcomes, certifications, accessibility, and uploading where you need an image. The older features are in [test-cases.md](test-cases.md).
+This covers only the latest changes: the App Preview gallery, the project page, highlights and outcomes, certifications, accessibility and screen readers, and uploading where you need an image. The older features are in [test-cases.md](test-cases.md).
 
 Tick a box when the result matches **Expect**. If it does not, write the number and what happened in the table at the end. Short on time? Do the tests marked **(key)**.
 
@@ -23,16 +23,18 @@ $env:CLOUDINARY_CLOUD_NAME=" "; $env:CONTENT_SOURCE="mock"; npm run dev
 
 Open http://localhost:3000/projects/sample-ios-app.
 
-- [ ] **1.1 One in focus (key).** Scroll to **App Preview**.
-  **Expect:** one clear screenshot in the middle, its neighbour dimmed and blurred, and a `1 / 5` counter.
-- [ ] **1.2 Mouse drag (key).** Drag the screenshots left, then right.
-  **Expect:** they slide and settle on one screenshot. Nothing turns blue or gets picked up as a picture, and nothing opens when you let go.
-- [ ] **1.3 Buttons, dots and neighbour.** Use the arrows, click a dot, then click a dimmed screenshot.
-  **Expect:** each moves to that screenshot and the counter follows. The left arrow is off on the first and the right arrow on the last.
-- [ ] **1.4 Keyboard.** Press Tab until the gallery has an outline, then press the arrow keys, Home and End.
-  **Expect:** one step, first and last.
-- [ ] **1.5 Full screen (key).** Click the screenshot in focus. Use the arrow keys, then press Escape.
-  **Expect:** a large view that steps through the screenshots, then closes, leaving the gallery on the one you were viewing.
+- [ ] **1.1 Several at once (key).** On a laptop, with the window maximised, scroll to **App Preview**.
+  **Expect:** three or four clear phone screenshots side by side, the next one peeking, arrows but no dots, and a counter such as `1–4 / 5`.
+- [ ] **1.2 One in focus (key).** Make the window narrower than about 1000 pixels.
+  **Expect:** one clear screenshot, its neighbour dimmed and blurred, dots, and a `1 / 5` counter.
+- [ ] **1.3 Mouse drag (key).** Drag the screenshots left, then right, at both widths.
+  **Expect:** they slide and settle. Nothing turns blue or gets picked up as a picture, and nothing opens when you let go.
+- [ ] **1.4 Buttons, dots and neighbour.** Use the arrows. In the narrow window also click a dot, then a dimmed screenshot.
+  **Expect:** wide, the arrows move on by a screenful; narrow, each moves to that screenshot. The counter follows, and an arrow is off at its end.
+- [ ] **1.5 Keyboard.** Press Tab until a screenshot has an outline, then press the arrow keys, Home and End.
+  **Expect:** the gallery moves on, to the start and to the end.
+- [ ] **1.5b Full screen (key).** Click a screenshot (in the narrow window, the one in focus). Use the arrow keys, then press Escape.
+  **Expect:** a large view that steps through the screenshots, then closes, with the outline back on the screenshot you were viewing.
 - [ ] **1.6 Heading.** Look at the section title.
   **Expect:** "App Preview", with a capital P.
 
@@ -130,6 +132,23 @@ The button with a person symbol in the top bar.
 - [ ] **7.1** Press F12, then Ctrl+Shift+M, set the width to 375. Look at Home, About, a project and the accessibility menu.
   **Expect:** nothing is cut off, the page does not scroll sideways, and the gallery swipes by touch.
 
+## 7b. Screen readers and keyboard
+
+For 7b.1 to 7b.4, use only the keyboard. For 7b.5, turn on Narrator in Windows with Ctrl+Windows+Enter (the same keys turn it off).
+
+- [ ] **7b.1 Skills tabs.** On the home page, Tab to the skill groups, then press the arrow keys, Home and End.
+  **Expect:** the group changes, and one more Tab leaves the tab row.
+- [ ] **7b.2 After moving page (key).** Tab to a project, press Enter, then press Tab once.
+  **Expect:** you carry on from the top of the new page's content, not from the top bar.
+- [ ] **7b.3 Phone menu.** Make the window narrow, open the menu with Enter, then press Escape.
+  **Expect:** the menu closes and the menu button has the outline.
+- [ ] **7b.4 Read aloud focus.** Choose **Read This Page**, then **Stop**.
+  **Expect:** the outline is never lost.
+- [ ] **7b.5 Listen (key).** With Narrator on, move through Home and a project with the arrow keys.
+  **Expect:** one top heading per page; no "slash slash" or "bullet"; screenshots are "Enlarge Item 1 of 5"; links that leave the site say "opens in a new tab"; filtering projects says how many are shown.
+- [ ] **7b.6 iPhone (optional).** After deploying, turn on Settings > Accessibility > VoiceOver and swipe right through Home and a project.
+  **Expect:** the same as 7b.5, and you can open the menu and a screenshot with a double tap.
+
 ## 8. Automatic tests
 
 Stop the sample site, close its terminal and open a new one. Run these one at a time.
@@ -158,7 +177,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run test:firestore
   ```
 
-- [ ] **8.5** Browser tests, including the accessibility checks. **Expect:** 38 passed.
+- [ ] **8.5** Browser tests, including the accessibility checks. **Expect:** 49 passed.
 
   ```powershell
   npm run test:e2e
@@ -175,7 +194,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
 These use your real account. Start the site with a new terminal and plain `npm run dev`, then sign in to the admin. **Do not save or publish anything** except where a step says so.
 
 - [ ] **9.1 Your apps (key).** Open your NIOT and Tale Me! project pages.
-  **Expect:** every screenshot swipes, and the iPad frames are equally thick on all four sides.
+  **Expect:** NIOT shows several phones on a laptop, Tale Me! one large iPad, every screenshot can be reached, and the iPad frames are equally thick on all four sides.
 - [ ] **9.2 Real upload.** In the admin's **Media library**, upload one picture and one short video, then delete both.
   **Expect:** both upload and delete. This changes only your library, not the live site.
 - [ ] **9.3 Video picker.** In a project's **App showcase** tab, use **Upload** under Demo video. Leave the page without saving, then delete the video from the Media library.

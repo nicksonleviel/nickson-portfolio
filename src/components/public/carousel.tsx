@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
@@ -24,9 +24,21 @@ export type CarouselLabels = {
   enlarge: string;
   close: string;
   hint: string;
+  /** With {from} and {total}. */
+  position: string;
+  /** With {from}, {to} and {total}. */
+  range: string;
 };
 
 const fill = (text: string, number: number, total: number) => text.replace("{number}", String(number)).replace("{total}", String(total));
+
+/** The width from which a row layout shows several slides. Matches the `lg:` classes below. */
+const WIDE = "(min-width: 1024px)";
+const subscribeWide = (changed: () => void) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+};
 
 /**
  * One slide in the middle, sharp and large. Its neighbours sit back, smaller, dimmed and a little
@@ -34,8 +46,11 @@ const fill = (text: string, number: number, total: number) => text.replace("{num
  *
  * The row is an ordinary scroller, so fingers and trackpads work by themselves. A mouse drags it,
  * a click on a neighbour brings it to the middle, and the arrows, dots and arrow keys do the same.
+ *
+ * With `row`, wide screens show three or four slides side by side, all sharp, and the arrows
+ * move by that many. Narrow screens keep the one-in-the-middle layout.
  */
-export function Carousel({ heading, label, slides, labels, locale }: { heading: ReactNode; label: string; slides: Slide[]; labels: CarouselLabels; locale: Locale }) {
+export function Carousel({ heading, label, slides, labels, locale, row = false }: { heading: ReactNode; label: string; slides: Slide[]; labels: CarouselLabels; locale: Locale; row?: boolean }) {
   const list = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const [zoomed, setZoomed] = useState<number | null>(null);
@@ -45,7 +60,12 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
   const drag = useRef<{ x: number; left: number; from: number; moved: boolean; last: { x: number; at: number }; speed: number } | null>(null);
   const dragged = useRef(false);
   const settle = useRef(0);
+  const returnTo = useRef(0);
   const total = slides.length;
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+  const inRow = row && wide;
+  /** How many slides are wholly in view, and whether the row can move further either way. */
+  const [view, setView] = useState({ shown: 1, start: true, end: false });
 
   const items = () => Array.from(list.current?.children ?? []) as HTMLElement[];
 
@@ -54,19 +74,17 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
     const el = list.current;
     if (!el) return;
     const middle = el.scrollLeft + el.clientWidth / 2;
-    let nearest = 0;
-    let best = Infinity;
-    (Array.from(el.children) as HTMLElement[]).forEach((item, i) => {
+    const children = Array.from(el.children) as HTMLElement[];
+    children.forEach((item) => {
       const offset = item.offsetLeft + item.offsetWidth / 2 - middle;
       item.style.setProperty("--d", slideDistance(offset, item.offsetWidth).toFixed(3));
       item.style.setProperty("--side", offset < 0 ? "-1" : "1");
-      if (Math.abs(offset) < best) {
-        best = Math.abs(offset);
-        nearest = i;
-      }
     });
-    setActive(nearest);
-  }, []);
+    setActive(nearestIndex(el, inRow));
+    const whole = children.filter((item) => item.offsetLeft >= el.scrollLeft - 2 && item.offsetLeft + item.offsetWidth <= el.scrollLeft + el.clientWidth + 2).length;
+    const next = { shown: Math.max(whole, 1), start: el.scrollLeft <= 2, end: el.scrollLeft >= el.scrollWidth - el.clientWidth - 2 };
+    setView((v) => (v.shown === next.shown && v.start === next.start && v.end === next.end ? v : next));
+  }, [inRow]);
 
   useEffect(() => {
     const el = list.current;
@@ -97,11 +115,12 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
   useEffect(() => {
     items().forEach((item, i) => {
       for (const video of item.querySelectorAll("video")) {
-        if (i !== active) video.pause();
-        video.tabIndex = i === active ? 0 : -1;
+        const seen = inRow ? i >= active && i < active + view.shown : i === active;
+        if (!seen) video.pause();
+        video.tabIndex = seen ? 0 : -1;
       }
     });
-  }, [active]);
+  }, [active, inRow, view.shown]);
 
   const goTo = useCallback((index: number) => {
     const el = list.current;
@@ -110,9 +129,17 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
     if (!el || !item) return;
     wanted.current = next;
     // "auto" follows the element's CSS scroll-behavior, which respects reduced motion.
-    el.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2, behavior: "auto" });
-  }, []);
-  const step = (by: number) => goTo((wanted.current ?? active) + by);
+    el.scrollTo({ left: inRow ? item.offsetLeft : item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2, behavior: "auto" });
+  }, [inRow]);
+  // The arrows move a whole screenful in a row.
+  const step = (by: number) => goTo((wanted.current ?? active) + by * (inRow ? view.shown : 1));
+  const atStart = inRow ? view.start : active === 0;
+  const atEnd = inRow ? view.end : active === total - 1;
+  const last = Math.min(active + (inRow ? view.shown : 1), total);
+  const where = (last - active > 1 ? labels.range : labels.position)
+    .replace("{from}", String(active + 1))
+    .replace("{to}", String(last))
+    .replace("{total}", String(total));
 
   const onKeyDown = (e: KeyboardEvent) => {
     // The video's own controls use the same keys.
@@ -162,7 +189,7 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
     setDragging(false);
     el.style.removeProperty("scroll-behavior");
     const paused = e.timeStamp - d.last.at > 90;
-    goTo(dragTarget({ from: d.from, nearest: nearestIndex(el), moved: e.clientX - d.x, speed: paused ? 0 : d.speed, total }));
+    goTo(dragTarget({ from: d.from, nearest: nearestIndex(el, inRow), moved: e.clientX - d.x, speed: paused ? 0 : d.speed, total }));
     // Snapping stays off until the slide has arrived, or it would jump there.
     settle.current = window.setTimeout(() => el.style.removeProperty("scroll-snap-type"), 600);
   };
@@ -178,6 +205,7 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
         <ul
           ref={list}
           aria-label={label}
+          data-layout={row ? "row" : "focus"}
           tabIndex={total > 1 ? 0 : undefined}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
@@ -188,30 +216,38 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
           // Ends of the row fade out instead of being cut off.
           className={cn(
             "carousel relative mt-4 flex snap-x snap-mandatory select-none items-center gap-4 overflow-x-auto overscroll-x-contain scroll-smooth rounded-xl py-6 [scrollbar-width:none] motion-reduce:scroll-auto sm:gap-6",
+            row && "lg:snap-proximity lg:gap-6",
             total > 1 && (dragging ? "cursor-grabbing [&_button]:cursor-grabbing" : "cursor-grab"),
           )}
         >
           {slides.map((slide, i) => {
-            const on = i === active;
+            const on = inRow || i === active;
             const zoomIndex = slide.zoom ? images.indexOf(slide.zoom) : -1;
             return (
               <li
                 key={slide.id}
-                data-active={on ? "" : undefined}
-                aria-current={on ? "true" : undefined}
+                data-active={i === active ? "" : undefined}
+                aria-current={!inRow && i === active ? "true" : undefined}
                 // The first values match the first paint, before anything is measured.
                 style={{ "--w": slide.width, "--d": Math.min(i, 2), "--side": 1 } as CSSProperties}
-                className="w-[var(--w)] shrink-0 snap-center first:ms-[calc(50%-var(--w)/2)] last:me-[calc(50%-var(--w)/2)]"
+                className={cn(
+                  "w-[var(--w)] shrink-0 snap-center first:ms-[calc(50%-var(--w)/2)] last:me-[calc(50%-var(--w)/2)]",
+                  // Three whole screens and part of a fourth, then four and part of a fifth. A short set sits in the middle.
+                  row && "lg:w-[calc((100%-4.5rem)/3.35)] lg:snap-start lg:first:ms-auto lg:last:me-auto xl:w-[calc((100%-6rem)/4.3)]",
+                )}
               >
-                <div className="carousel-slide group relative">
+                {/* In a row the column sets the count, and a short window can still make the device smaller than it. */}
+                <div className={cn("carousel-slide group relative", row && "lg:mx-auto lg:max-w-[var(--w)]")}>
                   {slide.content}
-                  {(!on || slide.zoom) && (
+                  {(slide.zoom || !on) && (
                     <button
                       type="button"
-                      aria-label={on ? fill(labels.enlarge, i + 1, total) : fill(labels.goTo, i + 1, total)}
-                      onClick={() => {
+                      // One name per picture, wherever it sits: a screen reader is not told how the row looks.
+                      aria-label={fill(slide.zoom ? labels.enlarge : labels.goTo, i + 1, total)}
+                      onClick={(e) => {
                         if (dragged.current) return;
-                        if (on && zoomIndex >= 0) setZoomed(zoomIndex);
+                        // A mouse or finger on a neighbour brings it in first. A keyboard or screen reader (detail 0) opens it.
+                        if (zoomIndex >= 0 && (on || e.detail === 0)) setZoomed(zoomIndex);
                         else goTo(i);
                       }}
                       // The whole list already takes the arrow keys, so only the middle slide needs a Tab stop.
@@ -237,10 +273,11 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
         {total > 1 && (
           <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5" data-noread="">
             {/* aria-disabled keeps keyboard focus on the button when the end is reached. */}
-            <button type="button" className={button} aria-label={labels.previous} aria-disabled={active === 0} onClick={() => step(-1)}>
+            <button type="button" className={button} aria-label={labels.previous} aria-disabled={atStart} onClick={() => step(-1)}>
               <ChevronLeft aria-hidden className="size-5" />
             </button>
-            <ul className="flex items-center">
+            {/* One dot per slide makes no sense when several are on show. */}
+            <ul className={cn("flex items-center", row && "lg:hidden")}>
               {slides.map((slide, i) => (
                 <li key={slide.id}>
                   <button
@@ -260,15 +297,19 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
                 </li>
               ))}
             </ul>
-            <button type="button" className={button} aria-label={labels.next} aria-disabled={active === total - 1} onClick={() => step(1)}>
+            <button type="button" className={button} aria-label={labels.next} aria-disabled={atEnd} onClick={() => step(1)}>
               <ChevronRight aria-hidden className="size-5" />
             </button>
           </div>
         )}
         {total > 1 && (
           <p className="mt-2 text-center font-mono text-[0.8125rem] font-medium text-muted" data-noread="">
-            <span className="tabular-nums" aria-live="polite">
-              {active + 1} / {total}
+            <span aria-hidden className="tabular-nums">
+              {active + 1}
+              {last - active > 1 && `\u2013${last}`} / {total}
+            </span>
+            <span className="sr-only" aria-live="polite">
+              {where}
             </span>
             <span aria-hidden className="ml-3 max-sm:hidden">
               {labels.hint}
@@ -284,20 +325,24 @@ export function Carousel({ heading, label, slides, labels, locale }: { heading: 
         onClose={() => {
           // The row follows, so the visitor returns to the picture they were looking at.
           const slide = slides.findIndex((s) => s.zoom && s.zoom === images[zoomed ?? 0]);
+          returnTo.current = slide;
           setZoomed(null);
-          if (slide >= 0) goTo(slide);
+          if (slide >= 0 && !(inRow && slide >= active && slide < active + view.shown)) goTo(slide);
         }}
         locale={locale}
-        focusTarget={() => list.current}
+        // Back to the button of the picture last shown, so reading carries on from there.
+        focusTarget={() => list.current?.children[returnTo.current]?.querySelector("button") ?? list.current}
         labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next }}
       />
     </>
   );
 }
 
-/** The slide closest to the middle right now. */
-function nearestIndex(el: HTMLElement): number {
+/** The slide closest to the middle right now, or in a row, to its start. */
+function nearestIndex(el: HTMLElement, fromStart: boolean): number {
   const middle = el.scrollLeft + el.clientWidth / 2;
-  const distances = (Array.from(el.children) as HTMLElement[]).map((item) => Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle));
+  const distances = (Array.from(el.children) as HTMLElement[]).map((item) =>
+    fromStart ? Math.abs(item.offsetLeft - el.scrollLeft) : Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle),
+  );
   return distances.indexOf(Math.min(...distances));
 }

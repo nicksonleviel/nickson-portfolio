@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
 import { LanguageList, type LanguageItem } from "./language-list";
@@ -24,6 +24,7 @@ export function StackExplorer({
   allLabel,
   filterLabel,
   groupsLabel,
+  shownLabel,
   languages = [],
   languagesLabel = "",
 }: {
@@ -37,6 +38,8 @@ export function StackExplorer({
   allLabel: string;
   filterLabel: string;
   groupsLabel: string;
+  /** With {count}. */
+  shownLabel: string;
 }) {
   // The languages tab has no categories: its chips are replaced by the language list.
   const LANGUAGES = "languages";
@@ -70,6 +73,16 @@ export function StackExplorer({
     setActive("all");
   };
   const shift = still ? 0 : 28 * direction;
+  // Tabs are one Tab stop: the arrow keys, Home and End move between them.
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = shown.findIndex((g) => g.id === group.id);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: shown.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = (to + shown.length) % shown.length;
+    pickGroup(shown[next].id);
+    (e.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+  };
 
   return (
     <section aria-labelledby={headingId} className="py-12 sm:py-16">
@@ -86,6 +99,7 @@ export function StackExplorer({
             <div
               data-pill-group
               role="tablist"
+              onKeyDown={onTabKey}
               aria-label={groupsLabel}
               className="inline-flex max-w-full self-start overflow-x-auto rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] p-1 sm:self-auto"
             >
@@ -96,6 +110,8 @@ export function StackExplorer({
                     key={g.id}
                     type="button"
                     role="tab"
+                    id={`${headingId}-tab-${g.id}`}
+                    tabIndex={on ? 0 : -1}
                     aria-selected={on}
                     aria-controls={`${headingId}-panel`}
                     onClick={() => pickGroup(g.id)}
@@ -119,7 +135,11 @@ export function StackExplorer({
           )}
         </div>
 
-        <div id={`${headingId}-panel`} role={shown.length > 1 ? "tabpanel" : undefined} aria-label={group.label}>
+        <div id={`${headingId}-panel`} role={shown.length > 1 ? "tabpanel" : undefined} aria-labelledby={shown.length > 1 ? `${headingId}-tab-${group.id}` : undefined}>
+          {/* The chips change in silence otherwise. */}
+          <p role="status" className="sr-only">
+            {group.id !== LANGUAGES && active !== "all" ? shownLabel.replace("{count}", String(skills.length)) : ""}
+          </p>
           {categories.length > 1 && (
             <div data-pill-group role="group" aria-label={filterLabel} className="mb-5 flex flex-wrap gap-1.5">
               {[{ id: "all", name: allLabel }, ...categories].map((c) => {

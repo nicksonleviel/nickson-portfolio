@@ -64,6 +64,7 @@ export function HomeView({
           allLabel={getT(locale, "projects")("all")}
           filterLabel={t("stackFilter")}
           groupsLabel={t("stackGroups")}
+          shownLabel={t("skillsShown", { count: "{count}" })}
           languages={languages}
           languagesLabel={t("languages")}
           groups={[{

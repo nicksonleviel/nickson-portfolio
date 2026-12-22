@@ -3,6 +3,7 @@ import { hasText, loc } from "@/lib/i18n/localize";
 import { socialName } from "@/lib/i18n/labels";
 import type { RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
+import { NewTab } from "@/components/shared/new-tab";
 import { PrivacyDialog } from "./privacy-dialog";
 
 export function Footer({ content, locale, year }: { content: ContentSnapshot; locale: Locale; base: RouteBase; year: number }) {
@@ -23,6 +24,7 @@ export function Footer({ content, locale, year }: { content: ContentSnapshot; lo
               <li key={s.id}>
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="link-underline inline-block py-1 hover:text-foreground">
                   {socialName(s)}
+                  <NewTab locale={locale} />
                 </a>
               </li>
             ))}

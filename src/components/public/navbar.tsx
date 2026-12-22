@@ -62,10 +62,15 @@ export function NavbarView({
   const [hovered, setHovered] = useState<NavKey | null>(null);
   const open = openPath !== null && openPath === pathname;
   const panelRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenPath(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenPath(null);
+      menuButton.current?.focus();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
@@ -120,10 +125,11 @@ export function NavbarView({
           )}
           <AccessibilityMenu labels={labels.accessibility} />
           <button
+            ref={menuButton}
             type="button"
             className="press grid size-10 place-items-center rounded-full text-foreground hover:bg-elevated md:hidden"
             aria-expanded={open}
-            aria-controls="mobile-nav"
+            aria-controls={open ? "mobile-nav" : undefined}
             aria-label={open ? labels.closeMenu : labels.menu}
             onClick={() => setOpenPath(open ? null : pathname)}
           >

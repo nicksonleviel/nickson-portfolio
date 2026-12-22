@@ -97,10 +97,11 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 
 ## Gallery, accessibility and recognition
 
-- **App Preview:** one screenshot at a time in focus, the neighbours dimmed and blurred. Swipe, drag, arrows, dots, keyboard, and a full-screen view. Device frames follow the screenshot's shape.
+- **App Preview:** on laptops, three or four iPhone screenshots side by side; on phones, and for iPad and website screenshots, one in focus with the neighbours dimmed and blurred. Swipe, drag, arrows, dots, keyboard, and a full-screen view. Device frames follow the screenshot's shape.
 - **Project page:** facts, technologies and links in labelled rows, highlights and outcomes, and a link to the next project.
 - **Certifications and awards:** a new admin page and a public section, with a privacy check before a picture can be added.
 - **Accessibility:** a menu with increased contrast (also follows the device setting) and read aloud in the device's own voice. Automated checks run with the browser tests.
+- **Screen readers and keyboard:** named controls, links that say they open a new tab, decoration that is not read out, spoken filter results, arrow keys on the skill tabs, and focus that follows you to each new page.
 - **Uploads:** every image picker can upload directly, and the file joins the media library.
 
 ## Decisions made along the way
@@ -129,6 +130,7 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 These need your live site or a real device:
 
 - Safari, and any real iPhone or iPad
+- VoiceOver, NVDA, Narrator and TalkBack: the tests check names, structure and focus, not what a screen reader says
 - The Smart App Banner
 - Playing a real demo video
 - Read aloud with real voices: the tests only check what is sent to the speech engine

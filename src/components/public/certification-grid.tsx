@@ -19,7 +19,7 @@ export type CertificationItem = {
   viewLabel: string;
 };
 
-export function CertificationGrid({ items, locale, labels }: { items: CertificationItem[]; locale: Locale; labels: LightboxLabels & { verify: string } }) {
+export function CertificationGrid({ items, locale, labels }: { items: CertificationItem[]; locale: Locale; labels: LightboxLabels & { verify: string; newTab: string } }) {
   const [zoomed, setZoomed] = useState<number | null>(null);
   const images = items.flatMap((i) => (i.image ? [i.image] : []));
 
@@ -70,7 +70,9 @@ export function CertificationGrid({ items, locale, labels }: { items: Certificat
                       className="group link-underline inline-flex min-h-8 items-center gap-1 text-sm font-medium text-accent-text"
                     >
                       {labels.verify}
-                      <span className="sr-only">: {item.title}</span>
+                      <span className="sr-only">
+                        : {item.title} {labels.newTab}
+                      </span>
                       <ArrowUpRight aria-hidden className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </a>
                   )}

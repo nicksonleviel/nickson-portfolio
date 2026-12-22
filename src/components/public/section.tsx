@@ -4,10 +4,25 @@ import { Reveal } from "@/components/shared/reveal";
 import { cn } from "@/lib/utils";
 import { SiteLink } from "./site-link";
 
+/** Text with "//" or bullet separators, which are drawn but not read out. */
+export function Separated({ text }: { text: string }) {
+  return text.split(/(\/\/|\u2022)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} aria-hidden>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Shared mono eyebrow: small, uppercase, accent colored. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("font-mono text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-accent-text", className)}>{children}</p>
+    <p className={cn("font-mono text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-accent-text", className)}>
+      {typeof children === "string" ? <Separated text={children} /> : children}
+    </p>
   );
 }
 

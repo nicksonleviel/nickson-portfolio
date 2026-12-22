@@ -111,7 +111,7 @@ test.describe("on a small phone", () => {
   test("nothing is cut off at the side", async ({ page }) => {
     await page.goto("/about");
     // The picture frame must stay inside its column.
-    const panel = page.locator("main [role=img]").first();
+    const panel = page.locator('main svg[viewBox="0 0 480 480"]').first();
     await expect(panel).toBeVisible();
     const inside = await panel.evaluate((el) => {
       const a = el.getBoundingClientRect();
@@ -280,6 +280,8 @@ test("every page change fades and lifts the new page, and does nothing for visit
   await reduced.emulateMedia({ reducedMotion: "reduce" });
   await recordPageAnimations(reduced);
   await reduced.goto("/");
+  // A click before the scripts are ready is an ordinary page load, with no transition to record.
+  await reduced.waitForLoadState("networkidle");
   await reduced.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Projects" }).click();
   await expect(reduced).toHaveURL(/\/projects$/);
   await expect(reduced.locator("html")).toHaveAttribute("data-test-animations", /^(?!.*page-).*$/);

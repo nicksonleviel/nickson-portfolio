@@ -46,7 +46,8 @@ export function SectionIndex({ sections, label }: { sections: { id: string; titl
                   on ? "text-foreground" : "text-muted",
                 )}
               >
-                <span className="shrink-0">{`${String(i + 1).padStart(2, "0")} //`}</span>
+                {/* Drawn by CSS: the numbering is for the eye. */}
+                <span aria-hidden data-n={`${String(i + 1).padStart(2, "0")} //`} className="shrink-0 before:content-[attr(data-n)]" />
                 <span className="line-clamp-2">{s.title}</span>
               </a>
             </li>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, 
 import { AnimatePresence, motion, useReducedMotionConfig, type Transition } from "motion/react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Contrast, Copy, Layers, Mail, MousePointerClick, Phone, UserRound, X } from "lucide-react";
 import type { AppDevice, Appearance, Locale, MediaRef } from "@/lib/validation/content";
+import { NewTab } from "@/components/shared/new-tab";
 import { MediaImage } from "@/components/shared/media-image";
 import { useMotionLevel } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
@@ -80,9 +81,13 @@ function ProjectIcon({ project, index, locale, className = "text-lg" }: { projec
     return <MediaImage media={{ ...project.icon, alt: { en: "", id: "" } }} locale={locale} sizes="64px" priority />;
   }
   return (
-    <span className={cn("phone-tile grid size-full place-items-center font-display font-semibold leading-none tracking-tight", className)} style={{ "--tile": index % 4 } as CSSProperties}>
-      {initials(project.title)}
-    </span>
+    // Drawn by CSS, so the app is named by its title alone.
+    <span
+      aria-hidden
+      data-initials={initials(project.title)}
+      className={cn("phone-tile grid size-full place-items-center font-display font-semibold leading-none tracking-tight before:content-[attr(data-initials)]", className)}
+      style={{ "--tile": index % 4 } as CSSProperties}
+    />
   );
 }
 
@@ -364,6 +369,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
                             <li key={l.id}>
                               <a href={l.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-11 items-center justify-between rounded-lg px-3.5 text-[0.8125rem]">
                                 {l.name}
+                                <NewTab locale={locale} />
                                 <ArrowRight aria-hidden className="size-3.5 -rotate-45 text-muted transition-colors group-hover:text-accent-text" />
                               </a>
                             </li>

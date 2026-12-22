@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /**
  * Abstract technical illustration: orbital rings, a restrained node graph and
  * registration marks. Pure SVG, colors from tokens only, no external imagery.
- * An optional portrait can sit inside the central ring.
+ * An optional portrait can sit inside the central ring. The drawing itself is decoration, so it is not announced.
  */
 const NODES: [number, number][] = [
   [86, 312],
@@ -14,10 +14,10 @@ const NODES: [number, number][] = [
   [352, 346],
 ];
 
-export function HeroVisual({ label, children }: { label: string; children?: ReactNode }) {
+export function HeroVisual({ children }: { children?: ReactNode }) {
   return (
     <div className="relative h-full min-h-[18rem] w-full">
-      <svg viewBox="0 0 480 480" fill="none" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full text-border-strong">
+      <svg viewBox="0 0 480 480" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full text-border-strong">
         <defs>
           <pattern id="hv-grid" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M24 0H0V24" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.5" />

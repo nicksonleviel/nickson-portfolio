@@ -31,7 +31,8 @@ export function LanguageSwitch({
             lang={l}
             className="grid h-full min-w-8 place-items-center rounded-full bg-elevated px-2 font-medium text-foreground"
           >
-            {l}
+            <span aria-hidden>{l}</span>
+            <span className="sr-only">{NAMES[l]}</span>
           </span>
         ) : (
           <SiteLink

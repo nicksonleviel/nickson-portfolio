@@ -46,7 +46,7 @@ export function ResumeView({ content, locale }: { content: ContentSnapshot; loca
                   </a>
                 </Button>
                 <Button asChild variant="secondary" size="icon" className="rounded-full" title={t("open")}>
-                  <a href={resume.url} target="_blank" rel="noopener noreferrer" aria-label={t("open")}>
+                  <a href={resume.url} target="_blank" rel="noopener noreferrer" aria-label={`${t("open")} ${getT(locale, "common")("newTab")}`}>
                     <ExternalLink />
                   </a>
                 </Button>

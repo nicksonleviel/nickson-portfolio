@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Locale, MediaRef, Project } from "@/lib/validation/content";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
 import { cn } from "@/lib/utils";
+import { Separated } from "./section";
 import { ProjectImageTransition } from "./project-image-transition";
 import { SiteLink } from "./site-link";
 
@@ -65,7 +66,9 @@ export function ProjectCard({
 
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-fill-strong)] p-4 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-[var(--duration-base)] group-hover:bg-[var(--glass-fill-hover)]">
           <div className="min-w-0">
-            <p className="truncate font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-accent-text">{meta}</p>
+            <p className="truncate font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-accent-text">
+              <Separated text={meta} />
+            </p>
             <h3 className="mt-1.5 text-base font-medium leading-snug tracking-tight sm:text-[1.0625rem]">
               <SiteLink
                 href={data.href}
@@ -73,10 +76,11 @@ export function ProjectCard({
                 className="rounded-sm after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-ring"
               >
                 {data.title}
-                <span className="sr-only"> - {data.cta}</span>
               </SiteLink>
             </h3>
-            {showTech && tech && <p className="mt-1 truncate font-mono text-[0.8125rem] font-medium text-muted">{tech}</p>}
+            {showTech && tech && <p className="mt-1 truncate font-mono text-[0.8125rem] font-medium text-muted">
+              <Separated text={tech} />
+            </p>}
           </div>
           <span
             aria-hidden

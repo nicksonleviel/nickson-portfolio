@@ -31,7 +31,7 @@ export function CertificationsSection({ content, locale, homeOnly = false }: { c
 
   return (
     <Section headingId="certifications-heading" eyebrow={t("eyebrow")} title={t("title")}>
-      <CertificationGrid items={items} locale={locale} labels={{ verify: t("verify"), title: t("title"), close: t("close"), previous: t("previous"), next: t("next") }} />
+      <CertificationGrid items={items} locale={locale} labels={{ verify: t("verify"), newTab: getT(locale, "common")("newTab"), title: t("title"), close: t("close"), previous: t("previous"), next: t("next") }} />
     </Section>
   );
 }

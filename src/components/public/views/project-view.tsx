@@ -10,6 +10,7 @@ import { getT } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
+import { NewTab } from "@/components/shared/new-tab";
 import { Reveal } from "@/components/shared/reveal";
 import { AppShowcaseSection, hasShowcaseMedia, StoreLinks } from "../app-showcase";
 import { CaseStudyBody, sectionTitle, visibleSections } from "../case-study";
@@ -113,6 +114,7 @@ export function ProjectView({
                           className="group link-underline inline-flex min-h-8 items-center gap-1 text-accent-text transition-colors hover:text-accent-hover"
                         >
                           {loc(l.label, locale) || l.url}
+                          <NewTab locale={locale} />
                           <ArrowUpRight className="size-3.5 transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                         </a>
                       </li>
@@ -137,7 +139,7 @@ export function ProjectView({
           </div>
         )}
 
-        <aside>
+        <nav aria-label={t("more")}>
           <div className="container-page py-6">
             {next && (
               <SiteLink
@@ -169,7 +171,7 @@ export function ProjectView({
               </SiteLink>
             </div>
           </div>
-        </aside>
+        </nav>
       </article>
     </PageTransition>
   );

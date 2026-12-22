@@ -19,7 +19,6 @@
   "hero": {
     "viewProjects": "Explore Works",
     "aboutMe": "About Me",
-    "visualLabel": "Abstract Technical Illustration",
     "primary": "Primary",
     "domain": "Domain"
   },
@@ -45,6 +44,7 @@
     "darkOn": "Dark Mode"
   },
   "sections": {
+    "skillsShown": "Skills shown: {count}",
     "featured": "Selected Works",
     "featuredTitle": "What I Have Built",
     "allProjects": "View Gallery",
@@ -77,6 +77,8 @@
     "skills": "Skills"
   },
   "app": {
+    "position": "Showing Item {from} of {total}",
+    "range": "Showing Items {from} to {to} of {total}",
     "websitePreview": "Website Preview",
     "preview": "App Preview",
     "demo": "Demo Video",
@@ -91,6 +93,7 @@
     "hint": "Drag, swipe or use the arrow keys"
   },
   "projects": {
+    "shown": "Projects shown: {count}",
     "eyebrow": "Published Archive",
     "title": "Project Gallery",
     "lead": "Native iOS applications and other engineering work.",

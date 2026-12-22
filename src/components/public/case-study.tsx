@@ -24,7 +24,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
             <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">
               <span>{block.language || "code"}</span>
             </div>
-            <pre tabIndex={0} className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">
+            <pre tabIndex={0} role="group" aria-label={loc(block.caption, locale) || block.language || "code"} className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">
               <code>{block.code}</code>
             </pre>
           </div>

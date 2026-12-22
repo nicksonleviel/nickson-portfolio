@@ -36,7 +36,7 @@ export function ProjectsView({ content, locale, base }: { content: ContentSnapsh
         filters={filters}
         eyebrow={t("eyebrow")}
         title={t("title")}
-        labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered") }}
+        labels={{ filter: t("filterLabel"), all: t("all"), emptyFiltered: t("emptyFiltered"), shown: t("shown", { count: "{count}" }) }}
       />
     </PageTransition>
   );

@@ -11,6 +11,7 @@ import { MediaImage } from "@/components/shared/media-image";
 import { HeroPhone } from "./hero-phone";
 import { HeroVisual } from "./hero-visual";
 import { publicProjects } from "./public-projects";
+import { NewTab } from "@/components/shared/new-tab";
 import { SiteLink } from "./site-link";
 
 
@@ -22,7 +23,6 @@ const HERO_LINK_KINDS: SocialLink["kind"][] = ["github", "linkedin", "website", 
  * and the About page. Everything shown comes from the profile.
  */
 export function HeroPanel({ content, locale, className }: { content: ContentSnapshot; locale: Locale; className?: string }) {
-  const t = getT(locale, "hero");
   const { profile } = content;
   const portrait = profile.showPortrait ? profile.portrait : null;
 
@@ -33,7 +33,7 @@ export function HeroPanel({ content, locale, className }: { content: ContentSnap
       }
     >
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,var(--accent-soft),transparent_75%)]" />
-      <HeroVisual label={t("visualLabel")}>
+      <HeroVisual>
         {portrait ? (
           <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 480px, 80vw" className="object-[50%_20%]" />
         ) : null}
@@ -159,6 +159,7 @@ export function Hero({ content, locale, base }: { content: ContentSnapshot; loca
                       className="link-underline inline-flex items-center gap-1 py-1 text-muted transition-colors hover:text-foreground"
                     >
                       {socialName(s)}
+                      <NewTab locale={locale} />
                       <ArrowUpRight className="size-3.5" aria-hidden />
                     </a>
                   </li>

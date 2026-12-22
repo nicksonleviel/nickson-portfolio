@@ -24,7 +24,7 @@ export function ProjectsExplorer({
   filters: Filter[];
   eyebrow: string;
   title: string;
-  labels: { filter: string; all: string; emptyFiltered: string };
+  labels: { filter: string; all: string; emptyFiltered: string; shown: string };
 }) {
   const [active, setActive] = useState("all");
   const pill = useId();
@@ -67,7 +67,11 @@ export function ProjectsExplorer({
       {/* The cards are level three headings: this keeps the outline unbroken. */}
       <h2 className="sr-only">{title}</h2>
 
-      <motion.ul layout className="grid gap-5 sm:grid-cols-2" aria-live="polite">
+      <p role="status" className="sr-only">
+        {active === "all" ? "" : labels.shown.replace("{count}", String(visible.length))}
+      </p>
+
+      <motion.ul layout className="grid gap-5 sm:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((p, i) => (
             <motion.li

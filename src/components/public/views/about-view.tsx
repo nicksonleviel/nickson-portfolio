@@ -79,7 +79,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
       </section>
 
       {(experience.length > 0 || education.length > 0) && (
-        <section aria-label={t("personal")} className="py-12 sm:py-16">
+        <div className="py-12 sm:py-16">
           <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-14">
             {experience.length > 0 && (
               <div>
@@ -96,7 +96,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
               </div>
             )}
           </div>
-        </section>
+        </div>
       )}
 
       {(skills.length > 0 || languages.length > 0) && (

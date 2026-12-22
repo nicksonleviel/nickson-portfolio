@@ -19,7 +19,6 @@
   "hero": {
     "viewProjects": "Jelajahi Karya",
     "aboutMe": "Tentang Saya",
-    "visualLabel": "Ilustrasi Teknis Abstrak",
     "primary": "Utama",
     "domain": "Bidang"
   },
@@ -45,6 +44,7 @@
     "darkOn": "Mode Gelap"
   },
   "sections": {
+    "skillsShown": "Keahlian ditampilkan: {count}",
     "featured": "Karya Pilihan",
     "featuredTitle": "Yang Telah Saya Bangun",
     "allProjects": "Lihat Galeri",
@@ -77,6 +77,8 @@
     "skills": "Keahlian"
   },
   "app": {
+    "position": "Menampilkan Item {from} dari {total}",
+    "range": "Menampilkan Item {from} sampai {to} dari {total}",
     "websitePreview": "Pratinjau Situs Web",
     "preview": "Pratinjau Aplikasi",
     "demo": "Video Demo",
@@ -91,6 +93,7 @@
     "hint": "Seret, geser, atau gunakan tombol panah"
   },
   "projects": {
+    "shown": "Proyek ditampilkan: {count}",
     "eyebrow": "Arsip Terbit",
     "title": "Galeri Proyek",
     "lead": "Aplikasi iOS native dan pekerjaan rekayasa lainnya.",

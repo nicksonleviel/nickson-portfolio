@@ -68,7 +68,7 @@ export function StoreLinks({ app, locale }: { app: AppShowcase; locale: Locale }
     <div className="mt-7 flex gap-3">
       {links.map((l, i) => (
         <Button key={l.url} asChild variant={i === 0 ? "primary" : "secondary"} className="group rounded-full">
-          <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
+          <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} ${getT(locale, "common")("newTab")}`}>
             <span className="sm:hidden">{l.short}</span>
             <span className="max-sm:hidden">{l.label}</span>
             <ArrowUpRight aria-hidden className="transition-transform duration-[var(--duration-base)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -146,8 +146,11 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
     });
   }
 
+  // Phone screens are narrow enough to show several side by side on a laptop. Others need the room.
+  const row = device === "iphone" && slides.length > 1 && [...screenshots, ...(demoVideo ? [demoVideo] : [])].every((m) => !isLandscape(m));
+
   return (
-    <section aria-labelledby="app-preview-heading" className="py-10 [--device-h:28rem] sm:py-12 sm:[--device-h:min(34rem,max(26rem,100svh-17rem))]">
+    <section aria-labelledby="app-preview-heading" data-row={row} className="py-10 [--device-h:28rem] sm:py-12 sm:[--device-h:min(34rem,max(26rem,100svh-17rem))] lg:data-[row=true]:[--device-h:min(34rem,max(24rem,100svh-20rem))]">
       <Carousel
         label={title}
         locale={locale}
@@ -160,7 +163,10 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
           enlarge: t("enlarge", { number: "{number}", total: "{total}" }),
           close: t("close"),
           hint: t("hint"),
+          position: t("position", { from: "{from}", total: "{total}" }),
+          range: t("range", { from: "{from}", to: "{to}", total: "{total}" }),
         }}
+        row={row}
         heading={
           <h2 id="app-preview-heading" className="heading-lg">
             {title}

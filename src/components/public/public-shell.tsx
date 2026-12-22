@@ -9,6 +9,7 @@ import { Footer } from "./footer";
 import { Navbar, NavbarView } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
 import { PointerEffects } from "./pointer-effects";
+import { RouteFocus } from "./route-focus";
 import { ReadAloudBar } from "./read-aloud-bar";
 import { FocusTracker } from "./site-link";
 import { SiteIntro } from "./site-intro";
@@ -97,6 +98,10 @@ export function PublicShell({
 
         <Suspense fallback={null}>
           <FocusTracker />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <RouteFocus />
         </Suspense>
 
         {/* Counted only on the live site, never in the admin preview, and only when analytics is switched on. */}

@@ -118,6 +118,8 @@ export function AccessibilityMenu({ labels }: { labels: AccessibilityLabels }) {
                   onClick={() => {
                     if (reading) return stopReading();
                     setOpen(false);
+                    // The panel goes, so focus returns to the button that opened it.
+                    trigger.current?.focus();
                     startReading({ button: labels.roleButton, link: labels.roleLink, selected: labels.selected });
                   }}
                   className="press flex h-10 w-full items-center justify-center gap-2 rounded-full border border-border-strong text-[0.8125rem] font-medium text-foreground hover:bg-elevated"

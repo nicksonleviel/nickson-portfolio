@@ -739,6 +739,22 @@ li:not([data-active]) > .carousel-slide:has(video) video {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
 }
+/* A row on a wide screen: every slide is on show and sharp. Comes after the rules above on purpose. */
+@media (min-width: 1024px) {
+  .carousel[data-layout="row"] > li > .carousel-slide.carousel-slide {
+    scale: 1;
+    translate: none;
+    opacity: 1;
+    filter: none;
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  [data-motion] .carousel[data-layout="row"] > li > .carousel-slide.carousel-slide:hover {
+    translate: 0 -4px;
+  }
+  .carousel[data-layout="row"] video {
+    pointer-events: auto;
+  }
+}
 .lightbox-image {
   animation: lightbox-in var(--duration-slow) var(--ease-out);
 }
