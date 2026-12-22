@@ -1,11 +1,12 @@
 import { ArrowRight } from "lucide-react";
-import type { ContentSnapshot, Locale } from "@/lib/validation/content";
+import type { ContentSnapshot, Locale, MediaRef } from "@/lib/validation/content";
 import { hasText, loc, paragraphs } from "@/lib/i18n/localize";
 import { resumeFor } from "@/lib/content/resume";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
+import { MediaImage } from "@/components/shared/media-image";
 import { CertificationsSection } from "../certifications";
 import { ContactMethods, hasContactMethods } from "../contact-methods";
 import { HeroPanel } from "../hero";
@@ -15,6 +16,18 @@ import { SkillsGrid } from "../skills-grid";
 import { languageItems } from "@/lib/i18n/languages";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { SiteLink } from "../site-link";
+/** A plain frame the shape of the photo itself, so all of it shows. At most 34rem tall. */
+function PortraitFrame({ portrait, locale }: { portrait: MediaRef; locale: Locale }) {
+  const ratio = (portrait.width ?? 4) / (portrait.height ?? 5);
+  return (
+    <div className="rounded-xl border border-border bg-surface p-2" style={{ width: `min(100%, calc(34rem * ${ratio}))` }}>
+      <div className="overflow-hidden rounded-lg" style={{ aspectRatio: ratio }}>
+        <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 560px, 92vw" />
+      </div>
+    </div>
+  );
+}
+
 export function AboutView({ content, locale, base }: { content: ContentSnapshot; locale: Locale; base: RouteBase }) {
   const t = getT(locale, "about");
   const s = getT(locale, "sections");
@@ -25,14 +38,11 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
   const education = educationItems(content, locale, false);
   const skills = content.skills.filter((c) => c.skills.length > 0);
   const languages = languageItems(profile, locale);
-  const showVisual = content.siteConfig.appearance.heroVisual !== "none" || (profile.showPortrait && !!profile.portrait);
+  const showVisual = content.siteConfig.appearance.heroVisual !== "none";
   const hasResume = !!resumeFor(content.siteConfig, locale);
   const hasContact = hasContactMethods(profile);
-  const secondary = hasResume
-    ? { href: "/cv", label: hasContact ? t("resumeContact") : nav("resume") }
-    : hasContact
-      ? { href: "/contact", label: nav("contact") }
-      : null;
+  const secondary = hasContact ? { href: "/contact", label: nav("contact") } : hasResume ? { href: "/cv", label: nav("resume") } : null;
+  const portrait = profile.showPortrait ? profile.portrait : null;
   const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0 || languages.length > 0 || content.certifications.length > 0;
 
   return (
@@ -71,10 +81,16 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
             </div>
           </Reveal>
         </div>
-        {showVisual && (
-          <Reveal immediate delay={0.1} className="h-full">
-            <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[26rem]" />
+        {portrait ? (
+          <Reveal immediate delay={0.1} className="flex items-center justify-center">
+            <PortraitFrame portrait={portrait} locale={locale} />
           </Reveal>
+        ) : (
+          showVisual && (
+            <Reveal immediate delay={0.1} className="h-full">
+              <HeroPanel content={content} locale={locale} className="min-h-[20rem] lg:min-h-[26rem]" />
+            </Reveal>
+          )
         )}
       </section>
 
