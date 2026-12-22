@@ -862,3 +862,62 @@ img[data-fade][data-loaded] {
   from { scale: 0 1; }
   to { scale: 1 1; }
 }
+
+/*
+ * A screenshot taller than its device screen (scrolling-screen.tsx). The track and the shade stay
+ * put while the screenshot scrolls under them (position: sticky inside the scroller). The thumb is
+ * as long as the visible share (--thumb) and sits at the scrolled share (--at), both 0 to 1.
+ */
+.scrolling-screen {
+  --thumb: 1;
+  --at: 0;
+  /* Clear of the rounded corners at the top and bottom of the screen. */
+  --track-inset: calc(var(--w, 16rem) * 0.1);
+  outline-offset: -3px;
+}
+.scrolling-screen-shade,
+.scrolling-screen-track {
+  position: sticky;
+  display: block;
+  pointer-events: none;
+}
+.scrolling-screen-shade {
+  bottom: 0;
+  height: 18cqh;
+  margin-top: -18cqh;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.22));
+  transition: opacity 400ms var(--ease-out);
+}
+.scrolling-screen[data-end] .scrolling-screen-shade {
+  opacity: 0;
+}
+/* The track takes no room: it is pulled up over the screen and pinned to the right edge. */
+.scrolling-screen-track {
+  bottom: var(--track-inset);
+  margin-left: auto;
+  margin-right: 4px;
+  margin-top: calc(-100cqh + var(--track-inset) * 2);
+  width: 4px;
+  height: calc(100cqh - var(--track-inset) * 2);
+}
+.scrolling-screen {
+  container-type: size;
+}
+.scrolling-screen-thumb {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(var(--thumb) * 100%);
+  top: calc(var(--at) * (100% - var(--thumb) * 100%));
+  min-height: 1.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.42);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.5);
+  opacity: 0.55;
+  transition: opacity 300ms var(--ease-out), width 200ms var(--ease-out);
+}
+.scrolling-screen[data-scrolling] .scrolling-screen-thumb,
+.scrolling-screen:hover .scrolling-screen-thumb,
+.scrolling-screen:focus-visible .scrolling-screen-thumb {
+  opacity: 1;
+}

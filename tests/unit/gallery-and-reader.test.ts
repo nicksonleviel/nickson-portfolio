@@ -34,7 +34,7 @@ describe("device shape", () => {
 
   it("keeps the usual shape for files that are not a real screen", () => {
     expect(deviceShape("ipad", [{ width: 1920, height: 1080 }])).toBe(3 / 4);
-    expect(deviceShape("iphone", [{}])).toBe(1179 / 2556);
+    expect(deviceShape("iphone", [{}])).toBe(402 / 874);
   });
 
   it("shapes a browser window from the first wide screenshot, skipping tall captures", () => {
@@ -42,6 +42,9 @@ describe("device shape", () => {
     expect(deviceShape("website", [{ width: 1440, height: 5000 }])).toBe(10 / 16);
   });
 
+  it("keeps the iPhone at 402 by 874, whatever shape its screenshots are", () => {
+    expect(deviceShape("iphone", [{ width: 1179, height: 2556 }, { width: 1206, height: 5200 }])).toBe(402 / 874);
+  });
   it("uses the first file with a real screen shape", () => {
     expect(deviceShape("iphone", [{ width: 1000, height: 1000 }, { width: 402, height: 874 }])).toBeCloseTo(402 / 874);
   });

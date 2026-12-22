@@ -90,7 +90,8 @@
     "goTo": "Show Item {number} of {total}",
     "enlarge": "Enlarge Item {number} of {total}",
     "close": "Close",
-    "hint": "Drag, swipe or use the arrow keys"
+    "hint": "Drag, swipe or use the arrow keys",
+    "scrollScreen": "{name}. Scroll to see the whole screen."
   },
   "projects": {
     "shown": "Projects shown: {count}",

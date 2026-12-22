@@ -9,6 +9,7 @@ import { MediaImage } from "@/components/shared/media-image";
 import { Carousel, type Slide } from "./carousel";
 import { DEVICES, deviceShape, isLandscape } from "./device-shape";
 import { screenFit } from "./screen-fit";
+import { ScrollingScreen } from "./scrolling-screen";
 
 /**
  * The width of one device, written for CSS. Landscape screens are as wide as a portrait one is tall,
@@ -106,22 +107,24 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
     const alt = loc(shot.alt, locale) || t("screenshot", { number: i + 1, total: screenshots.length });
     const media = { ...shot, alt: { en: alt, id: alt } };
     const landscape = wide(shot);
-    // A page captured from top to bottom is shown from its top. Enlarging shows all of it.
-    const long = web && !!shot.width && !!shot.height && shot.height / shot.width > shape * 1.05;
     const screen = landscape ? 1 / shape : shape;
+    // Taller than the screen, such as a page captured from top to bottom: it scrolls inside the screen.
+    const long = !!shot.width && !!shot.height && shot.width / shot.height < screen / 1.05;
+    const sizes = web ? "(min-width: 640px) 48rem, 84vw" : landscape ? "(min-width: 640px) 34rem, 80vw" : device === "ipad" ? "(min-width: 640px) 26rem, 72vw" : "(min-width: 640px) 16rem, 72vw";
     return {
       id: shot.id,
       width: widthOf(shot),
       zoom: media,
+      scrolls: long,
       content: frame(
         shot,
-        <MediaImage
-          media={media}
-          locale={locale}
-          sizes={web ? "(min-width: 640px) 48rem, 84vw" : landscape ? "(min-width: 640px) 34rem, 80vw" : device === "ipad" ? "(min-width: 640px) 26rem, 72vw" : "(min-width: 640px) 16rem, 72vw"}
-          // The first one is in the middle when the section comes into view.
-          className={`absolute inset-0 ${long ? "object-cover object-top" : screenFit(shot, screen, 0.025)}`}
-        />,
+        long ? (
+          <ScrollingScreen label={t("scrollScreen", { name: alt })}>
+            <MediaImage media={media} locale={locale} sizes={sizes} className="block h-auto w-full object-top" />
+          </ScrollingScreen>
+        ) : (
+          <MediaImage media={media} locale={locale} sizes={sizes} className={`absolute inset-0 ${screenFit(shot, screen, 0.025)}`} />
+        ),
       ),
     };
   });

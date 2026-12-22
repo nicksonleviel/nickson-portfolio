@@ -14,6 +14,8 @@ export type Slide = {
   content: ReactNode;
   /** A screenshot that can be enlarged. Slides without it (the video) keep their own controls. */
   zoom?: MediaRef;
+  /** The screen scrolls up and down by itself. In the middle, only the enlarge badge opens it, so scrolling reaches the screen. */
+  scrolls?: boolean;
 };
 
 export type CarouselLabels = {
@@ -144,6 +146,8 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
   const onKeyDown = (e: KeyboardEvent) => {
     // The video's own controls use the same keys.
     if (e.target instanceof HTMLVideoElement) return;
+    // Inside a screenshot that scrolls, Home and End go to its top and bottom.
+    if ((e.key === "Home" || e.key === "End") && e.target instanceof HTMLElement && e.target.closest(".scrolling-screen")) return;
     if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "Home") goTo(0);
@@ -252,12 +256,12 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
                       }}
                       // The whole list already takes the arrow keys, so only the middle slide needs a Tab stop.
                       tabIndex={on ? 0 : -1}
-                      className={cn("absolute inset-0 rounded-[2rem]", on ? "cursor-zoom-in" : "cursor-pointer")}
+                      className={cn("absolute inset-0 rounded-[2rem]", on ? "cursor-zoom-in" : "cursor-pointer", on && slide.scrolls && "pointer-events-none")}
                     >
                       {on && (
                         <span
                           aria-hidden
-                          className="absolute bottom-4 right-4 grid size-9 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-[opacity,scale] duration-[var(--duration-base)] group-hover:opacity-100 group-focus-within:opacity-100 [scale:0.8] group-hover:[scale:1] group-focus-within:[scale:1] pointer-coarse:opacity-100 pointer-coarse:[scale:1]"
+                          className="pointer-events-auto absolute bottom-4 right-4 grid size-9 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-[opacity,scale] duration-[var(--duration-base)] group-hover:opacity-100 group-focus-within:opacity-100 [scale:0.8] group-hover:[scale:1] group-focus-within:[scale:1] pointer-coarse:opacity-100 pointer-coarse:[scale:1]"
                         >
                           <Expand className="size-4" />
                         </span>

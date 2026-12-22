@@ -90,7 +90,8 @@
     "goTo": "Tampilkan Item {number} dari {total}",
     "enlarge": "Perbesar Item {number} dari {total}",
     "close": "Tutup",
-    "hint": "Seret, geser, atau gunakan tombol panah"
+    "hint": "Seret, geser, atau gunakan tombol panah",
+    "scrollScreen": "{name}. Gulir untuk melihat seluruh layar."
   },
   "projects": {
     "shown": "Proyek ditampilkan: {count}",
