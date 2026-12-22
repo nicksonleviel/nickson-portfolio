@@ -16,12 +16,8 @@ import { Input } from "@/components/ui/field";
 import { LocalizedInput } from "@/components/admin/localized-field";
 import { EmptyAdminState } from "@/components/admin/ui";
 import { useAdminAction } from "@/components/admin/use-admin-action";
-import { deleteMediaAction, registerMediaAction, updateMediaAltAction, uploadMediaAction } from "./actions";
-import { kindOf, uploadToCloudinary, validateFile } from "./upload-client";
-
-const MAX = 3 * 1024 * 1024;
-const OK_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-const CLOUD_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov";
+import { deleteMediaAction, updateMediaAltAction } from "./actions";
+import { acceptFor, uploadMedia } from "./upload-media";
 
 type Upload = {
   key: string;
@@ -31,32 +27,6 @@ type Upload = {
   error?: string;
   abort?: AbortController;
 };
-
-function measure(file: File): Promise<{ width: number; height: number } | null> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => {
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = () => {
-      resolve(null);
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
-  });
-}
-
-function readWithProgress(file: File, onProgress: (p: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
-    r.onload = () => resolve();
-    r.onerror = () => reject(r.error);
-    r.readAsArrayBuffer(file);
-  });
-}
 
 export function MediaLibrary({ assets, usage, mode }: { assets: MediaAsset[]; usage: Record<string, MediaUsage>; mode: UploadMode }) {
   const router = useRouter();
@@ -75,67 +45,20 @@ export function MediaLibrary({ assets, usage, mode }: { assets: MediaAsset[]; us
 
   const patchUpload = (key: string, patch: Partial<Upload>) => setUploads((u) => u.map((x) => (x.key === key ? { ...x, ...patch } : x)));
 
-  async function uploadPrototype(file: File, key: string, fail: (e: string) => void) {
-    if (!OK_TYPES.includes(file.type)) return fail("Use a PNG, JPEG, WebP or GIF image.");
-    if (file.size > MAX) return fail("Larger than 3 MB (prototype limit).");
-    patchUpload(key, { status: "reading" });
-    try {
-      await readWithProgress(file, (p) => patchUpload(key, { progress: p * 0.6 }));
-      const dims = await measure(file);
-      patchUpload(key, { status: "uploading", progress: 70 });
-      const fd = new FormData();
-      fd.set("file", file);
-      if (dims) {
-        fd.set("width", String(dims.width));
-        fd.set("height", String(dims.height));
-      }
-      const res = await uploadMediaAction(fd);
-      if (!res.ok) return fail(res.error);
-      patchUpload(key, { status: "done", progress: 100 });
-      toast.success(`${file.name} uploaded`);
-      router.refresh();
-    } catch {
-      fail("Upload failed.");
-    }
-  }
-
-  async function uploadCloud(file: File, key: string, fail: (e: string) => void) {
-    const kind = kindOf(file);
-    if (!kind || kind === "pdf") return fail("Use an image (JPG, PNG, WebP, GIF, AVIF) or a video (MP4, WebM, MOV).");
-    const invalid = validateFile(file, kind);
-    if (invalid) return fail(invalid);
-    const abort = new AbortController();
-    patchUpload(key, { status: "uploading", abort });
-    try {
-      const uploaded = await uploadToCloudinary(file, kind, {
-        signal: abort.signal,
-        onProgress: (p) => patchUpload(key, { progress: p * 0.95 }),
-      });
-      patchUpload(key, { status: "saving", progress: 97, abort: undefined });
-      const res = await registerMediaAction({ kind, publicId: uploaded.publicId, fileName: file.name });
-      if (!res.ok) return fail(res.error);
-      patchUpload(key, { status: "done", progress: 100 });
-      toast.success(`${file.name} uploaded`);
-      router.refresh();
-    } catch (error) {
-      fail(error instanceof Error ? error.message : "Upload failed.");
-    }
-  }
-
   async function handleFiles(files: FileList | File[]) {
     for (const file of Array.from(files)) {
       const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 6)}`;
       setUploads((list) => [...list, { key, name: file.name, progress: 0, status: "uploading" }]);
-      const fail = (error: string) => {
-        patchUpload(key, { status: "error", error, abort: undefined });
-        if (error !== "Upload cancelled.") toast.error(`${file.name}: ${error}`);
-      };
-      if (mode === "unavailable") {
-        fail("Uploads need Cloudinary. Add the Cloudinary variables to .env.local.");
-        continue;
+      try {
+        await uploadMedia(file, mode, (s) => patchUpload(key, { status: s.status, progress: s.progress, abort: s.cancellable }));
+        patchUpload(key, { status: "done", progress: 100, abort: undefined });
+        toast.success(`${file.name} uploaded`);
+        router.refresh();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Upload failed.";
+        patchUpload(key, { status: "error", error: message, abort: undefined });
+        if (message !== "Upload cancelled.") toast.error(`${file.name}: ${message}`);
       }
-      if (mode === "cloudinary") await uploadCloud(file, key, fail);
-      else await uploadPrototype(file, key, fail);
     }
   }
   const u = selected ? usage[selected.id] : undefined;
@@ -174,7 +97,7 @@ export function MediaLibrary({ assets, usage, mode }: { assets: MediaAsset[]; us
         <input
           ref={inputRef}
           type="file"
-          accept={mode === "cloudinary" ? CLOUD_ACCEPT : OK_TYPES.join(",")}
+          accept={acceptFor(mode, "any")}
           multiple
           className="sr-only"
           aria-label="Upload images and videos"

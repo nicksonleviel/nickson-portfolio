@@ -71,7 +71,7 @@ export function PageHeader({ eyebrow, title, lead }: { eyebrow: string; title: s
     </header>
   );
 }
-export function EmptyState({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
+export function EmptyState({ title, body, children, as: Title = "p" }: { title: string; body?: string; children?: ReactNode; as?: "h1" | "p" }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center rounded-lg border border-dashed border-border-strong px-6 py-14 text-center">
       <svg aria-hidden viewBox="0 0 48 48" className="mb-5 size-10 text-border-strong" fill="none" stroke="currentColor" strokeWidth="1.25">
@@ -79,7 +79,7 @@ export function EmptyState({ title, body, children }: { title: string; body?: st
         <path d="M6 18h36M18 6v36" strokeOpacity="0.5" />
         <circle cx="30" cy="30" r="3" className="fill-accent stroke-none" />
       </svg>
-      <p className="text-base font-medium">{title}</p>
+      <Title className="text-base font-medium">{title}</Title>
       {body && <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{body}</p>}
       {children && <div className="mt-6">{children}</div>}
     </div>

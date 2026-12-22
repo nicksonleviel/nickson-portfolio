@@ -48,10 +48,11 @@ Invoke-RestMethod "https://your-site.vercel.app/api/v1/content" -Headers @{ Auth
 | `profile` | `name`, `title`, `subtitle`, `intro`, `bio`, `status`, `availability`, `portrait`, `email`, `phone`, `location`, `social[]` |
 | `resume` | `fileName`, `url`, `sizeBytes`, or null |
 | `focuses[]` | `id`, `name` |
-| `projects[]` | `id`, `slug`, `url`, `title`, `summary`, `role`, `type`, `category`, `year`, `featured`, `technologies[]`, `focuses[]`, `thumbnail`, `links[]`, `app`, `sections[]` |
-| `projects[].app` | `device`, `icon`, `appStoreUrl`, `testFlightUrl`, `screenshots[]`, `demoVideo` |
+| `projects[]` | `id`, `slug`, `url`, `title`, `summary`, `role`, `type`, `category`, `year`, `featured`, `technologies[]`, `focuses[]`, `thumbnail`, `links[]`, `highlights[]` with `value`, `label`, `outcomes[]`, `app`, `sections[]` |
+| `projects[].app` | `device` (`iphone`, `ipad` or `website`), `icon`, `appStoreUrl`, `testFlightUrl`, `screenshots[]`, `demoVideo` |
 | `experience[]` | `id`, `organization`, `role`, `employmentType`, `location`, `startDate`, `endDate`, `current`, `highlights[]`, `technologies[]` |
 | `education[]` | `id`, `institution`, `degree`, `field`, `startDate`, `endDate`, `current`, `description`, `achievements[]` |
+| `certifications[]` | `id`, `kind` (`certification` or `award`), `title`, `issuer`, `date`, `url`, `image` |
 | `skills[]` | `id`, `name`, `description`, `skills[]` with `id`, `name`, `level`, `focuses[]` |
 
 - Lists are in the order you set in the admin.

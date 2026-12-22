@@ -6,6 +6,7 @@ import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
+import { CertificationsSection } from "../certifications";
 import { ContactMethods, hasContactMethods } from "../contact-methods";
 import { HeroPanel } from "../hero";
 import { PageTransition } from "../page-transition";
@@ -32,7 +33,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
     : hasContact
       ? { href: "/contact", label: nav("contact") }
       : null;
-  const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0 || languages.length > 0;
+  const hasAnything = bio.length > 0 || experience.length > 0 || education.length > 0 || skills.length > 0 || languages.length > 0 || content.certifications.length > 0;
 
   return (
     <PageTransition>
@@ -103,6 +104,8 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
           <SkillsGrid categories={skills} locale={locale} languages={languages} languagesLabel={s("languages")} />
         </Section>
       )}
+
+      <CertificationsSection content={content} locale={locale} />
 
       {hasContact && (
         <Section headingId="about-contact-heading" eyebrow={s("contact")} title={s("contactTitle")}>

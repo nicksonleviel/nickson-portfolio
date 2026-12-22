@@ -208,3 +208,141 @@
   --accent-hover-foreground: var(--custom-light-accent-hover-foreground);
   --accent-text: var(--custom-light-accent-text);
 }
+
+/*
+ * Increased contrast (the visitor's choice, contrast.tsx). Text reaches at least 7:1 on every
+ * surface (WCAG AAA, checked by tests/unit/contrast-mode.test.ts) and borders at least 3:1.
+ */
+[data-contrast="more"][data-preset="emerald"][data-mode="dark"],
+[data-contrast="more"] [data-preset="emerald"][data-mode="dark"] {
+  --background: #000000;
+  --surface: #050706;
+  --elevated: #141a17;
+  --foreground: #ffffff;
+  --muted: #dde5e0;
+  --cool: #b8ffdd;
+  --accent: #7ff0bf;
+  --accent-hover: #b4ffdc;
+  --accent-foreground: #00140d;
+  --accent-hover-foreground: #00140d;
+  --accent-text: #8cf7c8;
+  --border: #8fa397;
+  --border-strong: #c3d2c9;
+  --ring: #ffffff;
+}
+[data-contrast="more"][data-preset="emerald"][data-mode="light"],
+[data-contrast="more"] [data-preset="emerald"][data-mode="light"] {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --elevated: #eef2ef;
+  --foreground: #000000;
+  --muted: #222a26;
+  --cool: #1f4033;
+  --accent: #00422e;
+  --accent-hover: #002e20;
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #ffffff;
+  --accent-text: #00422e;
+  --border: #4b5750;
+  --border-strong: #262e2a;
+  --ring: #000000;
+}
+[data-contrast="more"][data-preset="arctic-crimson"][data-mode="dark"],
+[data-contrast="more"] [data-preset="arctic-crimson"][data-mode="dark"] {
+  --background: #000000;
+  --surface: #0d0e0e;
+  --elevated: #1d2324;
+  --foreground: #ffffff;
+  --muted: #dde7e8;
+  --cool: #d3f3f7;
+  --accent: #ff9da1;
+  --accent-hover: #ffc2c4;
+  --accent-foreground: #1a0002;
+  --accent-hover-foreground: #1a0002;
+  --accent-text: #ff9da1;
+  --border: #8fa0a2;
+  --border-strong: #c6d2d4;
+  --ring: #ffffff;
+}
+[data-contrast="more"][data-preset="arctic-crimson"][data-mode="light"],
+[data-contrast="more"] [data-preset="arctic-crimson"][data-mode="light"] {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --elevated: #eef3f3;
+  --foreground: #000000;
+  --muted: #242c2e;
+  --cool: #14454b;
+  --accent: #8c1219;
+  --accent-hover: #6b0d12;
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #ffffff;
+  --accent-text: #8c1219;
+  --border: #4f5c5e;
+  --border-strong: #28302f;
+  --ring: #000000;
+}
+[data-contrast="more"][data-preset="monochrome"][data-mode="dark"],
+[data-contrast="more"] [data-preset="monochrome"][data-mode="dark"] {
+  --background: #000000;
+  --surface: #0d0e0e;
+  --elevated: #1f2526;
+  --foreground: #ffffff;
+  --muted: #e0e8e9;
+  --cool: #e0e8e9;
+  --accent: #ffffff;
+  --accent-hover: #e2e9ea;
+  --accent-foreground: #000000;
+  --accent-hover-foreground: #000000;
+  --accent-text: #ffffff;
+  --border: #93a2a4;
+  --border-strong: #cbd5d6;
+  --ring: #ffffff;
+}
+[data-contrast="more"][data-preset="monochrome"][data-mode="light"],
+[data-contrast="more"] [data-preset="monochrome"][data-mode="light"] {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --elevated: #eef3f3;
+  --foreground: #000000;
+  --muted: #242c2e;
+  --cool: #242c2e;
+  --accent: #000000;
+  --accent-hover: #222222;
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #ffffff;
+  --accent-text: #000000;
+  --border: #505c5e;
+  --border-strong: #262e2f;
+  --ring: #000000;
+}
+[data-contrast="more"][data-accent="custom"][data-mode="dark"],
+[data-contrast="more"] [data-accent="custom"][data-mode="dark"] {
+  --accent: color-mix(in oklab, var(--custom-dark-accent) 22%, #ffffff);
+  --accent-hover: color-mix(in oklab, var(--custom-dark-accent) 11%, #ffffff);
+  --accent-foreground: #000000;
+  --accent-hover-foreground: #000000;
+  --accent-text: color-mix(in oklab, var(--custom-dark-accent) 22%, #ffffff);
+}
+[data-contrast="more"][data-accent="custom"][data-mode="light"],
+[data-contrast="more"] [data-accent="custom"][data-mode="light"] {
+  --accent: color-mix(in oklab, var(--custom-light-accent) 40%, #000000);
+  --accent-hover: color-mix(in oklab, var(--custom-light-accent) 20%, #000000);
+  --accent-foreground: #ffffff;
+  --accent-hover-foreground: #ffffff;
+  --accent-text: color-mix(in oklab, var(--custom-light-accent) 40%, #000000);
+}
+/* No see-through surfaces or decorative light behind the text. */
+[data-contrast="more"],
+[data-contrast="more"] [data-mode] {
+  --glass-blur: 0px;
+  --glass-fill: var(--surface);
+  --glass-fill-strong: var(--surface);
+  --glass-fill-solid: var(--surface);
+  --glass-fill-hover: var(--elevated);
+  --glass-border: var(--border);
+  --glass-highlight: var(--border);
+  --ambient-a: transparent;
+  --ambient-b: transparent;
+  --grid-line: transparent;
+  --border-subtle: var(--border);
+}

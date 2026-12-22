@@ -76,5 +76,6 @@ export function emptySnapshot(): ContentSnapshot {
     experience: [],
     education: [],
     skills: [],
+    certifications: [],
   };
 }

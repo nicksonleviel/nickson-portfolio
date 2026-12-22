@@ -1,5 +1,6 @@
 import type { ViewTarget } from "@/lib/analytics/paths";
 import type {
+  Certification,
   ContentSnapshot,
   Education,
   Experience,
@@ -39,6 +40,9 @@ export interface DraftStore {
   deleteEducation(id: string): Promise<void>;
   reorderEducation(orderedIds: string[]): Promise<void>;
   saveSkills(categories: SkillCategory[]): Promise<void>;
+  upsertCertification(entry: Certification): Promise<void>;
+  deleteCertification(id: string): Promise<void>;
+  reorderCertifications(orderedIds: string[]): Promise<void>;
   /** Resets the draft to the active published version. Hidden projects that are not live are kept. */
   discardDraft(): Promise<void>;
 }

@@ -32,6 +32,8 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/admin
     sections: [],
     focuses: [],
     app: emptyAppShowcase(),
+    highlights: [],
+    outcomes: empty,
   };
   return (
     <>

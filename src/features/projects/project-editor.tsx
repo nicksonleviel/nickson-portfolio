@@ -22,6 +22,7 @@ import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveProjectAction } from "./actions";
 import { AppShowcaseEditor } from "./app-showcase-editor";
 import { LinksEditor } from "./links-editor";
+import { HighlightsEditor } from "./highlights-editor";
 import { SectionsEditor } from "./sections-editor";
 
 /** Validation issue paths for a nested object, with the prefix removed. */
@@ -163,6 +164,12 @@ export function ProjectEditor({
                 </Select>
               </Field>
               <LocalizedInput idPrefix="role" label="Your role" value={project.role} onChange={(role) => patch({ role })} hint="Example: iOS developer. Shown on the project page." />
+            </div>
+          </Panel>
+          <Panel title="Highlights and outcomes" description="Shown near the top of the project page. Leave empty to show nothing. Only write what you can back up.">
+            <HighlightsEditor highlights={project.highlights} onChange={(highlights) => patch({ highlights })} errors={errors} />
+            <div className="mt-5">
+              <LocalizedInput idPrefix="outcomes" label="Outcomes" multiline rows={4} value={project.outcomes} onChange={(outcomes) => patch({ outcomes })} hint="One per line. Example: Released on the App Store." />
             </div>
           </Panel>
           <Panel title="Focus" description="Which roles this project is most relevant for. In a focused view, tagged projects come first and the rest follow.">

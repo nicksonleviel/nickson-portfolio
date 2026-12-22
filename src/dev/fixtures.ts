@@ -40,6 +40,12 @@ const section = (
   hidden = false,
 ): Section => ({ id, kind, title, blocks, hidden });
 
+/** A plain drawing that stands in for a scanned certificate. */
+function sampleCertificate(): MediaRef {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850"><rect width="1200" height="850" fill="#f6f2e8"/><rect x="40" y="40" width="1120" height="770" fill="none" stroke="#8a7a52" stroke-width="6"/><text x="600" y="330" text-anchor="middle" font-family="serif" font-size="72" fill="#2b2b2b">Sample Certificate</text><text x="600" y="460" text-anchor="middle" font-family="serif" font-size="40" fill="#555">For layout review only</text></svg>`;
+  return { id: "cert-image", type: "image", url: `data:image/svg+xml,${encodeURIComponent(svg)}`, width: 1200, height: 850, alt: lt("Sample certificate drawing") };
+}
+
 /** A plain drawing with the size of an iPhone screenshot. */
 function sampleScreenshot(n: number, color: string): MediaRef {
   const rows = [0, 1, 2, 3].map((i) => `<rect x="80" y="${1180 + i * 290}" width="1019" height="240" rx="56" fill="#fff" fill-opacity=".1"/>`).join("");
@@ -127,6 +133,11 @@ export function createFixtureSnapshot(): ContentSnapshot {
           appStoreUrl: "https://apps.apple.com/app/sample/id123456789",
           testFlightUrl: "https://testflight.apple.com/join/Sample01",
         },
+        highlights: [
+          { id: "h1", value: "#1", label: lt("Sample chart position", "Contoh peringkat") },
+          { id: "h2", value: "4.9", label: lt("Sample store rating", "Contoh nilai di toko") },
+        ],
+        outcomes: lt("Sample outcome one\nSample outcome two", "Contoh hasil satu\nContoh hasil dua"),
         slug: "sample-ios-app",
         visibility: "visible",
         featured: true,
@@ -188,6 +199,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
         id: "p2",
         focuses: ["ios", "software"],
         app: emptyAppShowcase(),
+        highlights: [],
+        outcomes: emptyText(),
         slug: "sample-on-device-ml",
         visibility: "visible",
         featured: true,
@@ -208,6 +221,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
         id: "p3",
         focuses: ["software"],
         app: emptyAppShowcase(),
+        highlights: [],
+        outcomes: emptyText(),
         slug: "sample-web-service",
         visibility: "visible",
         featured: false,
@@ -228,6 +243,8 @@ export function createFixtureSnapshot(): ContentSnapshot {
         id: "p4",
         focuses: ["ios"],
         app: emptyAppShowcase(),
+        highlights: [],
+        outcomes: emptyText(),
         slug: "sample-draft-only",
         visibility: "visible",
         featured: false,
@@ -288,6 +305,32 @@ export function createFixtureSnapshot(): ContentSnapshot {
         achievements: lt("Sample achievement one\nSample achievement two"),
         showOnHome: true,
         order: 0,
+      },
+    ],
+    certifications: [
+      {
+        id: "c1",
+        kind: "certification",
+        title: lt("Sample Certification", "Contoh Sertifikasi"),
+        issuer: "Sample Institute",
+        date: "2025-06",
+        url: "https://example.com/verify",
+        image: sampleCertificate(),
+        imageChecked: true,
+        showOnHome: true,
+        order: 0,
+      },
+      {
+        id: "c2",
+        kind: "award",
+        title: lt("Sample Award"),
+        issuer: "Sample Foundation",
+        date: "2024-11",
+        url: "",
+        image: null,
+        imageChecked: false,
+        showOnHome: true,
+        order: 1,
       },
     ],
     skills: [

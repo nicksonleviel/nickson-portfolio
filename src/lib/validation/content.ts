@@ -238,7 +238,7 @@ export function startingFocuses(): Focus[] {
 /** Focus ids a project or skill is tagged with. Ids of deleted focuses are ignored. */
 const focusTags = z.array(slugSchema).max(12);
 
-export const APP_DEVICES = ["iphone", "ipad"] as const;
+export const APP_DEVICES = ["iphone", "ipad", "website"] as const;
 export type AppDevice = (typeof APP_DEVICES)[number];
 
 /** Everything is optional: an empty showcase shows nothing on the project page. */
@@ -320,6 +320,14 @@ export const sectionSchema = z.object({
 });
 export type Section = z.infer<typeof sectionSchema>;
 
+/** A headline figure or achievement of a project, such as "#1" and "Paid Productivity Apps". */
+export const highlightSchema = z.object({
+  id: z.string(),
+  value: z.string().max(40),
+  label: localizedText,
+});
+export type Highlight = z.infer<typeof highlightSchema>;
+
 export const projectSchema = z.object({
   id: z.string(),
   slug: slugSchema,
@@ -341,6 +349,10 @@ export const projectSchema = z.object({
   // Added later: the defaults keep content saved before these fields loading.
   focuses: focusTags.default(() => []),
   app: appShowcaseSchema.default(emptyAppShowcase),
+  // Added later, with the same kind of default.
+  highlights: z.array(highlightSchema).max(8).default(() => []),
+  /** What came of the project, one per line. */
+  outcomes: localizedText.default(() => ({ en: "", id: "" })),
 });
 export type Project = z.infer<typeof projectSchema>;
 
@@ -392,6 +404,31 @@ export const skillCategorySchema = z.object({
     .max(60),
 });
 export type SkillCategory = z.infer<typeof skillCategorySchema>;
+
+/* ---------------------------------------------------------------- *
+ * Certifications and awards
+ * ---------------------------------------------------------------- */
+
+export const CERTIFICATION_KINDS = ["certification", "award"] as const;
+export type CertificationKind = (typeof CERTIFICATION_KINDS)[number];
+
+export const certificationSchema = z
+  .object({
+    id: z.string(),
+    kind: z.enum(CERTIFICATION_KINDS),
+    title: localizedText.refine((t) => t.en.trim().length > 0, { message: "English title is required", path: ["en"] }),
+    issuer: z.string().min(1, "Issuer is required").max(160),
+    date: yearMonth,
+    /** Optional page where the credential can be checked. */
+    url: optionalHttpsUrl,
+    image: mediaRef.refine((m) => m.type === "image", "The certificate must be an image").nullable(),
+    /** The administrator confirmed that the image shows nothing private. Required to attach one. */
+    imageChecked: z.boolean(),
+    showOnHome: z.boolean(),
+    order: z.number().int().nonnegative(),
+  })
+  .refine((c) => !c.image || c.imageChecked, { message: "Confirm that the image is safe to make public", path: ["imageChecked"] });
+export type Certification = z.infer<typeof certificationSchema>;
 
 /* ---------------------------------------------------------------- *
  * Site configuration, appearance, resume
@@ -465,6 +502,8 @@ export const contentSnapshotSchema = z.object({
   experience: z.array(experienceSchema),
   education: z.array(educationSchema),
   skills: z.array(skillCategorySchema),
+  // Added later: content published before it has none.
+  certifications: z.array(certificationSchema).max(100).default(() => []),
 });
 export type ContentSnapshot = z.infer<typeof contentSnapshotSchema>;
 

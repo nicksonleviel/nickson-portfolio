@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { runAdminAction } from "@/lib/actions";
-import { educationSchema, experienceSchema, languageSkillSchema, skillCategorySchema } from "@/lib/validation/content";
+import { certificationSchema, educationSchema, experienceSchema, languageSkillSchema, skillCategorySchema } from "@/lib/validation/content";
 
 const idList = z.array(z.string()).max(200);
 const idOnly = z.object({ id: z.string().min(1) });
@@ -25,6 +25,16 @@ export async function deleteEducationAction(input: unknown) {
 }
 export async function reorderEducationAction(input: unknown) {
   return runAdminAction(idList, input, (ids, repo) => repo.reorderEducation(ids));
+}
+
+export async function saveCertificationAction(input: unknown) {
+  return runAdminAction(certificationSchema, input, (c, repo) => repo.upsertCertification(c));
+}
+export async function deleteCertificationAction(input: unknown) {
+  return runAdminAction(idOnly, input, ({ id }, repo) => repo.deleteCertification(id));
+}
+export async function reorderCertificationsAction(input: unknown) {
+  return runAdminAction(idList, input, (ids, repo) => repo.reorderCertifications(ids));
 }
 
 export async function saveSkillsAction(input: unknown) {

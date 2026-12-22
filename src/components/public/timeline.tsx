@@ -68,7 +68,7 @@ export function Timeline({ items, label }: { items: Item[]; label: string }) {
           as="li"
           key={item.id}
           delay={Math.min(i * 0.05, 0.2)}
-          className="rounded-xl px-5 py-6 transition-colors duration-[var(--duration-base)] hover:bg-[var(--glass-fill)]"
+          className="relative rounded-xl px-5 py-6 transition-[background-color,translate] duration-[var(--duration-base)] before:absolute before:inset-y-5 before:left-0 before:w-0.5 before:origin-top before:scale-y-0 before:rounded-full before:bg-accent before:transition-transform before:duration-[var(--duration-slow)] hover:translate-x-1 hover:bg-[var(--glass-fill)] hover:before:scale-y-100"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h3 className="font-display text-lg font-medium leading-snug tracking-tight">{item.title}</h3>

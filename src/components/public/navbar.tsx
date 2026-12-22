@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { buildHref, stripLocale, type NavKey, type RouteBase } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
+import { AccessibilityMenu, type AccessibilityLabels } from "./accessibility-menu";
 import { LanguageSwitch } from "./language-switch";
 import { ThemeToggle } from "./theme-toggle";
 import { SlidingPill } from "./sliding-pill";
@@ -22,6 +23,7 @@ export type NavbarLabels = {
   theme: string;
   themeLight: string;
   themeDark: string;
+  accessibility: AccessibilityLabels;
 };
 
 type NavbarProps = {
@@ -78,12 +80,12 @@ export function NavbarView({
           className="group flex items-center gap-2.5 rounded-full pr-3"
           aria-label={`${brandName} - ${labels.home}`}
         >
+          {/* Drawn by CSS: a mark, not text, so the link is named by the name beside it. */}
           <span
             aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-accent font-mono text-[0.875rem] font-semibold tracking-wider text-accent-foreground transition-colors duration-[var(--duration-base)] group-hover:bg-accent-hover group-hover:text-accent-hover-foreground"
-          >
-            {monogram}
-          </span>
+            data-monogram={monogram}
+            className="before:content-[attr(data-monogram)] grid size-9 place-items-center rounded-full bg-accent font-mono text-[0.875rem] font-semibold tracking-wider text-accent-foreground transition-colors duration-[var(--duration-base)] group-hover:bg-accent-hover group-hover:text-accent-hover-foreground"
+          />
           <span className="hidden max-w-40 truncate text-sm font-semibold tracking-tight text-foreground sm:inline">{brandName}</span>
         </SiteLink>
 
@@ -116,6 +118,7 @@ export function NavbarView({
           {showThemeToggle && (
             <ThemeToggle defaultMode={defaultMode} labels={{ light: labels.themeLight, dark: labels.themeDark }} />
           )}
+          <AccessibilityMenu labels={labels.accessibility} />
           <button
             type="button"
             className="press grid size-10 place-items-center rounded-full text-foreground hover:bg-elevated md:hidden"

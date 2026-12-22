@@ -176,7 +176,7 @@ function BlockFields({ block, onChange, media }: { block: Block; onChange: (b: B
       return (
         <div className="space-y-3">
           <MediaPicker assets={media} value={block.media} onChange={(m) => onChange({ ...block, media: m })} />
-          <p className="text-xs text-muted">Alt text comes from the media library, where each asset has English and Indonesian descriptions.</p>
+          <p className="text-xs text-muted">Use Describe to add the English and Indonesian alt text.</p>
           <LocalizedInput idPrefix={`${block.id}-cap`} label="Caption" value={block.caption} onChange={(caption) => onChange({ ...block, caption })} />
         </div>
       );
@@ -207,6 +207,8 @@ function BlockFields({ block, onChange, media }: { block: Block; onChange: (b: B
             value={null}
             label="Add image"
             compact
+            max={24 - block.items.length}
+            onAdd={(added) => onChange({ ...block, items: [...block.items, ...added] })}
             onChange={(m: MediaRef | null) => m && onChange({ ...block, items: [...block.items, m] })}
           />
         </div>
@@ -216,7 +218,7 @@ function BlockFields({ block, onChange, media }: { block: Block; onChange: (b: B
       return (
         <div className="space-y-1">
           <MediaPicker assets={media} kind="video" label="Choose video" value={block.media} onChange={(m) => onChange({ ...block, media: m })} />
-          <p className="pb-2 text-xs text-muted">Upload videos in the media library. They are compressed and streamed by Cloudinary.</p>
+          <p className="pb-2 text-xs text-muted">Videos are compressed and streamed by Cloudinary.</p>
           {block.media && (
             <LocalizedInput
               idPrefix={`${block.id}-alt`}

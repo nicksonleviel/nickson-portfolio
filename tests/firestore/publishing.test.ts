@@ -30,6 +30,7 @@ async function saveDraft(change: (d: ReturnType<typeof createFixtureSnapshot>) =
   for (const p of draft.projects) await repo.upsertProject(p);
   for (const e of draft.experience) await repo.upsertExperience(e);
   for (const e of draft.education) await repo.upsertEducation(e);
+  for (const c of draft.certifications) await repo.upsertCertification(c);
   return draft;
 }
 

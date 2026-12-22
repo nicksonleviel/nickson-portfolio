@@ -210,6 +210,7 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
         aria-label={labels.phone}
         // The opening animation (site-intro.tsx) opens its window in the shape of this frame.
         data-intro-target=""
+        data-noread=""
         className="relative h-[35rem] w-[17.25rem] shrink-0 rounded-[3rem] bg-[var(--device-body)] p-[0.5rem] shadow-[inset_0_0_0_1.5px_var(--device-edge),0_40px_70px_-38px_var(--shadow-color)]"
         onKeyDown={(e) => {
           if (e.key === "Escape" && openId) {

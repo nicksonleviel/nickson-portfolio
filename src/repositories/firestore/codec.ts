@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import {
+  certificationSchema,
   educationSchema,
   experienceSchema,
   mediaRef,
@@ -9,6 +10,7 @@ import {
   sectionSchema,
   siteConfigSchema,
   skillCategorySchema,
+  type Certification,
   type Education,
   type Experience,
   type Profile,
@@ -50,6 +52,8 @@ export const decodeExperience = (id: string, data: unknown): Experience => parse
 export const decodeEducation = (id: string, data: unknown): Education => parseStored(educationSchema, data, `education/${id}`);
 export const decodeSkillCategory = (id: string, data: unknown): SkillCategory =>
   parseStored(skillCategorySchema, data, `skills/${id}`);
+
+export const decodeCertification = (id: string, data: unknown): Certification => parseStored(certificationSchema, data, `certifications/${id}`);
 
 export function encodeProject(project: Project): Record<string, unknown> {
   const { sections, ...rest } = project;

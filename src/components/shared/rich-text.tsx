@@ -90,7 +90,7 @@ function renderNode(node: RichNode, key: string): ReactNode {
       );
     case "codeBlock":
       return (
-        <pre key={key} className="scroll-thin overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm leading-relaxed">
+        <pre key={key} tabIndex={0} className="scroll-thin overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm leading-relaxed">
           <code>{node.content?.map((c) => c.text).join("")}</code>
         </pre>
       );

@@ -79,6 +79,8 @@ function project(p: Project, content: ContentSnapshot, locale: Locale) {
     year: p.year,
     featured: p.featured,
     technologies: p.technologies,
+    highlights: p.highlights.filter((h) => h.value.trim() || loc(h.label, locale)).map((h) => ({ value: h.value, label: loc(h.label, locale) })),
+    outcomes: lines(loc(p.outcomes, locale)),
     focuses: knownFocuses(p.focuses, content),
     thumbnail: p.thumbnail ? image(p.thumbnail, locale) : null,
     links: p.links.map((l) => link(l, locale)),
@@ -142,6 +144,15 @@ export function toApiContent({ version, content }: PublishedContent, locale: Loc
       current: e.current || !e.endDate,
       description: loc(e.description, locale),
       achievements: lines(loc(e.achievements, locale)),
+    })),
+    certifications: byOrder(content.certifications).map((c) => ({
+      id: c.id,
+      kind: c.kind,
+      title: loc(c.title, locale),
+      issuer: c.issuer,
+      date: c.date,
+      url: c.url || null,
+      image: c.image ? image(c.image, locale) : null,
     })),
     skills: byOrder(content.skills)
       .filter((c) => c.skills.length > 0)

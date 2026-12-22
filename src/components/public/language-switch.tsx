@@ -40,7 +40,8 @@ export function LanguageSwitch({
             hrefLang={l}
             lang={l}
             prefetch={false}
-            aria-label={labels.switchTo.replace("{language}", NAMES[l])}
+            // The visible code comes first, so voice control finds the link by what is on screen.
+            aria-label={`${l.toUpperCase()}: ${labels.switchTo.replace("{language}", NAMES[l])}`}
             className={cn(
               "relative grid h-full min-w-8 place-items-center rounded-full px-2 text-muted transition-colors hover:text-foreground",
               "after:absolute after:-inset-1 after:content-['']",

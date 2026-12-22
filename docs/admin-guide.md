@@ -43,7 +43,7 @@ Warnings, such as missing Indonesian text, do not block publishing.
 - **Details tab:** title, URL slug, category, year, description, role, links, technologies, thumbnail, featured on home.
 - **Case study tab:** add, reorder, hide and delete sections. Each section holds blocks: rich text, code, metrics, links, image, gallery and video. Only sections with content are shown publicly.
 - **Focus** (Details tab): the roles this project is most relevant for. See Focus views below.
-- **App showcase tab:** for iPhone and iPad apps. App Store link, TestFlight link, app icon, screenshots, device frame and demo video, all optional. Upload the screenshots and the video in the **Media library** first, and write their alt text there before choosing them. Use plain screenshots with no device around them.
+- **App showcase tab:** for iPhone apps, iPad apps and websites (**Show as** chooses the frame). App Store link, TestFlight link, app icon, screenshots, device frame and demo video, all optional. Upload them right there (see **Adding images** below) and use **Describe** to write their alt text. Use plain screenshots with no device around them.
   - The project page shows the demo video first, then the screenshots in your order, each in a frame with the shape of a real iPhone or iPad. An image or video with another shape is shown whole, in the centre. Files that are wider than tall turn the frame on its side by themselves.
   - The store buttons appear under the project summary.
   - With an **App Store link**, Safari on iPhone and iPad also shows Apple's Smart App Banner at the top of that project page. TestFlight apps cannot have one.
@@ -71,6 +71,18 @@ One version of the site for each kind of role you apply for. It starts with **iO
 
 ### Resume
 Upload a PDF for English and, optionally, Indonesian. Preview it, replace it or remove it. The **Resume** link and download appear on the public site only when a resume is published. Indonesian visitors get the Indonesian file when it exists, otherwise the English one.
+
+### Adding images and videos
+
+Every place that takes an image has **Upload** beside **Choose**. Upload a file there, or drop it onto the picker: it is added to the Media library and used straight away. Screenshots and galleries take several files at once. **Describe** adds the English and Indonesian alt text on the spot. An upload is kept in the library at once; where it is used is kept only when you save. Videos can be uploaded only when Cloudinary is set up.
+
+### Highlights and outcomes
+
+On a project's **Details** tab. A highlight is a short figure and what it measures (for example `#1` and "Paid productivity apps"). Outcomes are what came of the project, one per line, in English and Indonesian. The section appears on the project page only when something is filled in.
+
+### Certifications
+
+Title, issuer, month received, an optional https verification link and an optional picture. Before adding a picture, cover ID and serial numbers, QR codes, signatures, date of birth, address, phone number and other people's names, and check that the issuer allows sharing. Anyone can download a published picture, and removing it from a certificate does not delete it from the Media library. The admin asks you to confirm you checked.
 
 ### Media library
 Upload images and videos, search, open an asset to see its details and write alt text in both languages. An asset used by the draft or the live site cannot be deleted. An asset used only by older versions asks for confirmation. Deleting also removes the file from Cloudinary.

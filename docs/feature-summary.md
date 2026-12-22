@@ -95,6 +95,14 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 - The pill at the top reacts: "Tap an app", the opened app, "Email copied", "Light mode".
 - The app icon is set on the project's **App showcase** tab. Without one, the phone shows the first letters of the title.
 
+## Gallery, accessibility and recognition
+
+- **App Preview:** one screenshot at a time in focus, the neighbours dimmed and blurred. Swipe, drag, arrows, dots, keyboard, and a full-screen view. Device frames follow the screenshot's shape.
+- **Project page:** facts, technologies and links in labelled rows, highlights and outcomes, and a link to the next project.
+- **Certifications and awards:** a new admin page and a public section, with a privacy check before a picture can be added.
+- **Accessibility:** a menu with increased contrast (also follows the device setting) and read aloud in the device's own voice. Automated checks run with the browser tests.
+- **Uploads:** every image picker can upload directly, and the file joins the media library.
+
 ## Decisions made along the way
 
 | Decision | Reason |
@@ -123,6 +131,8 @@ These need your live site or a real device:
 - Safari, and any real iPhone or iPad
 - The Smart App Banner
 - Playing a real demo video
+- Read aloud with real voices: the tests only check what is sent to the speech engine
+- Uploading from a picker to real Cloudinary: the tests use prototype mode
 - Application link counts on Vercel
 - The Swift example in [api.md](api.md), which was never compiled
 

@@ -12,6 +12,7 @@ import { getPublishedContent } from "@/services/published";
 import { MotionProvider } from "@/components/shared/reveal";
 import { PublicShell } from "@/components/public/public-shell";
 import { SavedMode } from "@/components/public/theme-toggle";
+import { SavedContrast } from "@/components/public/contrast";
 import { IntroScript } from "@/components/public/site-intro";
 import "../../globals.css";
 
@@ -74,6 +75,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html data-scroll-behavior="smooth" lang={locale} suppressHydrationWarning {...attrs} className={`${fontVariables} h-full antialiased`}>
       <head>
         {appearance.allowVisitorToggle && <SavedMode />}
+        <SavedContrast />
         {content && appearance.motion !== "off" && <IntroScript />}
         {/* Scroll reveals and image fades need JavaScript. Without it, show everything. */}
         <noscript>

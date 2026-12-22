@@ -118,7 +118,7 @@ export function NotFoundView({ locale, base }: { locale: Locale; base: RouteBase
   return (
     <PageTransition>
       <div className="container-narrow grid min-h-[60dvh] place-items-center py-20">
-        <EmptyState title={t("title")} body={t("body")}>
+        <EmptyState as="h1" title={t("title")} body={t("body")}>
           <Button asChild variant="secondary">
             <SiteLink href={buildHref(base, locale, "/")}>{t("home")}</SiteLink>
           </Button>

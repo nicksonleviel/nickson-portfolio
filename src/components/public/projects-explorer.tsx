@@ -64,6 +64,9 @@ export function ProjectsExplorer({
         )}
       </div>
 
+      {/* The cards are level three headings: this keeps the outline unbroken. */}
+      <h2 className="sr-only">{title}</h2>
+
       <motion.ul layout className="grid gap-5 sm:grid-cols-2" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((p, i) => (

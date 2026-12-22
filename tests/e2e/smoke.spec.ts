@@ -218,15 +218,15 @@ test("an app project shows its screenshots, store links and Smart App Banner, an
   await expect(page.getByRole("link", { name: "View on the App Store" })).toHaveAttribute("href", /^https:\/\/apps\.apple\.com\//);
   await expect(page.getByRole("link", { name: "Try it on TestFlight" })).toBeVisible();
 
-  const preview = page.getByRole("region", { name: "App preview" });
+  const preview = page.getByRole("region", { name: "App Preview" });
   await expect(preview.getByRole("img")).toHaveCount(5);
   await expect(preview.getByRole("img", { name: "Screenshot 2 of 5" })).toBeVisible();
-  await preview.getByRole("button", { name: "Scroll forward" }).click();
-  await expect(preview.getByRole("button", { name: "Scroll back" })).toHaveAttribute("aria-disabled", "false");
+  await preview.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(preview.getByRole("button", { name: "Previous", exact: true })).toHaveAttribute("aria-disabled", "false");
 
   await page.goto("/projects/sample-web-service");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Backend Service");
-  await expect(page.getByRole("region", { name: "App preview" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "App Preview" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /App Store|TestFlight/ })).toHaveCount(0);
   await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveCount(0);
 });
@@ -246,7 +246,7 @@ test("opening a project from its card animates the image, and the index follows 
   await expect(page.locator("html")).toHaveAttribute("data-test-morph", "yes");
 
   await page.goto("/projects/sample-ios-app");
-  const entry = page.getByRole("navigation", { name: "Case study sections" }).getByRole("link", { name: "Problem and objective" });
+  const entry = page.getByRole("navigation", { name: "Project Sections" }).getByRole("link", { name: "Problem and objective" });
   await expect(entry).not.toHaveAttribute("aria-current");
   await entry.click();
   await expect(entry).toHaveAttribute("aria-current", "location");
@@ -366,7 +366,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(phone.locator(".phone-wallpaper")).toHaveCSS("color-scheme", "dark");
 
     await icon.click();
-    await app.getByRole("link", { name: "View case study" }).click();
+    await app.getByRole("link", { name: "View Details" }).click();
     await expect(page).toHaveURL(/\/projects\/sample-ios-app$/);
   });
 }

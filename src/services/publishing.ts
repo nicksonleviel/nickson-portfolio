@@ -85,6 +85,7 @@ export type ChangeSummary = {
   experience: boolean;
   education: boolean;
   skills: boolean;
+  certifications: boolean;
   total: number;
 };
 
@@ -121,6 +122,7 @@ export function summarizeChanges(fullDraft: ContentSnapshot, published: ContentS
       experience: draft.experience.length > 0,
       education: draft.education.length > 0,
       skills: draft.skills.length > 0,
+      certifications: draft.certifications.length > 0,
       total: 3 + draft.projects.length,
     };
   }
@@ -139,7 +141,9 @@ export function summarizeChanges(fullDraft: ContentSnapshot, published: ContentS
   const education = stable(draft.education) !== stable(published.education);
   const skills = stable(draft.skills) !== stable(published.skills);
 
+  const certifications = stable(draft.certifications) !== stable(published.certifications);
+
   const projectChanges = Object.values(projects).filter((s) => s !== "unchanged").length + removedProjects;
-  const total = [profile, siteConfig, experience, education, skills].filter(Boolean).length + projectChanges;
-  return { profile, siteConfig, projects, removedProjects, experience, education, skills, total };
+  const total = [profile, siteConfig, experience, education, skills, certifications].filter(Boolean).length + projectChanges;
+  return { profile, siteConfig, projects, removedProjects, experience, education, skills, certifications, total };
 }

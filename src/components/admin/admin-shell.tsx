@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
+  Award,
   Briefcase,
   ChartColumn,
   ChevronRight,
@@ -43,6 +44,7 @@ const NAV = [
       { href: "/admin/side-projects", label: "Side projects", icon: FlaskConical },
       { href: "/admin/experience", label: "Experience", icon: Briefcase },
       { href: "/admin/education", label: "Education", icon: GraduationCap },
+      { href: "/admin/certifications", label: "Certifications", icon: Award },
       { href: "/admin/skills", label: "Skills", icon: Layers },
       { href: "/admin/focus", label: "Focus views", icon: Target },
       { href: "/admin/resume", label: "CV", icon: FileText },
@@ -70,6 +72,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   seo: "SEO",
   experience: "Experience",
   education: "Education",
+  certifications: "Certifications",
   skills: "Skills",
   focus: "Focus views",
   resume: "CV",

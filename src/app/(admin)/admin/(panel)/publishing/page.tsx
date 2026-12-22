@@ -19,6 +19,7 @@ export default async function PublishingPage() {
   if (changes.experience) lines.push("Experience changed");
   if (changes.education) lines.push("Education changed");
   if (changes.skills) lines.push("Skills changed");
+  if (changes.certifications) lines.push("Certifications and awards changed");
 
   return (
     <>

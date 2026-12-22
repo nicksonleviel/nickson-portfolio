@@ -7,7 +7,7 @@ import { destroyResource, fetchResource } from "@/lib/cloudinary/api";
 import { getUploadMode } from "@/lib/cloudinary/config";
 import { UPLOAD_KINDS, type UploadKind } from "@/lib/cloudinary/kinds";
 import { getRepositories } from "@/repositories";
-import { localizedText, type Resume } from "@/lib/validation/content";
+import { localizedText, type MediaRef, type Resume } from "@/lib/validation/content";
 import { mediaUsage } from "@/services/media";
 import { uid } from "@/lib/utils";
 
@@ -52,6 +52,16 @@ export async function uploadMediaAction(formData: FormData) {
   const h = dim.safeParse(formData.get("height"));
   const id = uid("med");
   const url = `data:image/${format};base64,${Buffer.from(bytes).toString("base64")}`;
+  const ref: MediaRef = {
+    id,
+    type: "image",
+    url,
+    format,
+    bytes: file.size,
+    width: w.success ? w.data : undefined,
+    height: h.success ? h.data : undefined,
+    alt: { en: "", id: "" },
+  };
 
   try {
     const repo = await getRepositories();
@@ -59,18 +69,9 @@ export async function uploadMediaAction(formData: FormData) {
       id,
       name: file.name.slice(0, 120),
       createdAt: new Date().toISOString(),
-      ref: {
-        id,
-        type: "image",
-        url,
-        format,
-        bytes: file.size,
-        width: w.success ? w.data : undefined,
-        height: h.success ? h.data : undefined,
-        alt: { en: "", id: "" },
-      },
+      ref,
     });
-    return { ok: true as const, data: { id } };
+    return { ok: true as const, data: { ref } };
   } catch {
     return { ok: false as const, error: "Upload failed. Nothing was saved." };
   }
@@ -180,24 +181,25 @@ export async function registerMediaAction(input: unknown) {
     const resource = await fetchResource(kind, publicId);
     if (!resource) throw new ActionError("The uploaded file was not found. Try uploading again.");
     const id = uid("med");
+    const ref: MediaRef = {
+      id,
+      type: kind,
+      url: resource.secure_url,
+      publicId: resource.public_id,
+      format: resource.format,
+      bytes: resource.bytes,
+      width: resource.width,
+      height: resource.height,
+      durationSec: resource.duration,
+      alt: { en: "", id: "" },
+    };
     await repo.addMedia({
       id,
       name: safeName(fileName, publicId.split("/").pop() ?? "asset"),
       createdAt: resource.created_at ?? new Date().toISOString(),
-      ref: {
-        id,
-        type: kind,
-        url: resource.secure_url,
-        publicId: resource.public_id,
-        format: resource.format,
-        bytes: resource.bytes,
-        width: resource.width,
-        height: resource.height,
-        durationSec: resource.duration,
-        alt: { en: "", id: "" },
-      },
+      ref,
     });
-    return { id };
+    return { ref };
   });
 }
 

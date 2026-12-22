@@ -29,6 +29,7 @@ export default async function OverviewPage() {
         <StatCard label="Projects with changes" value={unpublishedProjects} hint={`${hiddenCount} hidden from visitors`} />
         <StatCard label="Experience entries" value={draft.experience.length} />
         <StatCard label="Education entries" value={draft.education.length} />
+        <StatCard label="Certifications and awards" value={draft.certifications.length} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">

@@ -4,6 +4,7 @@ import { PAGE_PATHS } from "@/lib/analytics/paths";
 import { adminDb } from "@/lib/firebase/admin";
 import { emptySnapshot } from "@/lib/content/defaults";
 import type {
+  Certification,
   ContentSnapshot,
   Education,
   Experience,
@@ -20,6 +21,7 @@ import { projectsKeptOnDiscard, toPublishedSnapshot } from "@/services/publishin
 import type { AnalyticsReport, LinkReport, MediaAsset, Repositories, ResumeSlot, VersionRecord } from "../types";
 import {
   assertDocId,
+  decodeCertification,
   decodeEducation,
   decodeExperience,
   decodeMedia,
@@ -37,7 +39,7 @@ import {
  * Layout (all documents are plain maps, ids are application-generated):
  *
  *   drafts/main/singletons/{profile|siteConfig}
- *   drafts/main/{projects|experience|education|skills}/{id}
+ *   drafts/main/{projects|experience|education|skills|certifications}/{id}
  *   publishedVersions/{versionId}                       metadata + status
  *   publishedVersions/{versionId}/singletons/...        immutable snapshot
  *   publishedVersions/{versionId}/{projects|...}/{id}
@@ -50,7 +52,7 @@ import {
  * (runAdminAction and requireAdmin), never here.
  */
 
-const LISTS = ["projects", "experience", "education", "skills"] as const;
+const LISTS = ["projects", "experience", "education", "skills", "certifications"] as const;
 type ListName = (typeof LISTS)[number];
 
 const BATCH_LIMIT = 400; // Firestore allows 500 writes per batch. Leave headroom.
@@ -75,13 +77,14 @@ function singleton(base: DocumentReference, name: "profile" | "siteConfig"): Doc
 }
 
 async function readSnapshot(base: DocumentReference): Promise<ContentSnapshot> {
-  const [profile, siteConfig, projects, experience, education, skills] = await Promise.all([
+  const [profile, siteConfig, projects, experience, education, skills, certifications] = await Promise.all([
     singleton(base, "profile").get(),
     singleton(base, "siteConfig").get(),
     base.collection("projects").get(),
     base.collection("experience").get(),
     base.collection("education").get(),
     base.collection("skills").get(),
+    base.collection("certifications").get(),
   ]);
   const defaults = emptySnapshot();
   return {
@@ -91,6 +94,7 @@ async function readSnapshot(base: DocumentReference): Promise<ContentSnapshot> {
     experience: sortByOrder(experience.docs.map((d) => decodeExperience(d.id, d.data()))),
     education: sortByOrder(education.docs.map((d) => decodeEducation(d.id, d.data()))),
     skills: sortByOrder(skills.docs.map((d) => decodeSkillCategory(d.id, d.data()))),
+    certifications: sortByOrder(certifications.docs.map((d) => decodeCertification(d.id, d.data()))),
   };
 }
 
@@ -104,6 +108,7 @@ function snapshotOps(base: DocumentReference, snapshot: ContentSnapshot): ((batc
   for (const e of snapshot.experience) ops.push((b) => b.set(base.collection("experience").doc(assertDocId(e.id)), e));
   for (const e of snapshot.education) ops.push((b) => b.set(base.collection("education").doc(assertDocId(e.id)), e));
   for (const s of snapshot.skills) ops.push((b) => b.set(base.collection("skills").doc(assertDocId(s.id)), s));
+  for (const c of snapshot.certifications) ops.push((b) => b.set(base.collection("certifications").doc(assertDocId(c.id)), c));
   return ops;
 }
 
@@ -253,6 +258,15 @@ function build(): Repositories {
       categories.forEach((c, order) => ops.push((b) => b.set(col.doc(c.id), { ...c, order })));
       await commitInChunks(db(), ops);
     },
+    async upsertCertification(entry: Certification) {
+      await upsertInList(db(), "certifications", entry.id, entry);
+    },
+    async deleteCertification(id) {
+      await deleteFromList(db(), "certifications", id);
+    },
+    async reorderCertifications(ids) {
+      await applyOrder(db(), draftRoot(db()).collection("certifications"), ids);
+    },
     async discardDraft() {
       const active = await this.getPublished();
       if (!active) return;
@@ -305,6 +319,7 @@ function build(): Repositories {
           experience: snapshot.experience.length,
           education: snapshot.education.length,
           skills: snapshot.skills.length,
+          certifications: snapshot.certifications.length,
         };
         for (const list of LISTS) {
           const written = (await ref.collection(list).count().get()).data().count;

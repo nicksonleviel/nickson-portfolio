@@ -37,7 +37,8 @@ export function LanguageList({
           <motion.span
             aria-hidden
             className="flex shrink-0 gap-1"
-            initial={still ? false : "empty"}
+            // The same start on the server and in the browser. Less motion means it fills at once.
+            initial="empty"
             whileInView="full"
             viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           >
@@ -47,7 +48,7 @@ export function LanguageList({
                   <motion.span
                     className="block size-full origin-bottom rounded-full bg-accent"
                     variants={{ empty: { scaleY: 0 }, full: { scaleY: 1 } }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: row * 0.06 + i * 0.07 }}
+                    transition={still ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: row * 0.06 + i * 0.07 }}
                   />
                 )}
               </span>

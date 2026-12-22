@@ -6,6 +6,7 @@ import { getT } from "@/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { AvailabilityNote, ContactMethods, hasContactMethods } from "../contact-methods";
+import { CertificationsSection } from "../certifications";
 import { Hero } from "../hero";
 import { PageTransition } from "../page-transition";
 import { ProjectCard, type ProjectCardData } from "../project-card";
@@ -89,6 +90,8 @@ export function HomeView({
           <Timeline items={education} label={t("education")} />
         </Section>
       )}
+
+      <CertificationsSection content={content} locale={locale} homeOnly />
 
       {aboutText && (
         <Section headingId="about-heading" eyebrow={t("about")} title={t("aboutTitle")}>

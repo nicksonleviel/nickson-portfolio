@@ -188,11 +188,26 @@ The sample site uses green. Your live site keeps its own colours.
 - [ ] **7.12 Indonesian.** Open `/id`.
   **Expect:** the pill and the buttons inside the phone are in Indonesian.
 
-## 8. Automatic tests
+## 8. Gallery, accessibility and uploads
+
+- [ ] **8.1 App Preview.** Open an app project. Swipe or drag the screenshots, use the arrow keys, and open one full screen.
+  **Expect:** one clear screenshot, neighbours dimmed, and nothing gets selected while dragging.
+- [ ] **8.2 Contrast.** Choose the accessibility button in the top bar, then **Increased**. Reload.
+  **Expect:** stronger text and borders, remembered after the reload, in dark and light.
+- [ ] **8.3 Read aloud (key).** Choose **Read This Page**, then pause, skip and stop.
+  **Expect:** you hear the page in order and the part being read is marked.
+- [ ] **8.4 Upload where you need it.** In the admin, use **Upload** on a thumbnail or a screenshot list.
+  **Expect:** the image is added there and also appears in the Media library.
+- [ ] **8.5 Certifications.** Add one with a picture and publish.
+  **Expect:** you must confirm you checked the picture, and it shows on About.
+- [ ] **8.6 Keyboard only.** Put the mouse away and go through a page with Tab, Enter and Escape.
+  **Expect:** you can always see where you are and reach everything.
+
+## 9. Automatic tests
 
 Stop the sample site, close its terminal and open a new one. Run these one at a time.
 
-- [ ] **8.1** Types and code style. **Expect:** no errors.
+- [ ] **9.1** Types and code style. **Expect:** no errors.
 
   ```powershell
   npm run typecheck
@@ -202,25 +217,25 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run lint
   ```
 
-- [ ] **8.2** Unit tests. **Expect:** 186 passed.
+- [ ] **9.2** Unit tests. **Expect:** 259 passed.
 
   ```powershell
   npm test
   ```
 
-- [ ] **8.3** Publishing tests. These need Java. **Expect:** 20 passed.
+- [ ] **9.3** Publishing tests. These need Java. **Expect:** 20 passed.
 
   ```powershell
   npm run test:firestore
   ```
 
-- [ ] **8.4** Browser tests. **Expect:** 19 passed.
+- [ ] **9.4** Browser tests. **Expect:** 38 passed.
 
   ```powershell
   npm run test:e2e
   ```
 
-- [ ] **8.5** GitHub. After you push, open your repository > **Actions**. **Expect:** both jobs are green.
+- [ ] **9.5** GitHub. After you push, open your repository > **Actions**. **Expect:** both jobs are green.
 
 ---
 

@@ -1,7 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UploadModeProvider } from "@/features/media/upload-mode";
 import { requireAdmin } from "@/lib/auth/admin";
+import { getUploadMode } from "@/lib/cloudinary/config";
 import { isPrototypeMode } from "@/lib/env";
 import { getRepositories } from "@/repositories";
 import { summarizeChanges, validateForPublish } from "@/services/publishing";
@@ -33,7 +35,7 @@ async function Frame({ children }: { children: ReactNode }) {
         activeVersion: published?.version.number ?? null,
       }}
     >
-      {children}
+      <UploadModeProvider mode={getUploadMode()}>{children}</UploadModeProvider>
     </AdminShell>
   );
 }

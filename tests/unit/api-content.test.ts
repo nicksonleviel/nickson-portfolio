@@ -101,9 +101,9 @@ describe("response", () => {
     publish(contentSnapshotSchema.parse(JSON.parse(readFileSync("tests/fixtures/published-content-v2.json", "utf8"))));
     const body = await (await get()).json();
     const keys = (o: object) => Object.keys(o).sort().join(" ");
-    expect(keys(body)).toBe("education experience focuses locale profile projects publishedAt resume skills version");
+    expect(keys(body)).toBe("certifications education experience focuses locale profile projects publishedAt resume skills version");
     expect(keys(body.profile)).toBe("availability bio email intro location name phone portrait social status subtitle title");
-    expect(keys(body.projects[0])).toBe("app category featured focuses id links role sections slug summary technologies thumbnail title type url year");
+    expect(keys(body.projects[0])).toBe("app category featured focuses highlights id links outcomes role sections slug summary technologies thumbnail title type url year");
     expect(keys(body.projects[0].app)).toBe("appStoreUrl demoVideo device icon screenshots testFlightUrl");
     expect(keys(body.projects[0].app.demoVideo)).toBe("alt durationSeconds height posterUrl url width");
     expect(keys(body.projects[0].app.screenshots[0])).toBe("alt height url width");

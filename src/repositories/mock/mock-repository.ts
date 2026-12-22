@@ -1,6 +1,7 @@
 import "server-only";
 import { createFixtureSnapshot } from "@/dev/fixtures";
 import type {
+  Certification,
   ContentSnapshot,
   Education,
   Experience,
@@ -52,9 +53,9 @@ function seed(): Store {
 }
 
 // Versioned key: a hot-reloaded dev server must not keep a store built for an older content shape.
-const g = globalThis as unknown as { __mockStoreV3?: Store };
+const g = globalThis as unknown as { __mockStoreV4?: Store };
 function store(): Store {
-  return (g.__mockStoreV3 ??= seed());
+  return (g.__mockStoreV4 ??= seed());
 }
 
 function upsert<T extends { id: string; order?: number }>(list: T[], item: T): T[] {
@@ -94,6 +95,7 @@ function buildRepository(): Repositories {
       d.experience = sortByOrder(d.experience);
       d.education = sortByOrder(d.education);
       d.skills = sortByOrder(d.skills);
+      d.certifications = sortByOrder(d.certifications);
       return d;
     },
     async saveProfile(profile: Profile) {
@@ -147,6 +149,18 @@ function buildRepository(): Repositories {
     },
     async saveSkills(categories: SkillCategory[]) {
       store().draft.skills = clone(categories).map((c, i) => ({ ...c, order: i }));
+    },
+    async upsertCertification(entry: Certification) {
+      const s = store();
+      s.draft.certifications = upsert(s.draft.certifications, clone(entry));
+    },
+    async deleteCertification(id) {
+      const s = store();
+      s.draft.certifications = s.draft.certifications.filter((c) => c.id !== id);
+    },
+    async reorderCertifications(ids) {
+      const s = store();
+      s.draft.certifications = reorder(s.draft.certifications, ids);
     },
     async discardDraft() {
       const s = store();

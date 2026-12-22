@@ -4,10 +4,12 @@ import { getT } from "@/i18n/messages";
 import type { RouteBase } from "@/lib/i18n/routes";
 import { PageViewBeacon } from "@/features/analytics/page-view-beacon";
 import { MotionLevelProvider } from "@/components/shared/reveal";
+import { BackToTop } from "./back-to-top";
 import { Footer } from "./footer";
 import { Navbar, NavbarView } from "./navbar";
 import { monogram, visibleNav } from "./nav-items";
 import { PointerEffects } from "./pointer-effects";
+import { ReadAloudBar } from "./read-aloud-bar";
 import { FocusTracker } from "./site-link";
 import { SiteIntro } from "./site-intro";
 
@@ -33,6 +35,7 @@ export function PublicShell({
   const { profile, siteConfig } = content;
   const name = profile.fullName.trim() || siteConfig.siteName;
   const appearance = siteConfig.appearance;
+  const a11y = getT(locale, "accessibility");
   const navbar: ComponentProps<typeof Navbar> = {
     locale,
     base,
@@ -53,6 +56,21 @@ export function PublicShell({
       theme: t("theme"),
       themeLight: t("themeLight"),
       themeDark: t("themeDark"),
+      accessibility: {
+        button: a11y("button"),
+        title: a11y("title"),
+        contrast: a11y("contrast"),
+        standard: a11y("standard"),
+        increased: a11y("increased"),
+        contrastHint: a11y("contrastHint"),
+        readAloud: a11y("readAloud"),
+        start: a11y("start"),
+        stop: a11y("stop"),
+        readHint: a11y("readHint"),
+        roleButton: a11y("roleButton"),
+        roleLink: a11y("roleLink"),
+        selected: a11y("selected"),
+      },
     },
   };
 
@@ -63,6 +81,7 @@ export function PublicShell({
         <div aria-hidden className="bg-technical bg-technical-grid" />
         <div aria-hidden className="bg-technical bg-technical-grain !h-full" />
         {appearance.motion !== "off" && <PointerEffects />}
+        {appearance.motion !== "off" && <div aria-hidden className="scroll-progress" />}
 
         <a
           href="#content"
@@ -91,6 +110,15 @@ export function PublicShell({
         </main>
 
         <Footer content={content} locale={locale} base={base} year={year} />
+
+        <BackToTop label={t("toTop")} />
+
+        {/* usePathname() again, for stopping the reading on a page change. */}
+        <Suspense fallback={null}>
+          <ReadAloudBar
+            labels={{ player: a11y("player"), pause: a11y("pause"), resume: a11y("resume"), stop: a11y("stop"), previous: a11y("previous"), next: a11y("next"), speed: a11y("speed") }}
+          />
+        </Suspense>
       </div>
     </MotionLevelProvider>
   );

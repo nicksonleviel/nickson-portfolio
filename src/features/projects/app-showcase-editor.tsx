@@ -6,6 +6,7 @@ import type { MediaAsset } from "@/repositories/types";
 import { thumbUrl } from "@/lib/cloudinary/urls";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
+import { AltTextButton } from "@/components/admin/alt-text-button";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { SortableList } from "@/components/admin/sortable-list";
 import { Panel } from "@/components/admin/ui";
@@ -59,11 +60,12 @@ export function AppShowcaseEditor({
         <MediaPicker assets={media} label="Choose icon" compact value={value.icon} onChange={(icon) => set({ icon })} />
       </Panel>
 
-      <Panel title="Screenshots" description="Plain screenshots, without a device around them. The site draws the frame. Upload them in the media library first.">
-        <Field label="Device frame" htmlFor="app-device" className="max-w-xs">
+      <Panel title="Screenshots" description="Plain screenshots, without a device around them. The site draws the device or browser frame. Upload several at once, or drop them on the picker.">
+        <Field label="Show as" htmlFor="app-device" hint="Website draws a browser window, for wide screenshots." className="max-w-xs">
           <Select id="app-device" value={value.device} onChange={(e) => set({ device: e.target.value as AppDevice })}>
             <option value="iphone">iPhone</option>
             <option value="ipad">iPad</option>
+            <option value="website">Website</option>
           </Select>
         </Field>
         {value.screenshots.length > 0 && (
@@ -78,8 +80,13 @@ export function AppShowcaseEditor({
                 <img src={thumbUrl(shot.url, shot.type)} alt="" className="size-14 shrink-0 rounded-sm object-cover" />
                 <p className="min-w-0 flex-1 truncate text-sm">
                   {media.find((a) => a.ref.id === shot.id)?.name ?? "Screenshot"}
-                  <span className="block truncate text-xs text-muted">{shot.alt.en || "No alt text. Add it in the media library before choosing the image."}</span>
+                  <span className="block truncate text-xs text-muted">{shot.alt.en || "No description yet."}</span>
                 </p>
+                <AltTextButton
+                  media={shot}
+                  name={`screenshot ${value.screenshots.indexOf(shot) + 1}`}
+                  onChange={(next) => set({ screenshots: value.screenshots.map((s) => (s.id === next.id ? next : s)) })}
+                />
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -93,11 +100,19 @@ export function AppShowcaseEditor({
           />
         )}
         {value.screenshots.length < MAX_SCREENSHOTS && (
-          <MediaPicker assets={unused} value={null} label="Add screenshot" compact onChange={(m) => m && set({ screenshots: [...value.screenshots, m] })} />
+          <MediaPicker
+            assets={unused}
+            value={null}
+            label="Add screenshot"
+            compact
+            max={MAX_SCREENSHOTS - value.screenshots.length}
+            onAdd={(added) => set({ screenshots: [...value.screenshots, ...added].slice(0, MAX_SCREENSHOTS) })}
+            onChange={(m) => m && set({ screenshots: [...value.screenshots, m] })}
+          />
         )}
       </Panel>
 
-      <Panel title="Demo video" description="A short screen recording. Upload it in the media library first.">
+      <Panel title="Demo video" description="A short screen recording.">
         <MediaPicker assets={media} kind="video" label="Choose video" value={value.demoVideo} onChange={(demoVideo) => set({ demoVideo })} />
       </Panel>
     </div>

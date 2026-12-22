@@ -24,7 +24,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
             <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono font-medium text-[0.8125rem] uppercase tracking-wider text-muted">
               <span>{block.language || "code"}</span>
             </div>
-            <pre className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">
+            <pre tabIndex={0} className="scroll-thin overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-foreground">
               <code>{block.code}</code>
             </pre>
           </div>
@@ -131,8 +131,11 @@ export function visibleSections(sections: Section[], locale: Locale): Section[] 
 }
 
 export function sectionTitle(section: Section, locale: Locale): string {
-  if (hasText(section.title)) return loc(section.title, locale);
-  return getT(locale, "projects")(`sections.${section.kind}`);
+  const standard = getT(locale, "projects")(`sections.${section.kind}`);
+  if (!hasText(section.title)) return standard;
+  const title = loc(section.title, locale);
+  // New sections are saved with the standard title. An older save may spell it in another case.
+  return title.toLowerCase() === standard.toLowerCase() ? standard : title;
 }
 
 export function CaseStudyBody({ sections, locale }: { sections: Section[]; locale: Locale }) {
