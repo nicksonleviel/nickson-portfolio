@@ -31,3 +31,19 @@ export function mediaUsage(
     inHistory: history.some((s) => collectMediaIds(s).has(id)),
   };
 }
+
+/** Where a media id appears in a snapshot, in words for the admin: "Profile", "Project: NIOT". */
+export function mediaPlaces(id: string, snapshot: ContentSnapshot): string[] {
+  const has = (node: unknown) => collectMediaIds({ profile: node } as unknown as ContentSnapshot).has(id);
+  const name = (text: { en?: string } | undefined, fallback: string) => text?.en?.trim() || fallback;
+  const places: string[] = [];
+  if (has(snapshot.profile)) places.push("Profile");
+  const { seo, resume, resumeId, ...rest } = snapshot.siteConfig;
+  if (has(seo)) places.push("SEO share image");
+  if (has([resume, resumeId, rest])) places.push("Site settings");
+  for (const p of snapshot.projects) if (has(p)) places.push(`Project: ${name(p.title, p.slug)}`);
+  for (const c of snapshot.certifications) if (has(c)) places.push(`Certification: ${name(c.title, c.issuer)}`);
+  for (const e of snapshot.experience) if (has(e)) places.push(`Experience: ${e.organization || "untitled"}`);
+  for (const e of snapshot.education) if (has(e)) places.push(`Education: ${e.institution || "untitled"}`);
+  return places;
+}

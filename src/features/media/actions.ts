@@ -6,9 +6,9 @@ import { assertAdminAction } from "@/lib/auth/admin";
 import { destroyResource, fetchResource } from "@/lib/cloudinary/api";
 import { getUploadMode } from "@/lib/cloudinary/config";
 import { UPLOAD_KINDS, type UploadKind } from "@/lib/cloudinary/kinds";
-import { getRepositories } from "@/repositories";
+import { getRepositories, type Repositories } from "@/repositories";
 import { localizedText, type MediaRef, type Resume } from "@/lib/validation/content";
-import { mediaUsage } from "@/services/media";
+import { mediaPlaces, mediaUsage } from "@/services/media";
 import { uid } from "@/lib/utils";
 
 /**
@@ -83,34 +83,77 @@ export async function updateMediaAltAction(input: unknown) {
   );
 }
 
+/** Why one asset was not deleted. "history" can be overridden by confirming. */
+type Refusal = { id: string; name: string; reason: "used" | "history" | "cloudinary" | "missing"; places?: string[] };
+
+/**
+ * Deletes assets that nothing on the draft or live site uses: the Cloudinary file first, then the
+ * library record. Cloudinary goes first so a failed delete leaves the entry in the library to try
+ * again, instead of a file nobody can see or remove. A file already gone from Cloudinary counts as deleted.
+ */
+async function deleteAssets(repo: Repositories, ids: string[], confirmHistory: boolean) {
+  const [draft, published, versions, media] = await Promise.all([repo.getDraft(), repo.getPublished(), repo.listVersions(), repo.listMedia()]);
+  const history = (await Promise.all(versions.map((v) => repo.getVersion(v.id))))
+    .filter((v): v is NonNullable<typeof v> => !!v)
+    .map((v) => v.content);
+  const cloudinary = getUploadMode() === "cloudinary";
+  const deleted: string[] = [];
+  const refused: Refusal[] = [];
+
+  for (const id of ids) {
+    const asset = media.find((m) => m.id === id);
+    if (!asset) {
+      refused.push({ id, name: id, reason: "missing" });
+      continue;
+    }
+    const use = mediaUsage(id, draft, published?.content ?? null, history);
+    if (use.inDraft || use.inPublished) {
+      const places = [...new Set([...mediaPlaces(id, draft), ...(published ? mediaPlaces(id, published.content) : [])])];
+      refused.push({ id, name: asset.name, reason: "used", places });
+      continue;
+    }
+    if (use.inHistory && !confirmHistory) {
+      refused.push({ id, name: asset.name, reason: "history" });
+      continue;
+    }
+    if (cloudinary && asset.ref.publicId && (asset.ref.type === "image" || asset.ref.type === "video")) {
+      try {
+        await destroyResource(asset.ref.type, asset.ref.publicId);
+      } catch {
+        console.error("[media] Cloudinary delete failed for", id);
+        refused.push({ id, name: asset.name, reason: "cloudinary" });
+        continue;
+      }
+    }
+    await repo.deleteMedia(id);
+    deleted.push(id);
+  }
+  return { deleted, refused };
+}
+
+function refusalMessage(r: Refusal): string {
+  if (r.reason === "used") return `"${r.name}" is still used${r.places?.length ? ` in ${r.places.join(", ")}` : ""}. Remove it there first.`;
+  if (r.reason === "cloudinary") return `Cloudinary could not delete "${r.name}". It is still in the library, so you can try again.`;
+  if (r.reason === "missing") return "That asset no longer exists.";
+  return `"${r.name}" is used by older published versions. Confirm to delete it anyway.`;
+}
+
 export async function deleteMediaAction(input: unknown) {
+  return runAdminAction(z.object({ id: z.string().min(1), confirmHistory: z.boolean().default(false) }), input, async ({ id, confirmHistory }, repo) => {
+    const { refused } = await deleteAssets(repo, [id], confirmHistory);
+    const r = refused[0];
+    if (r) throw new ActionError(refusalMessage(r), r.reason === "history" ? { confirmHistory: "required" } : undefined);
+  });
+}
+
+/** Deletes several assets at once. Assets that cannot go are skipped and reported; the rest are deleted. */
+export async function deleteManyMediaAction(input: unknown) {
   return runAdminAction(
-    z.object({ id: z.string().min(1), confirmHistory: z.boolean().default(false) }),
+    z.object({ ids: z.array(z.string().min(1)).min(1).max(200), confirmHistory: z.boolean().default(false) }),
     input,
-    async ({ id, confirmHistory }, repo) => {
-      const [draft, published, versions] = await Promise.all([repo.getDraft(), repo.getPublished(), repo.listVersions()]);
-      const history = (await Promise.all(versions.map((v) => repo.getVersion(v.id))))
-        .filter((v): v is NonNullable<typeof v> => !!v)
-        .map((v) => v.content);
-      const use = mediaUsage(id, draft, published?.content ?? null, history);
-      if (use.inDraft || use.inPublished) {
-        throw new ActionError(
-          use.inPublished
-            ? "This asset is used by published content. Remove it from your content and publish first."
-            : "This asset is used by draft content. Remove it from the draft first.",
-        );
-      }
-      if (use.inHistory && !confirmHistory) {
-        throw new ActionError("This image is used by older published versions. Confirm to delete it anyway.", {
-          confirmHistory: "required",
-        });
-      }
-      const asset = (await repo.listMedia()).find((m) => m.id === id);
-      await repo.deleteMedia(id);
-      // The database record goes first. A failed Cloudinary delete then leaves only a harmless orphan file.
-      if (asset?.ref.publicId && (asset.ref.type === "image" || asset.ref.type === "video") && getUploadMode() === "cloudinary") {
-        await destroyResource(asset.ref.type, asset.ref.publicId).catch(() => console.error("[media] Cloudinary delete failed for", id));
-      }
+    async ({ ids, confirmHistory }, repo) => {
+      const { deleted, refused } = await deleteAssets(repo, [...new Set(ids)], confirmHistory);
+      return { deleted, refused: refused.map((r) => ({ id: r.id, reason: r.reason, message: refusalMessage(r) })) };
     },
   );
 }
