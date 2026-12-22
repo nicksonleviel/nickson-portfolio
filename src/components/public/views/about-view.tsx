@@ -16,14 +16,11 @@ import { SkillsGrid } from "../skills-grid";
 import { languageItems } from "@/lib/i18n/languages";
 import { educationItems, experienceItems, Timeline } from "../timeline";
 import { SiteLink } from "../site-link";
-/** A plain frame the shape of the photo itself, so all of it shows. At most 34rem tall. */
-function PortraitFrame({ portrait, locale }: { portrait: MediaRef; locale: Locale }) {
-  const ratio = (portrait.width ?? 4) / (portrait.height ?? 5);
+/** The photo cropped to a circle, with nothing around it. */
+function PortraitCircle({ portrait, locale }: { portrait: MediaRef; locale: Locale }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-2" style={{ width: `min(100%, calc(34rem * ${ratio}))` }}>
-      <div className="overflow-hidden rounded-lg" style={{ aspectRatio: ratio }}>
-        <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 1024px) 560px, 92vw" />
-      </div>
+    <div className="aspect-square w-full max-w-[20rem] overflow-hidden rounded-full border border-[var(--glass-border)] bg-surface sm:max-w-[28rem]">
+      <MediaImage media={portrait} locale={locale} priority sizes="(min-width: 640px) 448px, 320px" className="object-[50%_20%]" />
     </div>
   );
 }
@@ -83,7 +80,7 @@ export function AboutView({ content, locale, base }: { content: ContentSnapshot;
         </div>
         {portrait ? (
           <Reveal immediate delay={0.1} className="flex items-center justify-center">
-            <PortraitFrame portrait={portrait} locale={locale} />
+            <PortraitCircle portrait={portrait} locale={locale} />
           </Reveal>
         ) : (
           showVisual && (
