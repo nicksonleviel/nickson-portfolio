@@ -5,6 +5,7 @@ import { hasText, loc } from "@/lib/i18n/localize";
 import { categoryName } from "@/lib/i18n/categories";
 import { buildHref, type RouteBase } from "@/lib/i18n/routes";
 import { getT } from "@/i18n/messages";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { MediaImage, MediaPlaceholder } from "@/components/shared/media-image";
 import { Reveal } from "@/components/shared/reveal";
@@ -31,6 +32,7 @@ export function ProjectView({
   const sections = visibleSections(project.sections, locale);
   const category = categoryName(content.siteConfig.categories, project.category, locale);
   const eyebrow = [category, project.year].filter(Boolean).join(" \u2022 ");
+  const showThumb = !!project.thumbnail || !hasShowcaseMedia(project.app);
 
   return (
     <PageTransition>
@@ -46,14 +48,31 @@ export function ProjectView({
               {t("back")}
             </SiteLink>
 
-            <Reveal immediate>
-              <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
-              <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4vw+1rem,3.75rem)] font-medium leading-[1.05] tracking-[-0.035em] text-balance">
-                {loc(project.title, locale)}
-              </h1>
-              <p className="prose-measure mt-5 text-base leading-relaxed text-muted sm:text-[1.0625rem]">{loc(project.summary, locale)}</p>
-              <StoreLinks app={project.app} locale={locale} />
-            </Reveal>
+            <div className={cn("grid gap-8", showThumb && "lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12")}>
+              <Reveal immediate>
+                <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
+                <h1 className="max-w-4xl font-display text-[clamp(2.25rem,4vw+1rem,3.75rem)] font-medium leading-[1.05] tracking-[-0.035em] text-balance">
+                  {loc(project.title, locale)}
+                </h1>
+                <p className="prose-measure mt-5 text-base leading-relaxed text-muted sm:text-[1.0625rem]">{loc(project.summary, locale)}</p>
+                <StoreLinks app={project.app} locale={locale} />
+              </Reveal>
+              {/* A modest picture beside the title, so the page opens on the text, not a banner.
+                  With screenshots to show, a missing thumbnail needs no placeholder. */}
+              {showThumb && (
+                <Reveal immediate delay={0.08} className="w-full max-w-md lg:max-w-none">
+                  <ProjectImageTransition projectId={project.id}>
+                    <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface">
+                      {project.thumbnail ? (
+                        <MediaImage media={project.thumbnail} locale={locale} priority sizes="(min-width: 1024px) 352px, (min-width: 640px) 448px, 100vw" />
+                      ) : (
+                        <MediaPlaceholder />
+                      )}
+                    </div>
+                  </ProjectImageTransition>
+                </Reveal>
+              )}
+            </div>
 
             <div className="mt-8 flex flex-col gap-5 rounded-xl bg-[var(--glass-fill)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <dl className="flex flex-wrap gap-x-10 gap-y-4">
@@ -103,21 +122,6 @@ export function ProjectView({
             </div>
           </div>
         </header>
-
-        {/* With screenshots to show, a missing thumbnail needs no placeholder. */}
-        {(project.thumbnail || !hasShowcaseMedia(project.app)) && (
-          <div className="container-page">
-            <ProjectImageTransition projectId={project.id}>
-              <div className="aspect-[16/8] overflow-hidden rounded-xl border border-border bg-surface">
-                {project.thumbnail ? (
-                  <MediaImage media={project.thumbnail} locale={locale} priority sizes="(min-width: 1280px) 1216px, 100vw" />
-                ) : (
-                  <MediaPlaceholder />
-                )}
-              </div>
-            </ProjectImageTransition>
-          </div>
-        )}
 
         <AppShowcaseSection app={project.app} locale={locale} />
 
