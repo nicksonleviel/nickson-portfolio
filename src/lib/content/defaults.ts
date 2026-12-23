@@ -43,7 +43,7 @@ export function emptyProfile(): Profile {
     availability: { enabled: false, text: emptyText() },
     contactCta: { heading: emptyText(), body: emptyText() },
     social: [],
-    contact: { email: "", phone: "", location: emptyText() },
+    contact: { email: "", phone: "", location: emptyText(), wechat: "" },
     languages: [],
   };
 }

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig, type Transition } from "motion/react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Contrast, Copy, Layers, Mail, MousePointerClick, Phone, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Contrast, Copy, Layers, Mail, MessageCircle, MousePointerClick, UserRound, X } from "lucide-react";
+import { whatsappUrl } from "@/lib/contact";
 import type { AppDevice, Appearance, Locale, MediaRef } from "@/lib/validation/content";
 import { NewTab } from "@/components/shared/new-tab";
 import { MediaImage } from "@/components/shared/media-image";
@@ -342,18 +343,20 @@ export function HeroPhone({ locale, name, title, portrait, projects, stack, cont
                   {openId === "contact" && (
                     <AppPage title={labels.contact}>
                       {[
-                        { value: contact.email, href: `mailto:${contact.email}`, icon: Mail, action: labels.writeEmail, copy: labels.copyEmail, done: labels.copied },
-                        { value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: Phone, action: labels.call, copy: labels.copyPhone, done: labels.phoneCopied },
+                        { value: contact.email, href: `mailto:${contact.email}`, icon: Mail, action: labels.writeEmail, copy: labels.copyEmail, done: labels.copied, external: false },
+                        // The number opens a WhatsApp chat, not a call.
+                        { value: contact.phone, href: whatsappUrl(contact.phone), icon: MessageCircle, action: labels.call, copy: labels.copyPhone, done: labels.phoneCopied, external: true },
                       ]
-                        .filter((c) => c.value)
+                        .filter((c) => c.value && c.href)
                         .map((c) => (
                           <div key={c.action} className="mb-3 rounded-lg bg-surface p-3.5">
                             <p className="break-words text-[0.8125rem] font-medium">{c.value}</p>
                             <div className="mt-3 grid gap-2">
                               <Button asChild size="sm" className="rounded-full">
-                                <a href={c.href}>
+                                <a href={c.href} {...(c.external && { target: "_blank", rel: "noopener noreferrer" })}>
                                   <c.icon aria-hidden />
                                   {c.action}
+                                  {c.external && <NewTab locale={locale} />}
                                 </a>
                               </Button>
                               <Button size="sm" variant="subtle" className="rounded-full bg-elevated" onClick={() => copy(c.value, c.done)}>

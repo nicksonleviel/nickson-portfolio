@@ -94,7 +94,7 @@ export function createFixtureSnapshot(): ContentSnapshot {
         { id: "s1", kind: "github", label: "GitHub", url: "https://github.com/" },
         { id: "s2", kind: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/" },
       ],
-      contact: { email: "hello@example.com", phone: "+62 800 0000 0000", location: lt("") },
+      contact: { email: "hello@example.com", phone: "+62 800 0000 0000", location: lt(""), wechat: "sampledev" },
       languages: [
         { id: "lang-id", name: lt("Indonesian", "Bahasa Indonesia"), level: "native" },
         { id: "lang-en", name: lt("English", "Bahasa Inggris"), level: "full-professional" },

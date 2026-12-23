@@ -21,7 +21,11 @@ import { useAdminAction } from "@/components/admin/use-admin-action";
 import { saveProfileAction } from "./actions";
 
 /** The stored schema fills in missing languages for old content. The form always has them (they are edited on the Skills page). */
-const formSchema = profileSchema.extend({ languages: z.array(languageSkillSchema).max(20) });
+// The stored schema fills in fields added later (languages, the WeChat ID). The form always has them.
+const formSchema = profileSchema.extend({
+  languages: z.array(languageSkillSchema).max(20),
+  contact: profileSchema.shape.contact.extend({ wechat: z.string().trim().max(40).regex(/^[A-Za-z0-9_-]*$/, "Letters, numbers, - and _ only") }),
+});
 
 export function ProfileForm({ initial, media }: { initial: Profile; media: MediaAsset[] }) {
   const form = useForm<Profile>({ resolver: zodResolver(formSchema), defaultValues: initial });
@@ -111,11 +115,19 @@ export function ProfileForm({ initial, media }: { initial: Profile; media: Media
             <Field label="Email" htmlFor="email" error={formState.errors.contact?.email?.message}>
               <Input id="email" type="email" autoComplete="email" {...register("contact.email")} />
             </Field>
-            <Field label="Phone" htmlFor="phone" error={formState.errors.contact?.phone?.message}>
+            <Field
+              label="WhatsApp number"
+              htmlFor="phone"
+              hint="With the country code, such as +62 812 3456 7890. The site links it to a WhatsApp chat."
+              error={formState.errors.contact?.phone?.message}
+            >
               <Input id="phone" type="tel" autoComplete="tel" {...register("contact.phone")} />
             </Field>
+            <Field label="WeChat ID" htmlFor="wechat" hint="Shown with a copy button. WeChat has no web link that opens a chat." error={formState.errors.contact?.wechat?.message}>
+              <Input id="wechat" autoComplete="off" spellCheck={false} {...register("contact.wechat")} />
+            </Field>
           </div>
-          <LocalizedField form={form} name="contact.location" label="Location" />
+          <LocalizedField form={form} name="contact.location" label="Location" hint="Not shown in the Contact section. Still used in the JSON API." />
         </FormSection>
 
         <FormSection title="Social links" description="Only http(s) links are accepted.">

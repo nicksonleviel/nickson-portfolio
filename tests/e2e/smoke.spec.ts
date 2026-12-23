@@ -346,7 +346,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await phone.getByRole("button", { name: "Copy address" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Email copied" })).toHaveCount(1);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@example.com");
-    await expect(phone.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+6280000000000");
+    // The number opens a WhatsApp chat in a new tab, not a call.
+    await expect(phone.getByRole("link", { name: /Message on WhatsApp/ })).toHaveAttribute("href", "https://wa.me/6280000000000");
+    await expect(phone.getByRole("link", { name: /Call/ })).toHaveCount(0);
     await phone.getByRole("button", { name: "Copy number" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Number copied" })).toHaveCount(1);
     await close.click();

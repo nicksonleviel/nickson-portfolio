@@ -1,6 +1,7 @@
-import { ArrowUpRight, AtSign, Briefcase, Camera, GitBranch, Globe, Link2, Mail, MapPin, Phone, Play, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, AtSign, Briefcase, Camera, GitBranch, Globe, Link2, Mail, MessageCircle, MessagesSquare, Play, type LucideIcon } from "lucide-react";
+import { whatsappUrl } from "@/lib/contact";
 import type { Locale, Profile, SocialLink } from "@/lib/validation/content";
-import { hasText, loc } from "@/lib/i18n/localize";
+import { loc } from "@/lib/i18n/localize";
 import { socialName } from "@/lib/i18n/labels";
 import { getT } from "@/i18n/messages";
 import { NewTab } from "@/components/shared/new-tab";
@@ -35,23 +36,26 @@ const SOCIAL_ICONS: Record<SocialLink["kind"], LucideIcon> = {
 };
 
 export function hasContactMethods(profile: Profile): boolean {
-  return !!(profile.contact.email || profile.contact.phone || hasText(profile.contact.location) || profile.social.length);
+  return !!(profile.contact.email || profile.contact.phone || profile.contact.wechat || profile.social.length);
 }
 
 /** Renders only the contact channels that are configured. Never empty links. */
 export function ContactMethods({ profile, locale }: { profile: Profile; locale: Locale }) {
   const t = getT(locale, "contact");
   const { contact, social } = profile;
-  const rows: { key: string; icon: typeof Mail; label: string; value: string; href?: string; copy?: string }[] = [];
+  const rows: { key: string; icon: typeof Mail; label: string; value: string; href?: string; external?: boolean; copy?: string }[] = [];
   if (contact.email) rows.push({ key: "email", icon: Mail, label: t("email"), value: contact.email, href: `mailto:${contact.email}`, copy: t("copyEmail") });
-  if (contact.phone) rows.push({ key: "phone", icon: Phone, label: t("phone"), value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, copy: t("copyPhone") });
-  if (hasText(contact.location)) rows.push({ key: "loc", icon: MapPin, label: t("location"), value: loc(contact.location, locale) });
+  // The phone number is offered as WhatsApp: a chat, not a call.
+  const whatsapp = whatsappUrl(contact.phone);
+  if (contact.phone) rows.push({ key: "whatsapp", icon: MessageCircle, label: t("whatsapp"), value: contact.phone, href: whatsapp || undefined, external: true, copy: t("copyPhone") });
+  // WeChat has no web link that opens a chat, so the ID is there to copy.
+  if (contact.wechat) rows.push({ key: "wechat", icon: MessagesSquare, label: t("wechat"), value: contact.wechat, copy: t("copyWechat") });
 
   if (rows.length === 0 && social.length === 0) return null;
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {rows.map(({ key, icon: Icon, label, value, href, copy }) => {
+      {rows.map(({ key, icon: Icon, label, value, href, external, copy }) => {
         const body = (
           <>
             <Icon className="size-4 text-muted transition-colors duration-[var(--duration-base)] group-hover:text-accent-text" aria-hidden />
@@ -59,16 +63,23 @@ export function ContactMethods({ profile, locale }: { profile: Profile; locale: 
             <span className="mt-1 block break-words text-base text-foreground">{value}</span>
           </>
         );
+        const copyButton = copy && <CopyButton value={value} labels={{ copy, copied: t("copied"), failed: t("copyFailed") }} className="absolute right-4 top-3.5" />;
         return href ? (
           <div key={key} className="lift-card relative rounded-xl">
-            <a href={href} className="group block h-full rounded-xl bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated">
+            <a
+              href={href}
+              {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+              className="group block h-full rounded-xl bg-surface p-6 transition-colors duration-[var(--duration-base)] hover:bg-elevated"
+            >
               {body}
+              {external && <NewTab locale={locale} />}
             </a>
-            {copy && <CopyButton value={value} labels={{ copy, copied: t("copied"), failed: t("copyFailed") }} className="absolute right-4 top-3.5" />}
+            {copyButton}
           </div>
         ) : (
-          <div key={key} className="rounded-xl bg-surface p-6">
+          <div key={key} className="relative rounded-xl bg-surface p-6">
             {body}
+            {copyButton}
           </div>
         );
       })}

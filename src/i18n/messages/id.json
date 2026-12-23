@@ -34,7 +34,7 @@
     "writeEmail": "Tulis Email",
     "copyEmail": "Salin Alamat",
     "copied": "Email Tersalin",
-    "call": "Telepon",
+    "call": "Kirim Pesan WhatsApp",
     "copyPhone": "Salin Nomor",
     "phoneCopied": "Nomor Tersalin",
     "copyFailed": "Gagal Menyalin",
@@ -163,9 +163,12 @@
     "availability": "Ketersediaan",
     "empty": "Detail kontak akan segera ditambahkan.",
     "copyEmail": "Salin Alamat Email",
-    "copyPhone": "Salin Nomor Telepon",
+    "copyPhone": "Salin Nomor WhatsApp",
     "copied": "Tersalin",
-    "copyFailed": "Gagal Menyalin"
+    "copyFailed": "Gagal Menyalin",
+    "whatsapp": "WhatsApp",
+    "wechat": "WeChat",
+    "copyWechat": "Salin ID WeChat"
   },
   "footer": {
     "rights": "Hak cipta dilindungi.",

@@ -183,8 +183,11 @@ export const profileSchema = z.object({
   social: z.array(socialLink).max(12),
   contact: z.object({
     email: z.union([z.literal(""), z.email().max(200)]),
+    /** Also the WhatsApp number: the site links it to a WhatsApp chat. */
     phone: z.string().max(40),
     location: localizedText,
+    /** WeChat ID. Added later: content saved before it has none. */
+    wechat: z.string().trim().max(40).regex(/^[A-Za-z0-9_-]*$/, "Letters, numbers, - and _ only").default(""),
   }),
   /** Shown with the skills. Added later: content saved before it has none. */
   languages: z.array(languageSkillSchema).max(20).default(() => []),

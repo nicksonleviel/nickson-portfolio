@@ -34,7 +34,7 @@
     "writeEmail": "Write an Email",
     "copyEmail": "Copy Address",
     "copied": "Email Copied",
-    "call": "Call",
+    "call": "Message on WhatsApp",
     "copyPhone": "Copy Number",
     "phoneCopied": "Number Copied",
     "copyFailed": "Could Not Copy",
@@ -163,9 +163,12 @@
     "availability": "Availability",
     "empty": "Contact details will be added soon.",
     "copyEmail": "Copy Email Address",
-    "copyPhone": "Copy Phone Number",
+    "copyPhone": "Copy WhatsApp Number",
     "copied": "Copied",
-    "copyFailed": "Could Not Copy"
+    "copyFailed": "Could Not Copy",
+    "whatsapp": "WhatsApp",
+    "wechat": "WeChat",
+    "copyWechat": "Copy WeChat ID"
   },
   "footer": {
     "rights": "All rights reserved.",
