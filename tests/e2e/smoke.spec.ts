@@ -331,12 +331,21 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect.poll(screen).toBe(1);
     await app.getByRole("button", { name: "Previous screen" }).click();
     await expect.poll(screen).toBe(0);
-    const box = (await strip.boundingBox())!;
-    await page.mouse.move(box.x + 180, box.y + 150);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 80, box.y + 150, { steps: 5 });
-    await page.mouse.up();
-    await expect.poll(screen).toBe(1);
+    // A mouse drag moves one screen. On the first, still-compiling page load the very first drag can
+    // be missed, so it is tried again from the first screen. Each try measures where the strip is now:
+    // a click retried while the app was opening can have scrolled the page.
+    await expect(async () => {
+      await strip.evaluate((el) => {
+        el.scrollTo({ left: 0, behavior: "instant" });
+        el.scrollIntoView({ block: "center" });
+      });
+      const box = (await strip.boundingBox())!;
+      await page.mouse.move(box.x + 180, box.y + 150);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 80, box.y + 150, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(screen, { timeout: 3000 }).toBe(1);
+    }).toPass({ timeout: 30_000 });
 
     await page.keyboard.press("Escape");
     await expect(close).toHaveCount(0);

@@ -507,10 +507,22 @@ function ProjectApp({
     drag.current = null;
     const moved = x - e.clientX;
     const step = Math.abs(moved) > 36 ? Math.sign(moved) : 0;
-    goTo(Math.min(Math.max(screen + step, 0), screens.length - 1));
-    // Snapping stays off until the screen has arrived, or it would jump there.
+    const target = Math.min(Math.max(screen + step, 0), screens.length - 1);
+    goTo(target);
+    // Snapping stays off until the screen has really arrived. Turned back on earlier, mid-scroll,
+    // it would pull the screen back to whichever one is nearest at that moment. A slow device can
+    // take well over half a second, so this waits for the position, not for a fixed time.
     const list = e.currentTarget;
-    settle.current = window.setTimeout(() => list.style.removeProperty("scroll-snap-type"), 700);
+    const goal = target * list.clientWidth;
+    const started = performance.now();
+    const restore = () => {
+      if (Math.abs(list.scrollLeft - goal) <= 1 || performance.now() - started > 2500) {
+        list.style.removeProperty("scroll-snap-type");
+        return;
+      }
+      settle.current = window.setTimeout(restore, 50);
+    };
+    settle.current = window.setTimeout(restore, 50);
   };
   const image = full ? null : (thumbnail ?? screens[0] ?? null);
 
