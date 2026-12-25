@@ -921,3 +921,23 @@ img[data-fade][data-loaded] {
 .scrolling-screen:focus-visible .scrolling-screen-thumb {
   opacity: 1;
 }
+
+/* iPad preview grid (preview-grid.tsx): a screenshot rises a little under the pointer or keyboard focus, so it reads as one to open. */
+.preview-lift {
+  transition: translate var(--duration-base) var(--ease-out), filter var(--duration-base) var(--ease-out);
+}
+[data-motion] .preview-lift:hover,
+[data-motion] .preview-lift:focus-within {
+  translate: 0 -4px;
+  filter: drop-shadow(0 14px 22px var(--shadow-color));
+}
+[data-motion="off"] .preview-lift:hover,
+[data-motion="off"] .preview-lift:focus-within {
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-lift:hover,
+  .preview-lift:focus-within {
+    translate: none;
+  }
+}

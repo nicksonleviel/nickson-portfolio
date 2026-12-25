@@ -38,7 +38,7 @@ export function PreviewGrid({ heading, label, slides, labels, locale }: { headin
             const zoomIndex = slide.zoom ? images.indexOf(slide.zoom as MediaRef) : -1;
             return (
               <li key={slide.id} className="@container" style={{ "--w": "100cqw", "--d": 0 } as CSSProperties}>
-                <div className="group relative">
+                <div className="preview-lift group relative">
                   {slide.content}
                   {zoomIndex >= 0 && (
                     <button
