@@ -91,7 +91,9 @@
     "enlarge": "Perbesar Item {number} dari {total}",
     "close": "Tutup",
     "hint": "Seret, geser, atau gunakan tombol panah",
-    "scrollScreen": "{name}. Gulir untuk melihat seluruh layar."
+    "scrollScreen": "{name}. Gulir untuk melihat seluruh layar.",
+    "zoomIn": "Klik untuk memperbesar",
+    "zoomOut": "Klik untuk memperkecil, seret untuk menggeser"
   },
   "projects": {
     "shown": "Proyek ditampilkan: {count}",

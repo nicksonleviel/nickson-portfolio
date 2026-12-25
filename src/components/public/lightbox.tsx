@@ -1,12 +1,13 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { MediaImage } from "@/components/shared/media-image";
+import { Zoomable } from "./zoomable";
 
-export type LightboxLabels = { title: string; close: string; previous: string; next: string };
+export type LightboxLabels = { title: string; close: string; previous: string; next: string; zoomIn?: string; zoomOut?: string };
 
 /**
  * A picture shown as large as the window allows. Escape or a click beside the picture closes it,
@@ -32,6 +33,9 @@ export function Lightbox({
   focusTarget?: () => HTMLElement | null;
 }) {
   const from = useRef<number | null>(null);
+  // While zoomed in, dragging moves around the picture instead of changing it.
+  const [zoomed, setZoomed] = useState(false);
+  const onZoomChange = useCallback((z: boolean) => setZoomed(z), []);
   const opener = useRef<HTMLElement | null>(null);
   const image = index === null ? null : images[index];
   const many = images.length > 1;
@@ -40,13 +44,17 @@ export function Lightbox({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (zoomed && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
     if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
     else return;
     e.preventDefault();
   };
   const onPointerUp = (e: PointerEvent) => {
-    if (from.current === null) return;
+    if (from.current === null || zoomed) {
+      from.current = null;
+      return;
+    }
     const moved = e.clientX - from.current;
     from.current = null;
     if (Math.abs(moved) > 48) step(moved > 0 ? -1 : 1);
@@ -84,7 +92,9 @@ export function Lightbox({
             >
               {/* Sized from the window, not the file: a small picture or an SVG would otherwise open tiny or not at all. */}
               <div style={{ width: `min(92vw, calc(78dvh * ${(image.width ?? 1600) / (image.height ?? 1000)}))`, aspectRatio: `${image.width ?? 1600} / ${image.height ?? 1000}` }}>
-                <MediaImage media={image} locale={locale} sizes="100vw" priority className="rounded-xl object-contain" />
+                <Zoomable onZoomChange={onZoomChange} labels={{ zoomIn: labels.zoomIn ?? "Click to zoom in", zoomOut: labels.zoomOut ?? "Click to zoom out" }}>
+                  <MediaImage media={image} locale={locale} sizes="100vw" priority className="pointer-events-none rounded-xl object-contain" />
+                </Zoomable>
               </div>
             </div>
           )}

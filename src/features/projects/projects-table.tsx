@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Pencil, Search, Star, Trash2 } from "lucide-react";
+import { Copy, Eye, EyeOff, Pencil, Search, Star, Trash2 } from "lucide-react";
 import type { Category, Project } from "@/lib/validation/content";
 import type { EntityState } from "@/services/publishing";
 import { Badge } from "@/components/ui/badge";
@@ -55,15 +55,7 @@ export function ProjectsTable({
       },
       { success: "Order saved to draft" },
     );
-  /** One place up (-1) or down (+1). */
-  const move = (id: string, by: -1 | 1) => {
-    const from = items.findIndex((p) => p.id === id);
-    const to = from + by;
-    if (from < 0 || to < 0 || to >= items.length) return;
-    const next = [...items];
-    [next[from], next[to]] = [next[to], next[from]];
-    reorder(next);
-  };
+
   const shown = filtering
     ? items.filter((p) => `${p.title.en} ${p.title.id} ${p.slug} ${p.technologies.join(" ")}`.toLowerCase().includes(query.toLowerCase()))
     : items;
@@ -91,7 +83,9 @@ export function ProjectsTable({
         <>
           {!filtering && (
             <p className="mb-3 text-xs text-muted">
-              Drag the handle, or use the up and down arrows, to change the order. The public gallery and the homepage follow it after you publish.
+              {kind === "project"
+                ? "Drag the handle to change the order. Side projects are listed here too, so you can place them anywhere among your projects. The public gallery and the homepage follow this order after you publish."
+                : "Drag the handle to change the order of your side projects among themselves. To place them among your projects, use the Projects page."}
             </p>
           )}
           <SortableList
@@ -111,6 +105,7 @@ export function ProjectsTable({
                       {p.title.en || "Untitled project"}
                     </Link>
                     <StatusBadge project={p} state={states[p.id] ?? "unchanged"} />
+                    {kind === "project" && p.type === "side" && <Badge>Side project</Badge>}
                   </div>
                   <p className="mt-0.5 truncate font-mono text-xs text-muted">
                     /{p.slug} / {categoryLabel(p.category)}
@@ -119,16 +114,6 @@ export function ProjectsTable({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-0.5">
-                  {!filtering && (
-                    <>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.title.en || "project"} up`} disabled={pending || items[0]?.id === p.id} onClick={() => move(p.id, -1)}>
-                        <ArrowUp />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.title.en || "project"} down`} disabled={pending || items.at(-1)?.id === p.id} onClick={() => move(p.id, 1)}>
-                        <ArrowDown />
-                      </Button>
-                    </>
-                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"

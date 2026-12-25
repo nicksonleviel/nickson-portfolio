@@ -12,7 +12,7 @@ const fill = (template: string, n: number, total: number) => template.replace("{
 /**
  * Every screenshot on show at once, all sharp, side by side: one column on a phone, two on a
  * tablet, then three, or four on a wide screen when there are four or more. For iPad apps,
- * whose wide screens are easy to compare next to each other. Any screenshot opens enlarged.
+ * whose wide screens are easy to compare next to each other. Any screenshot opens enlarged, and can be zoomed into there.
  *
  * Each cell is a size container, so the device inside it (which sizes its border and corners
  * from --w) is exactly as wide as its column.
@@ -30,7 +30,7 @@ export function PreviewGrid({
   slides: Slide[];
   labels: CarouselLabels;
   locale: Locale;
-  /** "tablet": up to four per row (iPad). "wide": up to two, for browser windows, which need the room to be readable. */
+  /** "tablet": up to four per row (iPad). "wide": every browser window in one row, opened large to read. */
   columns?: "tablet" | "wide";
 }) {
   const [zoomed, setZoomed] = useState<number | null>(null);
@@ -49,8 +49,9 @@ export function PreviewGrid({
           aria-label={label}
           className={cn(
             "mt-6 grid items-start gap-x-5 gap-y-8",
-            columns === "wide" ? total > 1 && "md:grid-cols-2" : ["sm:grid-cols-2", total >= 3 && "lg:grid-cols-3", wide && "xl:grid-cols-4"],
+            columns === "wide" ? total > 1 && "md:[grid-template-columns:repeat(var(--count),minmax(0,1fr))]" : ["sm:grid-cols-2", total >= 3 && "lg:grid-cols-3", wide && "xl:grid-cols-4"],
           )}
+          style={{ "--count": total } as CSSProperties}
         >
           {slides.map((slide, i) => {
             const zoomIndex = slide.zoom ? images.indexOf(slide.zoom as MediaRef) : -1;
@@ -96,7 +97,7 @@ export function PreviewGrid({
         locale={locale}
         // Back to the picture last shown, so reading carries on from there.
         focusTarget={() => list.current?.children[returnTo.current]?.querySelector("button") ?? list.current}
-        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next }}
+        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoomIn: labels.zoomIn, zoomOut: labels.zoomOut }}
       />
     </>
   );

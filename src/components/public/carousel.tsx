@@ -21,6 +21,8 @@ export type Slide = {
 };
 
 export type CarouselLabels = {
+  zoomIn?: string;
+  zoomOut?: string;
   previous: string;
   next: string;
   /** With {number} and {total}. */
@@ -330,7 +332,7 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
         locale={locale}
         // Back to the button of the picture last shown, so reading carries on from there.
         focusTarget={() => list.current?.children[returnTo.current]?.querySelector("button") ?? list.current}
-        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next }}
+        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoomIn: labels.zoomIn, zoomOut: labels.zoomOut }}
       />
     </>
   );

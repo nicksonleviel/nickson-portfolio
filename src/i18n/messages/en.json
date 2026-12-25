@@ -91,7 +91,9 @@
     "enlarge": "Enlarge Item {number} of {total}",
     "close": "Close",
     "hint": "Drag, swipe or use the arrow keys",
-    "scrollScreen": "{name}. Scroll to see the whole screen."
+    "scrollScreen": "{name}. Scroll to see the whole screen.",
+    "zoomIn": "Click to zoom in",
+    "zoomOut": "Click to zoom out, drag to move around"
   },
   "projects": {
     "shown": "Projects shown: {count}",

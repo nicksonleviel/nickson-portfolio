@@ -29,7 +29,8 @@ export default async function ProjectsPage() {
       />
       <ProjectsTable
         kind="project"
-        projects={draft.projects.filter((p) => p.type === "project")}
+        // Every project, side projects too, in the order the site shows them: so they can be placed among each other.
+        projects={[...draft.projects].sort((a, b) => a.order - b.order)}
         states={changes.projects}
         categories={categories}
       />
