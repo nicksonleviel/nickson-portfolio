@@ -36,6 +36,8 @@ export function ProjectView({
   const t = getT(locale, "projects");
   const sections = visibleSections(project.sections, locale);
   const category = categoryName(content.siteConfig.categories, project.category, locale);
+  // The project's own heading for its tag list, or "Technologies".
+  const listLabel = loc(project.technologiesLabel, locale).trim() || t("technologies");
   const eyebrow = [category, project.year].filter(Boolean).join(" \u2022 ");
   const links = extraLinks(project);
   // The one after this in gallery order, starting over after the last.
@@ -92,8 +94,8 @@ export function ProjectView({
                 {project.year && <Fact label={t("year")}>{project.year}</Fact>}
               </dl>
               {project.technologies.length > 0 && (
-                <Group label={t("technologies")}>
-                  <ul aria-label={t("technologies")} className="flex flex-wrap gap-2">
+                <Group label={listLabel}>
+                  <ul aria-label={listLabel} className="flex flex-wrap gap-2">
                     {project.technologies.map((tech) => (
                       <li key={tech}>
                         <Badge className="bg-surface text-foreground transition-[translate,border-color] duration-[var(--duration-base)] hover:-translate-y-0.5 hover:border-accent">{tech}</Badge>

@@ -348,6 +348,8 @@ export const projectSchema = z.object({
   type: z.enum(PROJECT_TYPES),
   category: slugSchema,
   technologies: z.array(z.string().min(1).max(40)).max(30),
+  /** Heading over the technologies list, such as "Skills" for a project without code. Empty uses "Technologies". Added later. */
+  technologiesLabel: localizedText.default(() => ({ en: "", id: "" })),
   year: z.number().int().min(1990).max(2100).nullable(),
   title: localizedText,
   summary: localizedText,

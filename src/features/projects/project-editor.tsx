@@ -180,7 +180,14 @@ export function ProjectEditor({
           </Panel>
 
           <Panel title="Presentation">
-            <Field label="Technologies" htmlFor="tech-input" hint="Press Enter to add. The first four show on cards.">
+            <LocalizedInput
+              idPrefix="tech-label"
+              label="List heading"
+              hint="Optional. Such as Skills or Tools for a project without code. Empty shows Technologies."
+              value={project.technologiesLabel}
+              onChange={(technologiesLabel) => patch({ technologiesLabel })}
+            />
+            <Field label={project.technologiesLabel.en.trim() || "Technologies"} htmlFor="tech-input" hint="Press Enter to add. The first four show on cards.">
               <TagInput id="tech-input" value={project.technologies} onChange={(technologies) => patch({ technologies })} />
             </Field>
             <div className="mt-2">
