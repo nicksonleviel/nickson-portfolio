@@ -29,6 +29,9 @@ import { SectionsEditor } from "./sections-editor";
 const scoped = (errors: Record<string, string>, prefix: string) =>
   Object.fromEntries(Object.entries(errors).filter(([k]) => k.startsWith(`${prefix}.`)).map(([k, v]) => [k.slice(prefix.length + 1), v]));
 
+/** Projects saved before the list heading existed have none. */
+const EMPTY_LABEL = { en: "", id: "" };
+
 export function ProjectEditor({
   initial,
   isNew,
@@ -184,10 +187,10 @@ export function ProjectEditor({
               idPrefix="tech-label"
               label="List heading"
               hint="Optional. Such as Skills or Tools for a project without code. Empty shows Technologies."
-              value={project.technologiesLabel}
+              value={project.technologiesLabel ?? EMPTY_LABEL}
               onChange={(technologiesLabel) => patch({ technologiesLabel })}
             />
-            <Field label={project.technologiesLabel.en.trim() || "Technologies"} htmlFor="tech-input" hint="Press Enter to add. The first four show on cards.">
+            <Field label={project.technologiesLabel?.en.trim() || "Technologies"} htmlFor="tech-input" hint="Press Enter to add. The first four show on cards.">
               <TagInput id="tech-input" value={project.technologies} onChange={(technologies) => patch({ technologies })} />
             </Field>
             <div className="mt-2">

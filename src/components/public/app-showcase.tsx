@@ -160,9 +160,10 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
 
   return (
     <section aria-labelledby="app-preview-heading" data-row={row} className="py-10 [--device-h:28rem] sm:py-12 sm:[--device-h:min(34rem,max(26rem,100svh-17rem))] lg:data-[row=true]:[--device-h:min(34rem,max(24rem,100svh-20rem))]">
-      {/* iPad screens are wide: all of them side by side, sharp, at once. Others scroll one by one. */}
-      {device === "ipad" ? (
+      {/* iPad and website screens are wide: all of them side by side, sharp, at once. Phone screens scroll one by one. */}
+      {device === "ipad" || web ? (
         <PreviewGrid
+          columns={web ? "wide" : "tablet"}
           label={title}
           locale={locale}
           slides={slides}

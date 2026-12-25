@@ -17,7 +17,22 @@ const fill = (template: string, n: number, total: number) => template.replace("{
  * Each cell is a size container, so the device inside it (which sizes its border and corners
  * from --w) is exactly as wide as its column.
  */
-export function PreviewGrid({ heading, label, slides, labels, locale }: { heading: ReactNode; label: string; slides: Slide[]; labels: CarouselLabels; locale: Locale }) {
+export function PreviewGrid({
+  heading,
+  label,
+  slides,
+  labels,
+  locale,
+  columns = "tablet",
+}: {
+  heading: ReactNode;
+  label: string;
+  slides: Slide[];
+  labels: CarouselLabels;
+  locale: Locale;
+  /** "tablet": up to four per row (iPad). "wide": up to two, for browser windows, which need the room to be readable. */
+  columns?: "tablet" | "wide";
+}) {
   const [zoomed, setZoomed] = useState<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const returnTo = useRef(0);
@@ -32,7 +47,10 @@ export function PreviewGrid({ heading, label, slides, labels, locale }: { headin
         <ul
           ref={list}
           aria-label={label}
-          className={cn("mt-6 grid items-start gap-x-5 gap-y-8 sm:grid-cols-2", total >= 3 && "lg:grid-cols-3", wide && "xl:grid-cols-4")}
+          className={cn(
+            "mt-6 grid items-start gap-x-5 gap-y-8",
+            columns === "wide" ? total > 1 && "md:grid-cols-2" : ["sm:grid-cols-2", total >= 3 && "lg:grid-cols-3", wide && "xl:grid-cols-4"],
+          )}
         >
           {slides.map((slide, i) => {
             const zoomIndex = slide.zoom ? images.indexOf(slide.zoom as MediaRef) : -1;

@@ -871,8 +871,8 @@ img[data-fade][data-loaded] {
 .scrolling-screen {
   --thumb: 1;
   --at: 0;
-  /* Clear of the rounded corners at the top and bottom of the screen. */
-  --track-inset: calc(var(--w, 16rem) * 0.1);
+  /* Just clear of the rounded corners, so the bar runs nearly the whole height of the screen. */
+  --track-inset: calc(var(--w, 16rem) * 0.045);
   outline-offset: -3px;
 }
 .scrolling-screen-shade,
@@ -895,7 +895,7 @@ img[data-fade][data-loaded] {
 .scrolling-screen-track {
   bottom: var(--track-inset);
   margin-left: auto;
-  margin-right: 4px;
+  margin-right: 3px;
   margin-top: calc(-100cqh + var(--track-inset) * 2);
   width: 4px;
   height: calc(100cqh - var(--track-inset) * 2);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { Copy, Eye, EyeOff, Pencil, Search, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Pencil, Search, Star, Trash2 } from "lucide-react";
 import type { Category, Project } from "@/lib/validation/content";
 import type { EntityState } from "@/services/publishing";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,24 @@ export function ProjectsTable({
   const [items, setOptimistic] = useOptimistic(projects, (_current, next: Project[]) => next);
 
   const filtering = query.trim().length > 0;
+  /** Saves a new order. The list moves at once; the server catches up. */
+  const reorder = (next: Project[]) =>
+    run(
+      async () => {
+        setOptimistic(next);
+        return reorderProjectsAction(next.map((p) => p.id));
+      },
+      { success: "Order saved to draft" },
+    );
+  /** One place up (-1) or down (+1). */
+  const move = (id: string, by: -1 | 1) => {
+    const from = items.findIndex((p) => p.id === id);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= items.length) return;
+    const next = [...items];
+    [next[from], next[to]] = [next[to], next[from]];
+    reorder(next);
+  };
   const shown = filtering
     ? items.filter((p) => `${p.title.en} ${p.title.id} ${p.slug} ${p.technologies.join(" ")}`.toLowerCase().includes(query.toLowerCase()))
     : items;
@@ -71,19 +89,14 @@ export function ProjectsTable({
         <p className="py-10 text-center text-sm text-muted">No {noun}s match &ldquo;{query}&rdquo;.</p>
       ) : (
         <>
-          {!filtering && <p className="mb-3 text-xs text-muted">Drag the handle (or focus it and press Space, then arrow keys) to reorder. Order applies to the public gallery.</p>}
+          {!filtering && (
+            <p className="mb-3 text-xs text-muted">
+              Drag the handle, or use the up and down arrows, to change the order. The public gallery and the homepage follow it after you publish.
+            </p>
+          )}
           <SortableList
             items={shown}
-            onReorder={(next) =>
-              !filtering &&
-              run(
-                async () => {
-                  setOptimistic(next);
-                  return reorderProjectsAction(next.map((p) => p.id));
-                },
-                { success: "Order saved to draft" },
-              )
-            }
+            onReorder={(next) => !filtering && reorder(next)}
             renderRow={(p, handle, { dragging }) => (
               <div
                 className={cn(
@@ -106,6 +119,16 @@ export function ProjectsTable({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-0.5">
+                  {!filtering && (
+                    <>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.title.en || "project"} up`} disabled={pending || items[0]?.id === p.id} onClick={() => move(p.id, -1)}>
+                        <ArrowUp />
+                      </Button>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.title.en || "project"} down`} disabled={pending || items.at(-1)?.id === p.id} onClick={() => move(p.id, 1)}>
+                        <ArrowDown />
+                      </Button>
+                    </>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"

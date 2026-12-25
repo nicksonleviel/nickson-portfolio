@@ -22,6 +22,7 @@ export default async function NewProjectPage({ searchParams }: PageProps<"/admin
     type: side ? "side" : "project",
     category: (side && categories.find((c) => c.id === "side-projects")?.id) || categories[0]?.id || "",
     technologies: [],
+    technologiesLabel: { en: "", id: "" },
     year: null,
     title: empty,
     summary: empty,

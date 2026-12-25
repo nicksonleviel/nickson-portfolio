@@ -37,7 +37,7 @@ export function ProjectView({
   const sections = visibleSections(project.sections, locale);
   const category = categoryName(content.siteConfig.categories, project.category, locale);
   // The project's own heading for its tag list, or "Technologies".
-  const listLabel = loc(project.technologiesLabel, locale).trim() || t("technologies");
+  const listLabel = (project.technologiesLabel ? loc(project.technologiesLabel, locale).trim() : "") || t("technologies");
   const eyebrow = [category, project.year].filter(Boolean).join(" \u2022 ");
   const links = extraLinks(project);
   // The one after this in gallery order, starting over after the last.
