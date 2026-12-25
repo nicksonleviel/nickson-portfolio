@@ -7,6 +7,7 @@ import { videoPoster, videoSrc } from "@/lib/cloudinary/urls";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/shared/media-image";
 import { Carousel, type Slide } from "./carousel";
+import { PreviewGrid } from "./preview-grid";
 import { DEVICES, deviceShape, isLandscape, shapeFor } from "./device-shape";
 import { screenFit } from "./screen-fit";
 import { ScrollingScreen } from "./scrolling-screen";
@@ -159,28 +160,53 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
 
   return (
     <section aria-labelledby="app-preview-heading" data-row={row} className="py-10 [--device-h:28rem] sm:py-12 sm:[--device-h:min(34rem,max(26rem,100svh-17rem))] lg:data-[row=true]:[--device-h:min(34rem,max(24rem,100svh-20rem))]">
-      <Carousel
-        label={title}
-        locale={locale}
-        slides={slides}
-        labels={{
-          previous: t("previous"),
-          next: t("next"),
-          // The numbers are filled in per slide, on the client.
-          goTo: t("goTo", { number: "{number}", total: "{total}" }),
-          enlarge: t("enlarge", { number: "{number}", total: "{total}" }),
-          close: t("close"),
-          hint: t("hint"),
-          position: t("position", { from: "{from}", total: "{total}" }),
-          range: t("range", { from: "{from}", to: "{to}", total: "{total}" }),
-        }}
-        row={row}
-        heading={
-          <h2 id="app-preview-heading" className="heading-lg">
-            {title}
-          </h2>
-        }
-      />
+      {/* iPad screens are wide: all of them side by side, sharp, at once. Others scroll one by one. */}
+      {device === "ipad" ? (
+        <PreviewGrid
+          label={title}
+          locale={locale}
+          slides={slides}
+          labels={{
+            previous: t("previous"),
+            next: t("next"),
+            // The numbers are filled in per slide, on the client.
+            goTo: t("goTo", { number: "{number}", total: "{total}" }),
+            enlarge: t("enlarge", { number: "{number}", total: "{total}" }),
+            close: t("close"),
+            hint: t("hint"),
+            position: t("position", { from: "{from}", total: "{total}" }),
+            range: t("range", { from: "{from}", to: "{to}", total: "{total}" }),
+          }}
+          heading={
+            <h2 id="app-preview-heading" className="heading-lg">
+              {title}
+            </h2>
+          }
+        />
+      ) : (
+        <Carousel
+          label={title}
+          locale={locale}
+          slides={slides}
+          labels={{
+            previous: t("previous"),
+            next: t("next"),
+            // The numbers are filled in per slide, on the client.
+            goTo: t("goTo", { number: "{number}", total: "{total}" }),
+            enlarge: t("enlarge", { number: "{number}", total: "{total}" }),
+            close: t("close"),
+            hint: t("hint"),
+            position: t("position", { from: "{from}", total: "{total}" }),
+            range: t("range", { from: "{from}", to: "{to}", total: "{total}" }),
+          }}
+          row={row}
+          heading={
+            <h2 id="app-preview-heading" className="heading-lg">
+              {title}
+            </h2>
+          }
+        />
+      )}
     </section>
   );
 }
