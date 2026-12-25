@@ -129,7 +129,11 @@ export function createFixtureSnapshot(): ContentSnapshot {
         focuses: ["ios"],
         app: {
           ...emptyAppShowcase(),
-          screenshots: ["#31537a", "#3d6b58", "#7a5531", "#5b4a86", "#7a3f4c"].map((color, i) => sampleScreenshot(i + 1, color)),
+          // The second one has a caption, to show how one looks under its screenshot.
+          screenshots: ["#31537a", "#3d6b58", "#7a5531", "#5b4a86", "#7a3f4c"].map((color, i) => ({
+            ...sampleScreenshot(i + 1, color),
+            caption: i === 1 ? lt("Plans adjust when the day changes.", "Rencana menyesuaikan saat hari berubah.") : lt(""),
+          })),
           appStoreUrl: "https://apps.apple.com/app/sample/id123456789",
           testFlightUrl: "https://testflight.apple.com/join/Sample01",
         },

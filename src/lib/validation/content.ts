@@ -244,12 +244,19 @@ const focusTags = z.array(slugSchema).max(12);
 export const APP_DEVICES = ["iphone", "ipad", "website"] as const;
 export type AppDevice = (typeof APP_DEVICES)[number];
 
+/** An app screenshot: an image, with an optional caption shown under it in the App preview. */
+export const screenshotSchema = mediaRef
+  .extend({ caption: z.object({ en: z.string().max(280), id: z.string().max(280) }).default(() => ({ en: "", id: "" })) })
+  .refine((m) => m.type === "image", "Screenshots must be images");
+export type Screenshot = z.infer<typeof screenshotSchema>;
+
 /** Everything is optional: an empty showcase shows nothing on the project page. */
 export const appShowcaseSchema = z.object({
   device: z.enum(APP_DEVICES),
   // Added later: the default keeps content saved before this field loading.
   icon: mediaRef.refine((m) => m.type === "image", "The icon must be an image").nullable().default(null),
-  screenshots: z.array(mediaRef.refine((m) => m.type === "image", "Screenshots must be images")).max(12),
+  // Each screenshot can have a short caption under it. Optional: added later, so older screenshots have none.
+  screenshots: z.array(screenshotSchema).max(12),
   demoVideo: mediaRef.refine((m) => m.type === "video", "The demo must be a video").nullable(),
   appStoreUrl: z.union([
     z.literal(""),

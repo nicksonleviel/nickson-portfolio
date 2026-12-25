@@ -221,8 +221,9 @@ test("an app project shows its screenshots, store links and Smart App Banner, an
   const preview = page.getByRole("region", { name: "App Preview" });
   await expect(preview.getByRole("img")).toHaveCount(5);
   await expect(preview.getByRole("img", { name: "Screenshot 2 of 5" })).toBeVisible();
-  await preview.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(preview.getByRole("button", { name: "Previous", exact: true })).toHaveAttribute("aria-disabled", "false");
+  await expect(preview.getByRole("button", { name: /^(Next|Previous)$/ })).toHaveCount(0);
+  await preview.locator("ul.carousel").press("ArrowRight");
+  await expect(preview).toContainText(/Showing Items? 2/);
 
   await page.goto("/projects/sample-web-service");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sample Backend Service");

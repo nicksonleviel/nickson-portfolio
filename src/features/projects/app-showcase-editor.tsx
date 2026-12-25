@@ -1,17 +1,20 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import type { AppDevice, AppShowcase } from "@/lib/validation/content";
+import type { AppDevice, AppShowcase, MediaRef, Screenshot } from "@/lib/validation/content";
 import type { MediaAsset } from "@/repositories/types";
 import { thumbUrl } from "@/lib/cloudinary/urls";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { AltTextButton } from "@/components/admin/alt-text-button";
+import { LocalizedInput } from "@/components/admin/localized-field";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { SortableList } from "@/components/admin/sortable-list";
 import { Panel } from "@/components/admin/ui";
 
 const MAX_SCREENSHOTS = 12;
+/** A picked image becomes a screenshot with no caption yet. */
+const asScreenshot = (m: MediaRef): Screenshot => ({ ...m, caption: { en: "", id: "" } });
 
 /** Screenshots, demo video and store links of an app. Every field is optional. */
 export function AppShowcaseEditor({
@@ -78,14 +81,24 @@ export function AppShowcaseEditor({
                 {handle}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={thumbUrl(shot.url, shot.type)} alt="" className="size-14 shrink-0 rounded-sm object-cover" />
-                <p className="min-w-0 flex-1 truncate text-sm">
-                  {media.find((a) => a.ref.id === shot.id)?.name ?? "Screenshot"}
-                  <span className="block truncate text-xs text-muted">{shot.alt.en || "No description yet."}</span>
-                </p>
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="truncate">
+                    {media.find((a) => a.ref.id === shot.id)?.name ?? "Screenshot"}
+                    <span className="block truncate text-xs text-muted">{shot.alt.en || "No description yet."}</span>
+                  </p>
+                  {/* Optional. Left empty, nothing is shown under the screenshot. */}
+                  <LocalizedInput
+                    idPrefix={`caption-${shot.id}`}
+                    label="Caption"
+                    hint="Optional. Shown under the screenshot."
+                    value={shot.caption}
+                    onChange={(caption) => set({ screenshots: value.screenshots.map((s) => (s.id === shot.id ? { ...s, caption } : s)) })}
+                  />
+                </div>
                 <AltTextButton
                   media={shot}
                   name={`screenshot ${value.screenshots.indexOf(shot) + 1}`}
-                  onChange={(next) => set({ screenshots: value.screenshots.map((s) => (s.id === next.id ? next : s)) })}
+                  onChange={(next) => set({ screenshots: value.screenshots.map((s) => (s.id === next.id ? { ...s, ...next } : s)) })}
                 />
                 <Button
                   variant="ghost"
@@ -106,8 +119,8 @@ export function AppShowcaseEditor({
             label="Add screenshot"
             compact
             max={MAX_SCREENSHOTS - value.screenshots.length}
-            onAdd={(added) => set({ screenshots: [...value.screenshots, ...added].slice(0, MAX_SCREENSHOTS) })}
-            onChange={(m) => m && set({ screenshots: [...value.screenshots, m] })}
+            onAdd={(added) => set({ screenshots: [...value.screenshots, ...added.map(asScreenshot)].slice(0, MAX_SCREENSHOTS) })}
+            onChange={(m) => m && set({ screenshots: [...value.screenshots, asScreenshot(m)] })}
           />
         )}
       </Panel>

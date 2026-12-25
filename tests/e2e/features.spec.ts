@@ -66,7 +66,7 @@ test.describe("the gallery on a narrow window", () => {
     const gallery = await openGallery(page);
     const section = page.getByRole("region", { name: "App Preview" });
 
-    await section.getByRole("button", { name: "Next", exact: true }).click();
+    await gallery.press("ArrowRight");
     await atItem(page, 2);
     await section.getByRole("button", { name: "Show Item 4 of 5" }).click();
     await atItem(page, 4);
@@ -103,9 +103,10 @@ test("a laptop shows four phone screens side by side, all sharp", async ({ page 
   // One dot per picture means nothing when four are on show.
   await expect(section.getByRole("button", { name: "Show Item 1 of 5" })).toHaveCount(0);
 
-  await section.getByRole("button", { name: "Next", exact: true }).click();
+  await page.locator("ul.carousel").press("ArrowRight");
   await expect(section).toContainText("Showing Items 2 to 5 of 5");
-  await expect(section.getByRole("button", { name: "Next", exact: true })).toHaveAttribute("aria-disabled", "true");
+  // The visible arrow buttons and the count under the gallery are gone.
+  await expect(section.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
 
   // Any of them opens straight away.
   await section.getByRole("button", { name: "Enlarge Item 3 of 5" }).click();

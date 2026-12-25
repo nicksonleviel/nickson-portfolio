@@ -119,6 +119,8 @@ export function AppShowcaseSection({ app, locale }: { app: AppShowcase; locale: 
       width: widthOf(shot),
       zoom: media,
       scrolls: long,
+      // Only a caption with text is shown. An empty one leaves nothing under the screenshot.
+      caption: loc(shot.caption, locale).trim() || undefined,
       content: frame(
         shot,
         long ? (

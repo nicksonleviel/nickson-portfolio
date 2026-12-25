@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
+import { Expand } from "lucide-react";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
 import { dragTarget, slideDistance } from "./carousel-math";
@@ -16,6 +16,8 @@ export type Slide = {
   zoom?: MediaRef;
   /** The screen scrolls up and down by itself. In the middle, only the enlarge badge opens it, so scrolling reaches the screen. */
   scrolls?: boolean;
+  /** Optional text under the device. Nothing is drawn without it. */
+  caption?: string;
 };
 
 export type CarouselLabels = {
@@ -133,10 +135,8 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
     // "auto" follows the element's CSS scroll-behavior, which respects reduced motion.
     el.scrollTo({ left: inRow ? item.offsetLeft : item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2, behavior: "auto" });
   }, [inRow]);
-  // The arrows move a whole screenful in a row.
+  // The arrow keys move a whole screenful in a row.
   const step = (by: number) => goTo((wanted.current ?? active) + by * (inRow ? view.shown : 1));
-  const atStart = inRow ? view.start : active === 0;
-  const atEnd = inRow ? view.end : active === total - 1;
   const last = Math.min(active + (inRow ? view.shown : 1), total);
   const where = (last - active > 1 ? labels.range : labels.position)
     .replace("{from}", String(active + 1))
@@ -199,8 +199,6 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
   };
 
   const images = slides.flatMap((s) => (s.zoom ? [s.zoom] : []));
-  const button =
-    "press grid size-11 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-fill)] text-foreground hover:border-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-[var(--glass-border)]";
 
   return (
     <>
@@ -219,8 +217,10 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
           onDragStart={(e) => e.preventDefault()}
           // Ends of the row fade out instead of being cut off.
           className={cn(
-            "carousel relative mt-4 flex snap-x snap-mandatory select-none items-center gap-4 overflow-x-auto overscroll-x-contain scroll-smooth rounded-xl py-6 [scrollbar-width:none] motion-reduce:scroll-auto sm:gap-6",
+            "carousel relative mt-4 flex snap-x snap-mandatory select-none gap-4 overflow-x-auto overscroll-x-contain scroll-smooth rounded-xl py-6 [scrollbar-width:none] motion-reduce:scroll-auto sm:gap-6",
             row && "lg:snap-proximity lg:gap-6",
+            // With captions the devices line up at the top, so a long caption does not push its device up.
+            slides.some((s) => s.caption) ? "items-start" : "items-center",
             total > 1 && (dragging ? "cursor-grabbing [&_button]:cursor-grabbing" : "cursor-grab"),
           )}
         >
@@ -269,17 +269,22 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
                     </button>
                   )}
                 </div>
+                {slide.caption && (
+                  // Fades with its screenshot as it moves away from the middle.
+                  <p
+                    className="mx-auto mt-4 max-w-[var(--w)] text-balance text-center text-[0.9375rem] leading-snug text-muted"
+                    style={{ opacity: "calc(1 - min(var(--d), 1) * 0.6)" }}
+                  >
+                    {slide.caption}
+                  </p>
+                )}
               </li>
             );
           })}
         </ul>
 
         {total > 1 && (
-          <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5" data-noread="">
-            {/* aria-disabled keeps keyboard focus on the button when the end is reached. */}
-            <button type="button" className={button} aria-label={labels.previous} aria-disabled={atStart} onClick={() => step(-1)}>
-              <ChevronLeft aria-hidden className="size-5" />
-            </button>
+          <div className="mt-2 flex items-center justify-center" data-noread="">
             {/* One dot per slide makes no sense when several are on show. */}
             <ul className={cn("flex items-center", row && "lg:hidden")}>
               {slides.map((slide, i) => (
@@ -301,23 +306,12 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
                 </li>
               ))}
             </ul>
-            <button type="button" className={button} aria-label={labels.next} aria-disabled={atEnd} onClick={() => step(1)}>
-              <ChevronRight aria-hidden className="size-5" />
-            </button>
           </div>
         )}
+        {/* Not shown: tells screen readers where they are after a move. */}
         {total > 1 && (
-          <p className="mt-2 text-center font-mono text-[0.8125rem] font-medium text-muted" data-noread="">
-            <span aria-hidden className="tabular-nums">
-              {active + 1}
-              {last - active > 1 && `\u2013${last}`} / {total}
-            </span>
-            <span className="sr-only" aria-live="polite">
-              {where}
-            </span>
-            <span aria-hidden className="ml-3 max-sm:hidden">
-              {labels.hint}
-            </span>
+          <p className="sr-only" aria-live="polite" data-noread="">
+            {where}
           </p>
         )}
       </div>
