@@ -93,7 +93,11 @@
     "hint": "Seret, geser, atau gunakan tombol panah",
     "scrollScreen": "{name}. Gulir untuk melihat seluruh layar.",
     "zoomIn": "Klik untuk memperbesar",
-    "zoomOut": "Klik untuk memperkecil, seret untuk menggeser"
+    "zoomOut": "Klik untuk memperbesar lagi, seret untuk menggeser",
+    "zoomInStep": "Perbesar",
+    "zoomOutStep": "Perkecil",
+    "zoomAmount": "Perbesaran",
+    "zoomFit": "Pas"
   },
   "projects": {
     "shown": "Proyek ditampilkan: {count}",

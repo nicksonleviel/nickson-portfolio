@@ -93,7 +93,11 @@
     "hint": "Drag, swipe or use the arrow keys",
     "scrollScreen": "{name}. Scroll to see the whole screen.",
     "zoomIn": "Click to zoom in",
-    "zoomOut": "Click to zoom out, drag to move around"
+    "zoomOut": "Click to zoom in further, drag to move around",
+    "zoomInStep": "Zoom in",
+    "zoomOutStep": "Zoom out",
+    "zoomAmount": "Zoom",
+    "zoomFit": "Fit"
   },
   "projects": {
     "shown": "Projects shown: {count}",

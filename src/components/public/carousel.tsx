@@ -6,6 +6,7 @@ import type { Locale, MediaRef } from "@/lib/validation/content";
 import { cn } from "@/lib/utils";
 import { dragTarget, slideDistance } from "./carousel-math";
 import { Lightbox } from "./lightbox";
+import type { ZoomLabels } from "./zoomable";
 
 export type Slide = {
   id: string;
@@ -21,8 +22,7 @@ export type Slide = {
 };
 
 export type CarouselLabels = {
-  zoomIn?: string;
-  zoomOut?: string;
+  zoom?: Partial<ZoomLabels>;
   previous: string;
   next: string;
   /** With {number} and {total}. */
@@ -332,7 +332,7 @@ export function Carousel({ heading, label, slides, labels, locale, row = false }
         locale={locale}
         // Back to the button of the picture last shown, so reading carries on from there.
         focusTarget={() => list.current?.children[returnTo.current]?.querySelector("button") ?? list.current}
-        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoomIn: labels.zoomIn, zoomOut: labels.zoomOut }}
+        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoom: labels.zoom }}
       />
     </>
   );

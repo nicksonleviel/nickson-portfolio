@@ -105,7 +105,7 @@ export function PreviewGrid({
         locale={locale}
         // Back to the picture last shown, so reading carries on from there.
         focusTarget={() => list.current?.children[returnTo.current]?.querySelector("button") ?? list.current}
-        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoomIn: labels.zoomIn, zoomOut: labels.zoomOut }}
+        labels={{ title: label, close: labels.close, previous: labels.previous, next: labels.next, zoom: labels.zoom }}
       />
     </>
   );

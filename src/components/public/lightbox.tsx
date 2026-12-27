@@ -5,9 +5,12 @@ import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Locale, MediaRef } from "@/lib/validation/content";
 import { MediaImage } from "@/components/shared/media-image";
-import { Zoomable } from "./zoomable";
+import { Zoomable, type ZoomLabels } from "./zoomable";
 
-export type LightboxLabels = { title: string; close: string; previous: string; next: string; zoomIn?: string; zoomOut?: string };
+/** English, for viewers that pass no zoom labels of their own (the certificates). */
+const ZOOM_DEFAULTS: ZoomLabels = { zoomIn: "Click to zoom in", zoomOut: "Click to zoom in further, drag to move around", zoomInStep: "Zoom in", zoomOutStep: "Zoom out", amount: "Zoom", fit: "Fit" };
+
+export type LightboxLabels = { title: string; close: string; previous: string; next: string; zoom?: Partial<ZoomLabels> };
 
 /**
  * A picture shown as large as the window allows. Escape or a click beside the picture closes it,
@@ -94,7 +97,7 @@ export function Lightbox({
               <Zoomable
                 onZoomChange={onZoomChange}
                 onOutsideClick={onClose}
-                labels={{ zoomIn: labels.zoomIn ?? "Click to zoom in", zoomOut: labels.zoomOut ?? "Click to zoom out" }}
+                labels={{ ...ZOOM_DEFAULTS, ...labels.zoom }}
               >
                 <div className="grid size-full place-items-center">
                   {/* Sized from the window, not the file: a small picture or an SVG would otherwise open tiny or not at all. */}
