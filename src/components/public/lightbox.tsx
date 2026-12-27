@@ -85,17 +85,24 @@ export function Lightbox({
           {image && (
             <div
               key={image.id}
-              className="lightbox-image flex min-h-0 touch-pan-y select-none items-center justify-center"
+              // The zoom area is the whole window, so a zoomed picture can grow past its own box to the screen's edges.
+              className="lightbox-image -mx-4 min-h-0 w-screen flex-1 touch-none select-none"
               onPointerDown={(e) => (from.current = e.clientX)}
               onPointerUp={onPointerUp}
               onDragStart={(e) => e.preventDefault()}
             >
-              {/* Sized from the window, not the file: a small picture or an SVG would otherwise open tiny or not at all. */}
-              <div style={{ width: `min(92vw, calc(78dvh * ${(image.width ?? 1600) / (image.height ?? 1000)}))`, aspectRatio: `${image.width ?? 1600} / ${image.height ?? 1000}` }}>
-                <Zoomable onZoomChange={onZoomChange} labels={{ zoomIn: labels.zoomIn ?? "Click to zoom in", zoomOut: labels.zoomOut ?? "Click to zoom out" }}>
-                  <MediaImage media={image} locale={locale} sizes="100vw" priority className="pointer-events-none rounded-xl object-contain" />
-                </Zoomable>
-              </div>
+              <Zoomable
+                onZoomChange={onZoomChange}
+                onOutsideClick={onClose}
+                labels={{ zoomIn: labels.zoomIn ?? "Click to zoom in", zoomOut: labels.zoomOut ?? "Click to zoom out" }}
+              >
+                <div className="grid size-full place-items-center">
+                  {/* Sized from the window, not the file: a small picture or an SVG would otherwise open tiny or not at all. */}
+                  <div data-zoom-fit="" style={{ width: `min(92vw, calc(78dvh * ${(image.width ?? 1600) / (image.height ?? 1000)}))`, aspectRatio: `${image.width ?? 1600} / ${image.height ?? 1000}` }}>
+                    <MediaImage media={image} locale={locale} sizes="100vw" priority className="pointer-events-none rounded-xl object-contain" />
+                  </div>
+                </div>
+              </Zoomable>
             </div>
           )}
           {many && index !== null && (

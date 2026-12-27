@@ -57,7 +57,15 @@ export function PreviewGrid({
             const zoomIndex = slide.zoom ? images.indexOf(slide.zoom as MediaRef) : -1;
             return (
               <li key={slide.id} className="@container" style={{ "--w": "100cqw", "--d": 0 } as CSSProperties}>
-                <div className="preview-lift group relative">
+                <div
+                  className={cn("preview-lift group relative", zoomIndex >= 0 && "cursor-zoom-in")}
+                  // Anywhere on the preview opens it, also on a long capture that scrolls (its button lets scrolling through).
+                  onClick={(e) => {
+                    if (zoomIndex < 0 || (e.target as HTMLElement).closest("button")) return;
+                    returnTo.current = i;
+                    setZoomed(zoomIndex);
+                  }}
+                >
                   {slide.content}
                   {zoomIndex >= 0 && (
                     <button
