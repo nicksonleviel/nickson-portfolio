@@ -24,8 +24,8 @@ export const PRESET_TOKENS: Record<PresetId, Record<ModeId, TokenSet>> = {
   emerald: {
     dark: {
       background: "#070a09",
-      surface: "#0f1312",
-      elevated: "#1c2320",
+      surface: "#161c19",
+      elevated: "#232b27",
       foreground: "#f2f4f2",
       muted: "#a3aca6",
       cool: "#86f8c6",
@@ -36,9 +36,9 @@ export const PRESET_TOKENS: Record<PresetId, Record<ModeId, TokenSet>> = {
       accentText: "#55c99a",
     },
     light: {
-      background: "#f7faf8",
+      background: "#eef3f0",
       surface: "#ffffff",
-      elevated: "#ebefec",
+      elevated: "#e5ebe7",
       foreground: "#181c1b",
       muted: "#3d4a43",
       cool: "#3e6653",
