@@ -1,6 +1,6 @@
 # Feature summary
 
-Everything added to the portfolio in the seven phases, in plain language. To check it yourself, use [test-cases.md](test-cases.md).
+Everything added to the portfolio, in plain language: seven phases, then the polish and gallery work that followed. To check it yourself, use [test-cases.md](test-cases.md).
 
 ## At a glance
 
@@ -13,6 +13,8 @@ Everything added to the portfolio in the seven phases, in plain language. To che
 | 5 | Private JSON API | `/api/v1/content` |
 | 6 | Design refresh and motion | The whole public site |
 | 7 | Interactive phone | Home page hero |
+| 8 | Intro, polish, CV, languages, contact options | The whole public site, Admin |
+| 9 | App and website previews, zoom, media deletion | Project pages, Media library |
 
 ## Phase 1: tests, CI and bug fixes
 
@@ -20,9 +22,11 @@ Everything added to the portfolio in the seven phases, in plain language. To che
 
 | Kind | Count | What it covers |
 |---|---|---|
-| Unit | 186 | Rules, permissions, links, API output, old content still loading |
+| Unit | 283 | Rules, permissions, links, API output, old content still loading, media deletion, screenshot fitting |
 | Firestore | 20 | Publishing, rollback and tracked links, on a local test database |
-| Browser | 19 | The site and admin in a real browser, with sample content |
+| Browser | 50 | The site and admin in a real browser, with sample content, including accessibility checks |
+
+The counts are from the latest run and grow as features are added.
 
 **Bugs fixed**
 - **Discard draft** permanently deleted hidden projects. It now keeps them.
@@ -91,18 +95,40 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 - Your visible projects are its apps, up to eight, in your project order. With a focus link, matching projects come first.
 - Tapping an icon springs the app open. Close it with the bar at the bottom, a swipe up, or Escape.
 - iPhone screenshots fill the screen (the first five). Move between them with the arrows, or by dragging or swiping. Other projects show their thumbnail or icon, with the summary and technologies. Every app links to its case study.
-- The dock has your skills, your contact details (email, phone number and links) and, when visitors may switch, light or dark mode for the phone only. The switch in the navigation bar changes the whole site and the phone.
+- The dock has your skills, your contact details (email, WhatsApp number and links) and, when visitors may switch, light or dark mode for the phone only. The switch in the navigation bar changes the whole site and the phone.
 - The pill at the top reacts: "Tap an app", the opened app, "Email copied", "Light mode".
 - The app icon is set on the project's **App showcase** tab. Without one, the phone shows the first letters of the title.
 
 ## Gallery, accessibility and recognition
 
-- **App Preview:** on laptops, three or four iPhone screenshots side by side; on phones, and for iPad and website screenshots, one in focus with the neighbours dimmed and blurred. Swipe, drag, arrows, dots, keyboard, and a full-screen view. Device frames follow the screenshot's shape.
+- **App Preview:** on laptops, three or four iPhone screenshots side by side; on phones, one in focus with the neighbours dimmed and blurred. Swipe, drag, dots, keyboard, and a full-screen view. Device frames follow the screenshot's shape. iPad and website previews changed later, see phase 9.
 - **Project page:** facts, technologies and links in labelled rows, highlights and outcomes, and a link to the next project.
 - **Certifications and awards:** a new admin page and a public section, with a privacy check before a picture can be added.
 - **Accessibility:** a menu with increased contrast (also follows the device setting) and read aloud in the device's own voice. Automated checks run with the browser tests.
 - **Screen readers and keyboard:** named controls, links that say they open a new tab, decoration that is not read out, spoken filter results, arrow keys on the skill tabs, and focus that follows you to each new page.
 - **Uploads:** every image picker can upload directly, and the file joins the media library.
+
+## Phase 8: intro, polish, CV, languages and contact
+
+- **Opening animation:** the first visit starts with a short intro that leads into the hero. Page changes fade, and the light and dark switch wipes across the page.
+- **Sharing and tabs:** generated sharing images for the home page and every project, a tab icon and an Apple touch icon, and a title for each page.
+- **Colours:** light mode has its own accent, derived from the dark one so both stay readable, and the secondary colour follows the accent. Emerald cards are a little lighter than the page background so they stand out.
+- **Readability:** text sizes and contrast follow Apple's readability guidance, and section headings follow one pattern, such as "What I Have Built" and "What I Work With".
+- **Skills and languages:** skills are grouped and can be dragged, moved between groups and sorted. Spoken languages have their own editor on the Skills page and are shown beside the skills.
+- **Indonesian switch:** Appearance > **Offer the Indonesian version** shows or hides the Indonesian version.
+- **CV:** the Resume page is now **CV** at `/cv`. The old `/resume` addresses redirect there, so links already sent keep working.
+- **Contact:** the phone number opens a WhatsApp chat. A **WeChat ID** can be added and is shown with a copy button, because WeChat has no web link that opens a chat.
+
+## Phase 9: app and website previews, zoom and media deletion
+
+- **iPhone:** frames use the shape of a current iPhone (402 by 874 points). Long screenshots scroll inside the frame, with a small scroll indicator.
+- **iPad:** all screenshots are shown side by side in a grid (two, three or four per row), and each lifts slightly under the mouse. The frame follows each picture's shape.
+- **Website:** all screenshots sit in one row on larger screens and stack on phones. Clicking anywhere on one opens it.
+- **Captions:** each screenshot can have an optional caption, shown under it.
+- **Zoom:** every preview opens full screen and can be zoomed. Each click zooms in one step, up to wider than the screen, and the next click fits it again. Shift-click or Alt-click zooms out. A bar has minus, a slider, plus, the zoom level and **Fit**. When zoomed, the mouse wheel and dragging move around the picture.
+- **List heading:** each project can rename its **Technologies** list, for example to **Skills** for a project with no code.
+- **Project order:** the Projects page lists side projects too, marked **Side project**, so all of them can be dragged into one order.
+- **Media deletion:** select one or more assets in the Media library and delete them. The file is removed from Cloudinary first, then from the library. Assets used by the draft or the live site cannot be deleted, and the library shows where each one is used.
 
 ## Decisions made along the way
 
@@ -113,7 +139,10 @@ A small working phone in the home page hero, switched on with **Admin > Appearan
 | Random link codes by default | Visitors can see the code in the address |
 | The API needs a key | You wanted it open only to you |
 | No replaced cursor and no forced scrolling | They often annoy visitors and make a site harder to use |
-| No separate resume for each focus | Not decided yet, so not built |
+| No separate CV for each focus | Not decided yet, so not built |
+| Zoom in steps, with a slider for fine control | A single jump to full width was too abrupt |
+| WeChat as a copy button | WeChat has no web link that opens a chat |
+| Old CV files stay in Cloudinary | Older published versions keep a working download |
 
 ## Before it all works on the live site
 
@@ -149,4 +178,9 @@ These need your live site or a real device:
 | JSON API | `src/app/api/v1/content/route.ts`, `src/lib/api/` |
 | Motion | `pointer-effects.tsx`, `sliding-pill.tsx`, `project-image-transition.tsx`, `section-index.tsx` and `copy-button.tsx` in `src/components/public/`, and `src/app/globals.css` |
 | Interactive phone | `src/components/public/hero-phone.tsx` |
+| Intro and page changes | `site-intro.tsx` and `page-transition.tsx` in `src/components/public/` |
+| App and website previews | `app-showcase.tsx`, `carousel.tsx`, `preview-grid.tsx`, `scrolling-screen.tsx` and `device-shape.ts` in `src/components/public/` |
+| Full screen and zoom | `lightbox.tsx` and `zoomable.tsx` in `src/components/public/` |
+| Media deletion | `src/features/media/` |
+| Sharing images and icons | `src/lib/seo/og-card.tsx`, `src/app/icon.tsx`, `src/app/apple-icon.tsx` |
 | Tests and CI | `tests/`, `.github/workflows/` |

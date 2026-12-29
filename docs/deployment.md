@@ -65,7 +65,7 @@ Variables are read at build time (`NEXT_PUBLIC_*`) and at runtime (the rest). **
 | Sign-in says "Email or password is incorrect" | Wrong credentials, or no Email/Password user in Firebase Authentication |
 | Sign-in says "This account is not authorized" | The user's UID does not match `ADMIN_UID` |
 | Uploads say Cloudinary is not configured | The `CLOUDINARY_*` variables are missing in Vercel |
-| Resume upload says Cloudinary blocks PDFs | Enable PDF delivery in Cloudinary Settings > Security |
+| CV upload says Cloudinary blocks PDFs | Enable PDF delivery in Cloudinary Settings > Security |
 | Canonical links or the sitemap show `localhost` | `NEXT_PUBLIC_SITE_URL` is missing or wrong. Fix it and redeploy |
 | Views are not counted | See [analytics-and-privacy.md](analytics-and-privacy.md). Counting only happens in production builds, on the published site, with analytics switched on |
 

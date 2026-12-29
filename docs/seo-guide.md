@@ -40,7 +40,7 @@ Open **SEO** in the sidebar.
 - **Default description:** one or two sentences that describe the site, about 150 characters. Used for any page that has no description of its own. Write only what is true.
 - **Social sharing image:** an image of 1200 x 630 pixels (landscape) shown when someone shares your link. A clean image with your name works well. If you leave it empty, a project's thumbnail is used for that project and other pages share without an image.
 
-### Per page (Home, Projects, About, Contact, Resume)
+### Per page (Home, Projects, About, Contact, CV)
 You can leave all of these empty and the site generates good values. Fill them in only when you want to control the exact wording.
 
 - **Search title:** around 50 to 60 characters. Put what the page is, then your name. Example: "iOS Developer Portfolio - Your Name".

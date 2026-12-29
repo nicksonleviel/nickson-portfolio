@@ -2,8 +2,8 @@
 
 A bilingual (English and Indonesian) portfolio website with a private, custom admin dashboard. The owner edits everything from the dashboard, previews drafts, publishes immutable versions and can roll back, without touching code.
 
-- **Public site:** home, projects gallery with filters, project case studies, about, contact, resume.
-- **Admin dashboard:** profile, projects, side projects, experience, education, skills, resume, media library, appearance, SEO, analytics, settings, publishing.
+- **Public site:** home with an opening animation and an optional interactive phone, projects gallery with filters, project case studies with zoomable app and website previews, about (experience, education, certifications, skills and languages), contact (email, WhatsApp, WeChat and social links) and CV. Accessibility menu with increased contrast and read aloud.
+- **Admin dashboard:** profile, projects, side projects, experience, education, certifications, skills and languages, focus views, CV, media library, appearance, SEO, analytics, application links, settings, publishing.
 - **Positioning:** iOS Developer first, with a software engineering and AI background. All content is entered by the owner. Nothing is pre-filled or invented.
 
 ## Documentation
@@ -13,6 +13,7 @@ A bilingual (English and Indonesian) portfolio website with a private, custom ad
 | [docs/setup-firebase-cloudinary.md](docs/setup-firebase-cloudinary.md) | Create the Firebase project, the admin account and the Cloudinary account |
 | [docs/feature-summary.md](docs/feature-summary.md) | See what was added in each phase |
 | [docs/test-cases.md](docs/test-cases.md) | Test every feature by hand |
+| [docs/test-cases-before-commit.md](docs/test-cases-before-commit.md) | Test only the latest changes before a commit |
 | [docs/admin-guide.md](docs/admin-guide.md) | Use the dashboard day to day, including the draft, preview, publish and rollback workflow |
 | [docs/deployment.md](docs/deployment.md) | Push to GitHub, deploy on Vercel, add a custom domain later, fix common errors |
 | [docs/seo-guide.md](docs/seo-guide.md) | Understand SEO in plain language and know what to fill in |
@@ -129,7 +130,7 @@ Details are in [docs/admin-guide.md](docs/admin-guide.md).
 |---|---|---|
 | `npm test` | Authorization on every server action, sign-in, the admin gate, analytics path rules, publish validation, and that already stored content still loads | nothing |
 | `npm run test:firestore` | Publish, failed publish, rollback, discard draft and the Firestore rules, against a local emulator | Java 11 or newer |
-| `npm run test:e2e` | A few pages in a real browser on the sample data, including publish and rollback from the dashboard | `npx playwright install chromium` once. Stop `npm run dev` first |
+| `npm run test:e2e` | The public site and the dashboard in a real browser on the sample data, including publish and rollback, the gallery and zoom, media deletion and automated accessibility checks | `npx playwright install chromium` once. Stop `npm run dev` first |
 
 None of them can reach your real Firebase or Cloudinary account.
 
@@ -140,7 +141,7 @@ GitHub Actions runs the type check, lint, all tests and a build on every push (`
 ## Known limits
 
 - Video upload is implemented but has not been tested with a real video.
-- Replacing or removing a resume leaves the old PDF in Cloudinary. This is deliberate, so older published versions never lose their file.
+- Replacing or removing a CV leaves the old PDF in Cloudinary. This is deliberate, so older published versions never lose their file.
 - Failed publish attempts remain in Firestore as hidden records.
 - The media library shows up to 500 assets with no pagination.
 - Analytics is a lightweight page-view counter, not a full analytics platform.

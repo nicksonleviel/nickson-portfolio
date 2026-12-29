@@ -93,8 +93,8 @@ The counting itself only works on the live site. See B2.
 
 - [ ] **4.1 Project page of an app (key).** Open `/projects/sample-ios-app`.
   **Expect:** two store buttons under the summary, and an **App preview** with five screenshots in iPhone frames.
-- [ ] **4.2 Scroll the screenshots.** Use the arrow buttons, then swipe or scroll sideways.
-  **Expect:** it moves smoothly, and the back arrow is inactive at the start.
+- [ ] **4.2 Scroll the screenshots.** Swipe or drag sideways. In a narrow window, also click a dot.
+  **Expect:** it moves smoothly and settles on a screenshot.
 - [ ] **4.3 Project that is not an app.** Open `/projects/sample-web-service`.
   **Expect:** no store buttons and no App preview.
 - [ ] **4.4 Wrong link.** In Sample Backend Service > **App showcase**, enter `https://example.com` as the App Store link and save.
@@ -174,7 +174,7 @@ The sample site uses green. Your live site keeps its own colours.
 - [ ] **7.5 Project without screenshots.** Open Sample On-Device ML Project.
   **Expect:** its icon, summary and technologies.
 - [ ] **7.6 Dock (key).** Open the skills app and the contact app, click **Copy address**, then **Copy number**.
-  **Expect:** your skills in groups, then your email, phone number and links. The pill says "Email copied", then "Number copied".
+  **Expect:** your skills in groups, then your email, WhatsApp number and links. The pill says "Email copied", then "Number copied".
 - [ ] **7.7 Light and dark.** Click the half circle in the dock, then the one in the navigation bar.
   **Expect:** the first changes only the phone, and the pill says which mode is on. The second changes the whole site, and the phone takes the same mode. After a reload the site's mode is remembered, and the phone follows it.
 - [ ] **7.8 With a focus.** Open `/?focus=ios`, then `/?focus=software`. Restart the server first if you did 2.9.
@@ -190,7 +190,7 @@ The sample site uses green. Your live site keeps its own colours.
 
 ## 8. Gallery, accessibility and uploads
 
-- [ ] **8.1 App Preview.** Open an app project. Swipe or drag the screenshots, use the arrow keys, and open one full screen.
+- [ ] **8.1 App Preview.** Open an app project. Swipe or drag the screenshots, use the arrow keys, and open one full screen. Click it to zoom in steps, use the slider, then **Fit**.
   **Expect:** iPhone screenshots show three or four at once on a laptop; otherwise one clear screenshot with its neighbours dimmed. Nothing gets selected while dragging.
 - [ ] **8.2 Contrast.** Choose the accessibility button in the top bar, then **Increased**. Reload.
   **Expect:** stronger text and borders, remembered after the reload, in dark and light.
@@ -217,7 +217,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run lint
   ```
 
-- [ ] **9.2** Unit tests. **Expect:** 259 passed.
+- [ ] **9.2** Unit tests. **Expect:** 283 passed.
 
   ```powershell
   npm test
@@ -229,7 +229,7 @@ Stop the sample site, close its terminal and open a new one. Run these one at a 
   npm run test:firestore
   ```
 
-- [ ] **9.4** Browser tests. **Expect:** 38 passed.
+- [ ] **9.4** Browser tests. **Expect:** 50 passed.
 
   ```powershell
   npm run test:e2e

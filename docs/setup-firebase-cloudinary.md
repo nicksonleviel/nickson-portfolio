@@ -62,9 +62,9 @@ The server compares the signed-in user with `ADMIN_UID` on every request. A diff
    - `CLOUDINARY_API_KEY`
    - `CLOUDINARY_API_SECRET`
 
-### 2.2 Allow PDF delivery (needed for the resume)
+### 2.2 Allow PDF delivery (needed for the CV)
 
-New accounts block PDF delivery. Without this the resume upload is refused with a message.
+New accounts block PDF delivery. Without this the CV upload is refused with a message.
 
 1. Open **Settings > Security**.
 2. Turn on **Allow delivery of PDF and ZIP files**.
@@ -75,7 +75,7 @@ New accounts block PDF delivery. Without this the resume upload is refused with 
 |---|---|---|---|
 | Images | `portfolio/images` | JPG, PNG, WebP, GIF, AVIF | 10 MB |
 | Videos | `portfolio/videos` | MP4, WebM, MOV | 100 MB |
-| Resume PDFs | `portfolio/resume` | PDF | 10 MB |
+| CV PDFs | `portfolio/resume` | PDF | 10 MB |
 
 The browser uploads directly to Cloudinary with a signature created by the server. The server then asks Cloudinary what was really stored and records that.
 

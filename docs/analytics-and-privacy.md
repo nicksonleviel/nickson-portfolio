@@ -8,7 +8,7 @@ When a visitor opens a public page, the browser sends one small message with the
 
 ```
 total: 42
-pages:    { home: 20, projects: 12, about: 6, contact: 2, resume: 2 }
+pages:    { home: 20, projects: 12, about: 6, contact: 2, resume: 2 }   // resume = the CV page, /cv
 projects: { my-app: 7, other-app: 5 }
 ```
 

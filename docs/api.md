@@ -46,7 +46,7 @@ Invoke-RestMethod "https://your-site.vercel.app/api/v1/content" -Headers @{ Auth
 |---|---|
 | `version`, `publishedAt`, `locale` | Which published version this is |
 | `profile` | `name`, `title`, `subtitle`, `intro`, `bio`, `status`, `availability`, `portrait`, `email`, `phone`, `location`, `social[]` |
-| `resume` | `fileName`, `url`, `sizeBytes`, or null |
+| `resume` | The CV: `fileName`, `url`, `sizeBytes`, or null. The field keeps its old name so existing apps keep working |
 | `focuses[]` | `id`, `name` |
 | `projects[]` | `id`, `slug`, `url`, `title`, `summary`, `role`, `type`, `category`, `year`, `featured`, `technologies[]`, `focuses[]`, `thumbnail`, `links[]`, `highlights[]` with `value`, `label`, `outcomes[]`, `app`, `sections[]` |
 | `projects[].app` | `device` (`iphone`, `ipad` or `website`), `icon`, `appStoreUrl`, `testFlightUrl`, `screenshots[]`, `demoVideo` |

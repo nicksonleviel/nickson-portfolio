@@ -81,7 +81,7 @@ See [analytics-and-privacy.md](analytics-and-privacy.md). The public collector c
 
 ## Design system
 
-Every color is a CSS variable in `src/styles/tokens.css`. Components use semantic utilities (`bg-surface`, `text-muted`) and never raw colors. Presets (emerald, arctic crimson, monochrome) and light or dark modes reuse the same tokens. `src/lib/theme/presets.ts` mirrors them for contrast checks in the admin.
+Every color is a CSS variable in `src/styles/tokens.css`. Components use semantic utilities (`bg-surface`, `text-muted`) and never raw colors. Presets (emerald, arctic crimson, monochrome), light or dark modes and increased contrast reuse the same tokens. `src/lib/theme/presets.ts` mirrors them for contrast checks in the admin.
 
 ## Motion
 Public motion follows the administrator's animation intensity (`data-motion` on `<html>`, `useMotionLevel()` in components) and the visitor's reduced-motion setting. Nothing needs JavaScript to be readable.
@@ -89,4 +89,6 @@ Public motion follows the administrator's animation intensity (`data-motion` on 
 - `pointer-effects.tsx` moves the light behind the page and tilts every element marked `data-tilt`. Mouse only.
 - `sliding-pill.tsx` is the moving background of the selected item in the navigation, the filters and the case study index. It is measured inside its group (`data-pill-group`), not on the page, so scrolling during a navigation cannot move it.
 - `project-image-transition.tsx` grows a card image into the project page with React's `ViewTransition`. Links opt in with `transitionTypes={["project"]}`. The browser's own Back button does not animate.
+- `site-intro.tsx` plays the opening animation and `page-transition.tsx` fades between pages.
+- `carousel.tsx` (iPhone), `preview-grid.tsx` (iPad and website) and `scrolling-screen.tsx` (long screenshots) show app previews. `lightbox.tsx` opens them full screen and `zoomable.tsx` zooms in steps or with the slider, and pans when zoomed.
 - `hero-phone.tsx` is the interactive phone in the home hero. Icons and opened apps share a Motion `layoutId`. No parent of the icons may be scaled or rotated, or the app opens from the wrong place.
